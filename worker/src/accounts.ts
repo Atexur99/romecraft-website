@@ -45,8 +45,12 @@ async function failLogin(e:AccountEnv,t:{key:string,row:{failures:number,reset_a
  await e.PLAYER_DB.prepare("INSERT INTO website_login_limits(ip_hash,failures,reset_at) VALUES(?,?,?) ON CONFLICT(ip_hash) DO UPDATE SET failures=excluded.failures,reset_at=excluded.reset_at").bind(t.key,count,expiry(900)).run();
 }
 export async function accountRoute(r:Request,e:AccountEnv,path:string,method:string):Promise<Response>{
+ if(method!=="GET"&&method!=="POST")return fail("Method not allowed",405);
+ if(method==="POST"&&![ "https://romecraft2.com","https://www.romecraft2.com"].includes(r.headers.get("Origin")||""))return fail("Requests must originate from the official RomeCraft II website.",403);
+ if(method==="POST"&&(Number(r.headers.get("Content-Length")||0)>4000))return fail("Request too large",413);
  if(path==="/api/public/account/me"&&method==="GET"){
-  return json({account:(await currentAccount(r,e))?accountView((await currentAccount(r,e))!):null});
+  const account=await currentAccount(r,e);
+  return json({account:account?accountView(account):null});
  }
  if(path==="/api/public/account/register"&&method==="POST"){
   const t=await throttle(r,e);if(t.blocked)return fail("Too many attempts. Try later.",429);
