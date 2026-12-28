@@ -15,12 +15,17 @@ const REDIRECT="https://api.romecraft2.com/api/public/discord/callback";
 const WEBSITE="https://romecraft2.com";
 const DISCORD="https://discord.com/api/v10";
 const STATE_COOKIE="rc_oauth_state";
-// Dedicated, account-bound OAuth state storage. The CREATE is idempotent and
-// heals older production D1 databases with incomplete Discord migrations.
-async function ensureOAuthStateTable(e:DiscordEnv){
- await e.PLAYER_DB.prepare("CREATE TABLE IF NOT EXISTS website_discord_oauth_states (state_hash TEXT PRIMARY KEY, website_account_id INTEGER NOT NULL, expires_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+const STATE_LIFETIME_MS=10*60*1000;
+async function stateSignature(secret:string,message:string):Promise<string>{
+ const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ const mac=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(message));
+ return Array.from(new Uint8Array(mac),b=>b.toString(16).padStart(2,"0")).join("");
 }
-
+function sameSignature(a:string,b:string){
+ if(!/^[a-f0-9]{64}$/.test(a)||!/^[a-f0-9]{64}$/.test(b))return false;
+ let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);
+ return diff===0;
+}
 const cookie=(name:string,value:string,age:number)=>name+"="+value+"; Path=/api/public/; Max-Age="+age+"; HttpOnly; Secure; SameSite=Lax";
 const date=()=>new Date().toISOString();
 const future=(ms:number)=>new Date(Date.now()+ms).toISOString();
@@ -41,14 +46,11 @@ export async function discordPublicRoute(request:Request,e:DiscordEnv,path:strin
   const account=await currentAccount(request,e);
   if(!account)return new Response("Log in to your RomeCraft II website account before connecting Discord.",{status:401,headers:{"content-type":"text/plain; charset=utf-8"}});
   if(account.discordUserId)return new Response(null,{status:302,headers:{location:WEBSITE+"/settings?discord=already-linked","cache-control":"no-store"}});
-  const state=randomToken();
-  try{
-   await ensureOAuthStateTable(e);
-   await e.PLAYER_DB.prepare("INSERT INTO website_discord_oauth_states(state_hash,expires_at,website_account_id) VALUES(?,?,?)").bind(await digest(state),future(600000),account.id).run();
-  }catch(err){
-   console.error("Discord OAuth state storage failed",err);
-   return new Response("Discord verification could not prepare its secure session. Please contact staff to check the Cloudflare D1 binding and Worker runtime logs.",{status:503,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
-  }
+  // Signed OAuth state is bound to the current website account and browser.
+  // No separate Discord OAuth D1 table or schema migration is needed.
+  const nonce=randomToken(),expires=Date.now()+STATE_LIFETIME_MS;
+  const value=nonce+"."+account.id+"."+expires;
+  const state=value+"."+await stateSignature(e.DISCORD_CLIENT_SECRET!,value);
   const url=new URL("https://discord.com/oauth2/authorize");
   url.searchParams.set("client_id",e.DISCORD_CLIENT_ID!);
   url.searchParams.set("redirect_uri",REDIRECT);
@@ -56,25 +58,27 @@ export async function discordPublicRoute(request:Request,e:DiscordEnv,path:strin
   url.searchParams.set("scope","identify");
   url.searchParams.set("state",state);
   // Do not force repeated Discord consent for users who already authorized Mercurius.
-  return new Response(null,{status:302,headers:{"location":url.toString(),"cache-control":"no-store","set-cookie":cookie(STATE_COOKIE,state,600)}});
+  return new Response(null,{status:302,headers:{"location":url.toString(),"cache-control":"no-store","set-cookie":cookie(STATE_COOKIE,nonce,600)}});
  }
  if(path==="/api/public/discord/callback"&&method==="GET"){
   const url=new URL(request.url);
   const state=url.searchParams.get("state")||"";
   const code=url.searchParams.get("code")||"";
   const expected=cookieValue(request,STATE_COOKIE);
-  if(!oauthReady(e)||!expected||!state||!code||state!==expected)return new Response("Discord login validation failed. Return to RomeCraft and retry.",{status:400});
-  const stateHash=await digest(state);
+  if(url.searchParams.has("error"))return new Response("Discord authorization was cancelled or denied. Return to Account Settings and retry.",{status:400});
+  if(!oauthReady(e)||!expected||!state||!code)return new Response("Discord login validation failed. Return to Account Settings and retry.",{status:400});
   const account=await currentAccount(request,e);
   if(!account)return new Response("Website session expired. Sign in and retry linking Discord.",{status:401});
-  let used:unknown;
-  try{
-   used=await e.PLAYER_DB.prepare("DELETE FROM website_discord_oauth_states WHERE state_hash=? AND expires_at>? AND website_account_id=? RETURNING state_hash").bind(stateHash,date(),account.id).first();
-  }catch(err){
-   console.error("Discord OAuth callback state lookup failed",err);
-   return new Response("Unable to validate Discord authorization against the website database. Please retry from Account Settings.",{status:503});
+  const parts=state.split(".");
+  const [nonce,accountId,expiresText,signature]=parts;
+  const expires=Number(expiresText);
+  if(parts.length!==4||nonce!==expected||String(account.id)!==accountId||
+     !Number.isSafeInteger(expires)||expires<Date.now()||expires>Date.now()+STATE_LIFETIME_MS||
+     !/^[a-f0-9]{64}$/.test(nonce||"")){
+   return new Response("Discord authorization expired or failed its account validation. Retry from Account Settings.",{status:400});
   }
-  if(!used)return new Response("Discord login expired or was already used. Please retry.",{status:400});
+  const validSignature=await stateSignature(e.DISCORD_CLIENT_SECRET!,nonce+"."+accountId+"."+expiresText);
+  if(!sameSignature(signature,validSignature))return new Response("Discord login validation failed. Return to Account Settings and retry.",{status:400});
   const body=new URLSearchParams({client_id:e.DISCORD_CLIENT_ID!,client_secret:e.DISCORD_CLIENT_SECRET!,grant_type:"authorization_code",code,redirect_uri:REDIRECT});
   const exchange=await fetch(DISCORD+"/oauth2/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:body.toString()});
   if(!exchange.ok)return new Response("Could not complete Discord verification. Retry from the website.",{status:502});
