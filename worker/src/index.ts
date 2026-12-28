@@ -1,4 +1,4 @@
-import {accountRoute,currentAccount} from "./accounts";
+import {accountRoute,currentAccount,configureOwnerWebsiteAccount} from "./accounts";
 import {oauthReady,roleReady,getDiscordIdentity,discordPublicRoute,grantRoleForRequest} from "./discord";
 // RomeCraft player-data API; Cloudflare deploys the worker/ directory with a committed npm lockfile.
 
@@ -247,9 +247,22 @@ function authRoute(r:Request,e:Env,path:string,method:string){
   }
   return success({authenticated:false},{"Set-Cookie":cookie("",0)});
  }
+ // Owner website account setup is limited to the original ADMIN_PASSWORD
+ // owner session. Staff usernames (including any staff role) cannot use it.
+ if(path==="/api/admin/owner-website-account"){
+  if(method!=="POST")return error("Method not allowed",405);
+  if(!await admin(r,e))return error("Only the authenticated primary owner can configure Atexur.",403);
+  if(r.headers.get("Origin")!==new URL(r.url).origin)return error("Origin not allowed",403);
+  if(Number(r.headers.get("Content-Length")||0)>4000)return error("Request too large",413);
+  const payload=await parse(r);
+  const password=payload?.password;
+  if(typeof password!=="string"||password.length<14||password.length>256)return error("Website password must be 14–256 characters.",400);
+  await configureOwnerWebsiteAccount(e,password);
+  return success({username:"Atexur",configured:true});
+ }
  const actor=await staffIdentity(r,e);
  if(!actor)return error("Unauthorized",401);
- if(path==="/api/admin/me"&&method==="GET")return success({authenticated:true,role:actor.role,username:actor.username,permissions:{manageStaff:actor.role==="owner",viewPlayers:canPlayers(actor.role),editPlayers:canEditPlayers(actor.role),reviewAll:actor.role!=="helper"}});
+ if(path==="/api/admin/me"&&method==="GET")return success({authenticated:true,role:actor.role,username:actor.username,permissions:{manageStaff:actor.role==="owner",configureWebsiteOwner:actor.role==="owner"&&actor.id===null,viewPlayers:canPlayers(actor.role),editPlayers:canEditPlayers(actor.role),reviewAll:actor.role!=="helper"}});
  if(path==="/api/admin/staff"||path.startsWith("/api/admin/staff/"))return await staffAccountsRoute(r,e,path,method,actor);
  if(path.startsWith("/api/admin/requests")||path==="/api/admin/request-counts")return await staffRequestsRoute(r,e,path,method,actor);
  if(!canPlayers(actor.role))return error("Player access not permitted",403);
