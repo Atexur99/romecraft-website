@@ -47,7 +47,7 @@ export async function discordPublicRoute(request:Request,e:DiscordEnv,path:strin
   url.searchParams.set("response_type","code");
   url.searchParams.set("scope","identify");
   url.searchParams.set("state",state);
-  url.searchParams.set("prompt","consent");
+  // Do not force repeated Discord consent for users who already authorized Mercurius.
   return new Response(null,{status:302,headers:{"location":url.toString(),"cache-control":"no-store","set-cookie":cookie(STATE_COOKIE,state,600)}});
  }
  if(path==="/api/public/discord/callback"&&method==="GET"){
