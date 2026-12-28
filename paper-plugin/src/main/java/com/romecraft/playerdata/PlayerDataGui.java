@@ -13,7 +13,10 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
+import java.lang.reflect.Modifier;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import me.clip.placeholderapi.PlaceholderAPI;
 
 final class PlayerDataGui implements Listener, CommandExecutor {
  private static final String P="romecraft.playerdata.";
@@ -30,10 +33,60 @@ final class PlayerDataGui implements Listener, CommandExecutor {
  private static final String[] SORT={"last_desc","last_asc","name_asc","name_desc","first_desc","first_asc"};
  private static final class Menu implements InventoryHolder {
   final Inventory inv; final Map<Integer,Runnable> actions=new HashMap<>();
-  Menu(String title){inv=Bukkit.createInventory(this,54,title);}
+  final boolean themed;
+  Menu(String title){themed=false;inv=Bukkit.createInventory(this,54,title);}
+  Menu(Component title){themed=true;inv=Bukkit.createInventory(this,54,title);}
   public Inventory getInventory(){return inv;}
  }
  PlayerDataGui(RomeCraftPlayerData plugin){this.plugin=plugin;}
+ private boolean nexoReady(Player p){
+  return plugin.getConfig().getBoolean("gui.nexo.enabled",true)
+   && Bukkit.getPluginManager().isPluginEnabled("Nexo")
+   && Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")
+   && (!plugin.getConfig().getBoolean("gui.nexo.require-loaded-pack",true)||p.hasResourcePack());
+ }
+ // Nexo's PlaceholderAPI expansion resolves glyph IDs to the assigned Unicode,
+ // rather than hardcoding characters that may change on a pack rebuild.
+ private String nexoPlaceholder(Player p,String key){
+  String token="%nexo_"+key+"%";
+  String result=PlaceholderAPI.setPlaceholders(p,token);
+  if(result==null||result.isBlank()||result.equals(token)||result.contains("<")||result.contains("%"))return null;
+  return result;
+ }
+ private Menu menu(Player p,String fallback,boolean profile){
+  if(!nexoReady(p))return new Menu(fallback);
+  try{
+   String glyph=plugin.getConfig().getString(profile?"gui.nexo.profile-glyph":"gui.nexo.directory-glyph",profile?"rc_player_profile":"rc_player_directory");
+   int shift=Math.max(-32,Math.min(32,plugin.getConfig().getInt("gui.nexo.horizontal-shift",-8)));
+   String image=nexoPlaceholder(p,glyph);
+   String offset=shift==0?"":nexoPlaceholder(p,"shift_"+shift);
+   if(image==null||offset==null)return new Menu(fallback);
+   // White avoids tinting the bitmap. Keep user-controlled names out of glyph syntax.
+   return new Menu(Component.text(offset+image,NamedTextColor.WHITE));
+  }catch(RuntimeException|LinkageError ex){return new Menu(fallback);}
+ }
+ private ItemStack nexoButton(String id){
+  try{
+   var nexo=Bukkit.getPluginManager().getPlugin("Nexo");
+   if(nexo==null||!nexo.isEnabled())return null;
+   Class<?> api=Class.forName("com.nexomc.nexo.api.NexoItems",true,nexo.getClass().getClassLoader());
+   var lookup=api.getMethod("itemFromId",String.class);
+   Object receiver=Modifier.isStatic(lookup.getModifiers())?null:api.getField("INSTANCE").get(null);
+   Object builder=lookup.invoke(receiver,id);
+   if(builder==null)return null;
+   Object result=builder.getClass().getMethod("build").invoke(builder);
+   if(result instanceof ItemStack stack&&!stack.getType().isAir())return stack.clone();
+  }catch(ReflectiveOperationException|RuntimeException|LinkageError ex){/* optional cosmetic integration */}
+  return null;
+ }
+ private void button(Menu m,int slot,String id,Material fallback,String name,List<String> lore,Runnable action){
+  ItemStack stack=m.themed?nexoButton("rc_directory_"+id):null;
+  if(stack==null){item(m,slot,fallback,name,lore,action);return;}
+  stack.setAmount(1);
+  var meta=stack.getItemMeta();
+  meta.setDisplayName(name);meta.setLore(lore);stack.setItemMeta(meta);
+  m.inv.setItem(slot,stack);if(action!=null)m.actions.put(slot,action);
+ }
  private boolean allowed(Player p,String permission){return p.hasPermission(P+permission)||p.hasPermission(P+"admin");}
  private boolean view(Player p){return plugin.getConfig().getBoolean("gui.enabled",true)&&allowed(p,"gui")&&allowed(p,"view");}
  private static String val(JsonObject o,String k){JsonElement e=o.get(k);return e==null||e.isJsonNull()?"—":e.isJsonPrimitive()?e.getAsString():e.toString();}
@@ -73,8 +126,8 @@ final class PlayerDataGui implements Listener, CommandExecutor {
   stack.setItemMeta(meta);m.inv.setItem(slot,stack);m.actions.put(slot,action);
  }
  private void frame(Menu m,Player p){
-  for(int i=0;i<54;i++)if(i<9||i>=45||i%9==0||i%9==8)item(m,i,Material.GRAY_STAINED_GLASS_PANE," ",List.of(),null);
-  item(m,49,Material.BARRIER,"§cClose",List.of(),p::closeInventory);
+  if(!m.themed)for(int i=0;i<54;i++)if(i<9||i>=45||i%9==0||i%9==8)item(m,i,Material.GRAY_STAINED_GLASS_PANE," ",List.of(),null);
+  button(m,49,"close",Material.BARRIER,"§cClose",List.of(),p::closeInventory);
  }
  private void directory(Player p,Query q,boolean force,boolean direct){
   String path="/api/v1/server/players?search="+enc(q.search)+"&group="+enc(q.group)+"&sort="+enc(q.sort)+"&page="+q.page;
@@ -82,15 +135,15 @@ final class PlayerDataGui implements Listener, CommandExecutor {
    JsonArray rows=data.getAsJsonArray("players");int total=data.get("total").getAsInt();int pages=Math.max(1,(total+27)/28);
    if(q.page>pages){directory(p,q.page(pages),force,direct);return;}
    if(direct){for(JsonElement e:rows){JsonObject row=e.getAsJsonObject();if(val(row,"username").equalsIgnoreCase(q.search)||val(row,"uuid").equalsIgnoreCase(q.search)){profile(p,val(row,"uuid"),q,false);return;}}}
-   Menu m=new Menu("§6Player Directory "+q.page+"/"+pages);frame(m,p);
-   item(m,0,Material.COMPASS,"§6Search",List.of("§7/playerdata search <name or UUID>","§7Current: "+clean(q.search),"§7Click to clear"),()->directory(p,new Query("",q.group,q.sort,1),false,false));
+   Menu m=menu(p,"§6Player Directory "+q.page+"/"+pages,false);frame(m,p);
+   button(m,0,"search",Material.COMPASS,"§6Search",List.of("§7/playerdata search <name or UUID>","§7Current: "+clean(q.search),"§7Click to clear"),()->directory(p,new Query("",q.group,q.sort,1),false,false));
    List<String> groups=new ArrayList<>();groups.add("");groups.add("__ungrouped__");for(JsonElement e:data.getAsJsonArray("groups"))groups.add(e.getAsString());
-   item(m,2,Material.HOPPER,"§6Filter group",List.of("§7"+(q.group.isEmpty()?"All groups":clean(q.group)),"§7Click to cycle"),()->directory(p,new Query(q.search,groups.get((groups.indexOf(q.group)+1)%groups.size()),q.sort,1),false,false));
-   item(m,4,Material.BOOK,"§6"+total+" player records",List.of("§7Read-only directory"),null);
-   item(m,6,Material.COMPARATOR,"§6Sort",List.of("§7"+q.sort,"§7Click to cycle"),()->directory(p,new Query(q.search,q.group,SORT[(Arrays.asList(SORT).indexOf(q.sort)+1)%SORT.length],1),false,false));
-   if(allowed(p,"refresh"))item(m,8,Material.CLOCK,"§6Refresh",List.of(),()->directory(p,q,true,false));
-   if(q.page>1)item(m,45,Material.ARROW,"§6Previous",List.of(),()->directory(p,q.page(q.page-1),false,false));
-   if(q.page<pages)item(m,53,Material.ARROW,"§6Next",List.of(),()->directory(p,q.page(q.page+1),false,false));
+   button(m,2,"filter",Material.HOPPER,"§6Filter group",List.of("§7"+(q.group.isEmpty()?"All groups":clean(q.group)),"§7Click to cycle"),()->directory(p,new Query(q.search,groups.get((groups.indexOf(q.group)+1)%groups.size()),q.sort,1),false,false));
+   item(m,4,Material.BOOK,"§6"+total+" player records",List.of("§7Read-only directory","§7Page "+q.page+"/"+pages),null);
+   button(m,6,"sort",Material.COMPARATOR,"§6Sort",List.of("§7"+q.sort,"§7Click to cycle"),()->directory(p,new Query(q.search,q.group,SORT[(Arrays.asList(SORT).indexOf(q.sort)+1)%SORT.length],1),false,false));
+   if(allowed(p,"refresh"))button(m,8,"refresh",Material.CLOCK,"§6Refresh",List.of(),()->directory(p,q,true,false));
+   if(q.page>1)button(m,45,"previous",Material.ARROW,"§6Previous",List.of(),()->directory(p,q.page(q.page-1),false,false));
+   if(q.page<pages)button(m,53,"next",Material.ARROW,"§6Next",List.of(),()->directory(p,q.page(q.page+1),false,false));
    for(int i=0;i<Math.min(rows.size(),SLOTS.length);i++){JsonObject row=rows.get(i).getAsJsonObject();head(m,SLOTS[i],row,()->profile(p,val(row,"uuid"),q,false));}
    if(rows.isEmpty())item(m,22,Material.PAPER,"§7No matching players",List.of(),null);
    p.openInventory(m.inv);
@@ -99,24 +152,24 @@ final class PlayerDataGui implements Listener, CommandExecutor {
  private void profile(Player p,String id,Query back,boolean force){
   load(p,"/api/v1/server/players/"+id,force,data->{
    JsonObject row=data.getAsJsonObject("player"),fields=row.getAsJsonObject("fields");
-   Menu m=new Menu("§6Profile: "+clean(val(row,"username")));frame(m,p);
+   Menu m=menu(p,"§6Profile: "+clean(val(row,"username")),true);frame(m,p);
    item(m,13,Material.PLAYER_HEAD,"§6Identity",List.of("§7"+clean(val(row,"username")),"§7"+id,Bukkit.getPlayer(UUID.fromString(id))!=null?"§aOnline":"§7Offline"),null);
    item(m,20,Material.SHIELD,"§6Permissions",lines(val(fields,"permissions.primary_group")),null);
    item(m,22,Material.CLOCK,"§6Activity",List.of("§7First seen: "+val(row,"firstSeen"),"§7Last seen: "+val(row,"lastSeen")),null);
    item(m,24,Material.WRITABLE_BOOK,"§6Custom fields ("+fields.size()+")",List.of("§7Click to browse"),()->fields(p,id,back,fields,0));
    if(allowed(p,"history"))item(m,31,Material.BOOK,"§6History",List.of("§7Recent changes"),()->history(p,id,back));
-   item(m,45,Material.ARROW,"§6Directory",List.of(),()->directory(p,back,false,false));
-   if(allowed(p,"refresh"))item(m,53,Material.CLOCK,"§6Refresh",List.of(),()->profile(p,id,back,true));
+   button(m,45,"back",Material.ARROW,"§6Directory",List.of(),()->directory(p,back,false,false));
+   if(allowed(p,"refresh"))button(m,53,"refresh",Material.CLOCK,"§6Refresh",List.of(),()->profile(p,id,back,true));
    p.openInventory(m.inv);
   });
  }
  private void fields(Player p,String id,Query back,JsonObject fields,int page){
   List<String> keys=new ArrayList<>(fields.keySet());Collections.sort(keys);
-  Menu m=new Menu("§6Custom Fields");frame(m,p);
+  Menu m=menu(p,"§6Custom Fields",true);frame(m,p);
   for(int i=0;i<SLOTS.length&&page*28+i<keys.size();i++){String key=keys.get(page*28+i);item(m,SLOTS[i],Material.PAPER,"§6"+clean(key),lines(val(fields,key)),null);}
-  item(m,4,Material.BOOK,"§6Back to profile",List.of(),()->profile(p,id,back,false));
-  if(page>0)item(m,45,Material.ARROW,"§6Previous",List.of(),()->fields(p,id,back,fields,page-1));
-  if((page+1)*28<keys.size())item(m,53,Material.ARROW,"§6Next",List.of(),()->fields(p,id,back,fields,page+1));
+  button(m,4,"back",Material.BOOK,"§6Back to profile",List.of(),()->profile(p,id,back,false));
+  if(page>0)button(m,45,"previous",Material.ARROW,"§6Previous",List.of(),()->fields(p,id,back,fields,page-1));
+  if((page+1)*28<keys.size())button(m,53,"next",Material.ARROW,"§6Next",List.of(),()->fields(p,id,back,fields,page+1));
   p.openInventory(m.inv);
  }
  private void history(Player p,String id,Query back){
@@ -125,11 +178,11 @@ final class PlayerDataGui implements Listener, CommandExecutor {
  }
  private void historyPage(Player p,String id,Query back,JsonArray rows,int page){
   if(!allowed(p,"history")){p.closeInventory();return;}
-  Menu m=new Menu("§6Player History");frame(m,p);
+  Menu m=menu(p,"§6Player History",true);frame(m,p);
   for(int i=0;i<SLOTS.length&&page*28+i<rows.size();i++){JsonObject row=rows.get(page*28+i).getAsJsonObject();item(m,SLOTS[i],Material.PAPER,"§6"+clean(val(row,"action")),List.of("§7Actor: "+clean(val(row,"actor")),"§7Field: "+clean(val(row,"field_key")),"§7"+clean(val(row,"created_at"))),null);}
-  item(m,4,Material.BOOK,"§6Back to profile",List.of(),()->profile(p,id,back,false));
-  if(page>0)item(m,45,Material.ARROW,"§6Previous",List.of(),()->historyPage(p,id,back,rows,page-1));
-  if((page+1)*28<rows.size())item(m,53,Material.ARROW,"§6Next",List.of(),()->historyPage(p,id,back,rows,page+1));
+  button(m,4,"back",Material.BOOK,"§6Back to profile",List.of(),()->profile(p,id,back,false));
+  if(page>0)button(m,45,"previous",Material.ARROW,"§6Previous",List.of(),()->historyPage(p,id,back,rows,page-1));
+  if((page+1)*28<rows.size())button(m,53,"next",Material.ARROW,"§6Next",List.of(),()->historyPage(p,id,back,rows,page+1));
   p.openInventory(m.inv);
  }
  @EventHandler public void click(InventoryClickEvent e){
