@@ -9,7 +9,7 @@ const wiki = (title: string) => "https://romecraft.fandom.com/wiki/" + encodeURI
 const archiveImages = import.meta.glob<string>("../assets/history/*.png", { eager: true, query: "?url", import: "default" });
 const archiveImage = (name: string) => archiveImages["../assets/history/" + name];
 const photographs = [
-{file:"2019-01-24_15.41.55.png",alt:"A timber watchtower in a snowy Minecraft landscape",caption:"A frontier watchtower · January 24, 2019",chapter:"aetas"},
+{file:"2019-01-24_15.41.55.png",alt:"A timber watchtower in a snowy Minecraft landscape",caption:"A frontier watchtower · January 24, 2019",chapter:"frontier"},
 {file:"2019-01-29_20.40.13.png",alt:"Roman legionaries carrying red shields inside a columned building",caption:"Legionaries assembled · January 29, 2019",chapter:"imperium"},
 {file:"2019-01-24_20.13.37.png",alt:"Players and wooden training targets in a Roman courtyard",caption:"Training courtyard · January 24, 2019",chapter:"renewal"},
 {file:"2019-01-20_18.11.22.png",alt:"Historical RomeCraft screenshot",caption:"Community archive · January 20, 2019",chapter:"people"}
