@@ -1,0 +1,26 @@
+name: Build Paper plugin
+on:
+  push:
+    paths: ['paper-plugin/**', '.github/workflows/build-paper-plugin.yml']
+  pull_request:
+    paths: ['paper-plugin/**', '.github/workflows/build-paper-plugin.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: paper-plugin/pom.xml
+      - run: mvn -B -f paper-plugin/pom.xml package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RomeCraftPlayerData
+          path: paper-plugin/target/romecraft-player-data-*.jar
+          if-no-files-found: error

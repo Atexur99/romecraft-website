@@ -1,0 +1,6 @@
+api:
+  base-url: "https://api.romecraft2.com"
+  server-token: "CHANGE_ME"
+  timeout-seconds: 7
+sync:
+  on-join: true
