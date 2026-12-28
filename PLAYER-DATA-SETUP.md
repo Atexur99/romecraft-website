@@ -51,4 +51,9 @@ Server bearer-token routes: `POST /api/v1/server/players/upsert`, `GET/PATCH /ap
 `GET /api/health` is public.
 
 ## Caveats
-This is initial integration code, not yet production-verified on your Cloudflare account or your Paper server. Test authentication and backups before entering real player data. Admin writes are cloud-authoritative; the Paper plugin refreshes its cache on join or manual sync. This version does not yet include Nexo, MythicMobs, or Typewriter adapters.
+This is initial integration code, not yet production-verified on your Cloudflare account or your Paper server. Test authentication and backups before entering real player data. Admin writes are cloud-authoritative; the Paper plugin refreshes its cache on join or manual sync. MythicMobs and Typewriter adapters are not included.
+
+## Nexo placeholders
+Install Nexo and PlaceholderAPI on Paper. Existing RomeCraft placeholders remain unchanged. Use `%romecraft_nexo_heart%` for a configured glyph named heart, `%romecraft_nexo_shift_-8%` for spacing, or `%romecraft_nexo_pack_hash%` for the resource pack hash. Native Nexo placeholders also work directly. Set a player custom field such as `rank_icon` to a Nexo glyph ID (not a full placeholder) and use `%romecraft_glyph_field_rank_icon%` to resolve it dynamically from the cached player data. Only use public display fields. Missing Nexo or unresolved placeholders return an empty string. Custom-font glyphs may return a MiniMessage glyph tag, which requires a compatible display plugin. No Worker or D1 migration is required.
+
+Test on a staging server: join and sync, then run `/papi parse me %romecraft_nexo_heart%` and compare with `/papi parse me %nexo_heart%` (substitute an existing glyph). Test the field placeholder after setting the field and syncing. Restart without Nexo and verify regular RomeCraft placeholders still work.
