@@ -7,6 +7,7 @@ The Cloudflare Worker `minecraft-data-api` contains a **Discord OAuth2 + HTTPS R
 - Discord guild ID: `922340724370997278`
 - Existing `Whitelisted` role ID: `1173026294775152701`
 - Existing Appy application bot: **unchanged**.
+- Reused Discord application/bot: **Mercurius** (Client/Application ID: `1493469152797524018`). No new Discord app is needed.
 - Existing DiscordSRV verification and role-gated admission: **unchanged**.
 - Role assignment endpoint: `PUT /api/v10/guilds/922340724370997278/members/{verifiedUserId}/roles/1173026294775152701`.
 - Only **approved whitelist applications with verified Discord identities** qualify for an automatic role grant.
@@ -14,20 +15,19 @@ The Cloudflare Worker `minecraft-data-api` contains a **Discord OAuth2 + HTTPS R
 - Discord user identity is obtained with OAuth2 `identify` scope; never ask for Microsoft or Discord passwords.
 - Revocation/unbanning is not automated. Appy approvals continue functioning independently.
 
-**Status:** The integration code is committed to GitHub. Discord bot application creation, D1 migration, Cloudflare credentials, and live role testing must be performed by the server owner. The integration is disabled until explicitly configured.
+**Status:** The integration code is committed to GitHub. D1 migration, Mercurius credentials in Cloudflare, bot role permissions, and live role testing must be completed by the server owner. The integration is disabled until explicitly configured.
 
-## Step 1: Create your Discord application
+## Step 1: Configure your existing Mercurius Discord application
 
-1. Visit https://discord.com/developers/applications and choose **New Application**.
-2. Name it **RomeCraft Integration**.
-3. On the **OAuth2** page, copy its **Application/Client ID**; configure redirect URI **exactly**:
+1. Visit https://discord.com/developers/applications and open your existing **Mercurius** application, Client ID `1493469152797524018`. **Do not create a new bot.**
+2. Under **OAuth2**, ensure this redirect URI is registered exactly:
    `https://api.romecraft2.com/api/public/discord/callback`
-4. Generate a Client Secret. Do not send the secret in chat or commit it to GitHub.
-5. On the **Bot** page, create or reset the bot token (the Discord interface may create the bot automatically). Save the token privately. **Never share it in chat**.
-6. On OAuth2 → URL Generator (or your app installation settings), use the `bot` scope and **Manage Roles** permission only (no Administrator). Install the bot in your existing RomeCraft server.
-7. In Discord Server Settings → Roles, move **RomeCraft Integration's bot role ABOVE Whitelisted**. Verify the bot has `Manage Roles` and does not have `Administrator`.
+3. Use Mercurius's **existing** OAuth2 Client Secret and Bot Token. Retrieve or reset credentials in the Developer Portal only as necessary; resetting the bot token may break other existing Mercurius functionality until its running service is updated. **Never send these secrets through chat or commit them to GitHub.**
+4. Ensure Mercurius is installed in Discord guild `922340724370997278`. If it is not, invite it using the `bot` scope and **Manage Roles** permission; no Administrator permission is required.
+5. Confirm Mercurius's bot role is **above Whitelisted** (`1173026294775152701`) in the server's role hierarchy and has **Manage Roles**.
+6. Do not change Appy or DiscordSRV's existing setup. Mercurius can be used solely for HTTPS role assignments and OAuth2 identity here, with no new Gateway client or message-reading intents.
 
-A new bot is separate from Appy and DiscordSRV and must **not replace either**. This integration requires **no message-reading intent** or gateway connection.
+The Cloudflare Worker uses Mercurius via Discord's REST API. If Mercurius is already hosted elsewhere for another purpose, it can still be reused provided its bot token is managed consistently and its permissions are appropriate.
 
 Discord documentation:
 - https://docs.discord.com/developers/topics/oauth2
@@ -54,7 +54,7 @@ Cloudflare → Workers & Pages → `minecraft-data-api` → Settings → Variabl
 
 | Type | Name | Value |
 | --- | --- | --- |
-| Text | `DISCORD_CLIENT_ID` | Discord application Client ID |
+| Text | `DISCORD_CLIENT_ID` | `1493469152797524018` (Mercurius) |
 | Secret | `DISCORD_CLIENT_SECRET` | Discord OAuth2 Client Secret |
 | Secret | `DISCORD_BOT_TOKEN` | Discord bot token |
 | Text | `DISCORD_ROLE_ASSIGNMENT_ENABLED` | `false` for initial setup, later `true` |
@@ -68,7 +68,7 @@ The code uses fixed guild and role IDs; it cannot grant arbitrary server roles b
 
 1. Confirm the updated `minecraft-data-api` deployment is live and migrations 0002–0004 are installed.
 2. Keep `PUBLIC_REQUESTS_ENABLED=false` and `DISCORD_ROLE_ASSIGNMENT_ENABLED=false` initially.
-3. Visit `https://romecraft2.com/whitelist`. Use **Connect with Discord** and authorize the new app, then verify the page displays the correct Discord handle and numeric user ID. This works even while applications are disabled.
+3. Visit `https://romecraft2.com/whitelist`. Use **Connect with Discord** and authorize Mercurius, then verify the page displays the correct Discord handle and numeric user ID. This works even while applications are disabled.
 4. With **a test account that is already in your Discord server**, switch `PUBLIC_REQUESTS_ENABLED=true`. Submit a test whitelist application via the website.
 5. In `https://panel.romecraft2.com`, find the test request. Confirm its verified Discord user ID is correct.
 6. Still with role grants disabled, approve the application. The dashboard should show a **disabled** role-grant state instead of incorrectly claiming Discord access.
