@@ -20,6 +20,7 @@ import java.util.concurrent.*;
 
 public final class RomeCraftPlayerData extends JavaPlugin implements Listener, CommandExecutor {
  private static final String GROUP_FIELD="permissions.primary_group";
+ private PlayerDataGui gui;
  private LuckPerms luckPerms;
  private PlayerIntegrations integrations;
  private BukkitTask periodic;
@@ -31,7 +32,10 @@ public final class RomeCraftPlayerData extends JavaPlugin implements Listener, C
   saveDefaultConfig();loadSettings();
   Bukkit.getPluginManager().registerEvents(this,this);
   Objects.requireNonNull(getCommand("rcdata")).setExecutor(this);
-  integrations=new PlayerIntegrations(this);
+  gui=new PlayerDataGui(this);
+  Bukkit.getPluginManager().registerEvents(gui,this);
+  Objects.requireNonNull(getCommand("playerdata")).setExecutor(gui);
+  if(Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI"))new RomePlaceholder(this).register();
   if(Bukkit.getPluginManager().isPluginEnabled("LuckPerms")){
    try{luckPerms=LuckPermsProvider.get();}
    catch(IllegalStateException ex){getLogger().warning("LuckPerms API not ready.");}
@@ -45,6 +49,9 @@ public final class RomeCraftPlayerData extends JavaPlugin implements Listener, C
    for(Player p:Bukkit.getOnlinePlayers())syncPlayer(p,false);
   },100L,ticks);
  }
+ CompletableFuture<JsonObject> guiRead(String path){return call("GET",path,null);}
+ void reloadGuiSettings(){reloadConfig();loadSettings();if(gui!=null)gui.reset();}
+ @Override public void onDisable(){if(gui!=null)gui.reset();}
  private void loadSettings(){base=getConfig().getString("api.base-url","https://api.romecraft2.com").replaceAll("/+$","");token=getConfig().getString("api.server-token","CHANGE_ME");client=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();if(token.equals("CHANGE_ME"))getLogger().warning("Configure your GAME_SERVER_TOKEN in config.yml.");}
  private CompletableFuture<JsonObject> call(String method,String path,String payload){if(token.equals("CHANGE_ME")||token.isBlank())return CompletableFuture.completedFuture(null);try{HttpRequest.Builder b=HttpRequest.newBuilder(URI.create(base+path)).timeout(Duration.ofSeconds(Math.max(1,getConfig().getLong("api.timeout-seconds",7)))).header("Authorization","Bearer "+token).header("Content-Type","application/json");if(method.equals("GET"))b.GET();else b.method(method,HttpRequest.BodyPublishers.ofString(payload));return client.sendAsync(b.build(),HttpResponse.BodyHandlers.ofString()).thenApply(r->{try{JsonObject d=JsonParser.parseString(r.body()).getAsJsonObject();if(r.statusCode()/100!=2||!d.get("ok").getAsBoolean()){getLogger().warning("API error "+r.statusCode());return null;}return d;}catch(Exception ex){getLogger().warning("Malformed API response: "+ex.getMessage());return null;}}).exceptionally(ex->{getLogger().warning("API request failed: "+ex.getMessage());return null;});}catch(Exception ex){getLogger().warning("API request failed: "+ex.getMessage());return CompletableFuture.completedFuture(null);}}
  private CompletableFuture<Boolean> syncPlayer(Player p,boolean force){
@@ -97,7 +104,7 @@ public final class RomeCraftPlayerData extends JavaPlugin implements Listener, C
   syncPlayer(e.getPlayer(),true).thenRun(()->acknowledged.remove(id));
  }
  @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
- if(args.length>0&&args[0].equalsIgnoreCase("reload")){if(!sender.hasPermission("romecraft.admin")){sender.sendMessage("§cNo permission.");return true;}reloadConfig();loadSettings();scheduleSync();sender.sendMessage("§aConfig reloaded.");return true;}
+ if(args.length>0&&args[0].equalsIgnoreCase("reload")){if(!sender.hasPermission("romecraft.admin")){sender.sendMessage("§cNo permission.");return true;}reloadGuiSettings();sender.sendMessage("§aConfig reloaded.");return true;}
  if(!sender.hasPermission("romecraft.use")){sender.sendMessage("§cNo permission.");return true;}
  Player target;if(args.length>1&&args[0].equalsIgnoreCase("sync")){if(!sender.hasPermission("romecraft.admin")){sender.sendMessage("§cNo permission.");return true;}target=Bukkit.getPlayerExact(args[1]);}else target=sender instanceof Player p?p:null;
  if(target==null){sender.sendMessage("§cUsage: /rcdata sync <online player>");return true;}

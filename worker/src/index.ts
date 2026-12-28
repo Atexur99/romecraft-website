@@ -307,6 +307,43 @@ function authRoute(r:Request,e:Env,path:string,method:string){
 }
 async function serverRoute(r:Request,e:Env,path:string,method:string){
  if(!gameServer(r,e))return error("Unauthorized",401);
+ if(path==="/api/v1/server/players"&&method==="GET"){
+  const params=new URL(r.url).searchParams;
+  const q=(params.get("search")||"").trim().slice(0,64);
+  const group=(params.get("group")||"").slice(0,64);
+  const sort=params.get("sort")||"last_desc";
+  const page=Math.min(9999,Math.max(1,Number.parseInt(params.get("page")||"1",10)||1));
+  const limit=28,offset=(page-1)*limit;
+  const groupColumn="CASE WHEN json_valid(f.value_json) THEN json_extract(f.value_json,'$') ELSE NULL END";
+  const from=" FROM players p LEFT JOIN player_fields f ON f.uuid=p.uuid AND f.field_key='permissions.primary_group' ";
+  const conditions=["(instr(lower(p.username),lower(?))>0 OR instr(lower(p.uuid),lower(?))>0)"];
+  const values:Array<string>=[q,q];
+  if(group==="__ungrouped__")conditions.push("(f.value_json IS NULL OR "+groupColumn+" IS NULL)");
+  else if(group){conditions.push(groupColumn+"=?");values.push(group)}
+  const where=" WHERE "+conditions.join(" AND ");
+  const sorting:Record<string,string>={
+   name_asc:"p.username COLLATE NOCASE ASC, p.uuid ASC",
+   name_desc:"p.username COLLATE NOCASE DESC, p.uuid ASC",
+   first_desc:"p.first_seen DESC, p.uuid ASC",
+   first_asc:"p.first_seen ASC, p.uuid ASC",
+   last_asc:"p.last_seen ASC, p.uuid ASC",
+   last_desc:"p.last_seen DESC, p.uuid ASC"
+  };
+  const order=sorting[sort]||sorting.last_desc;
+  const count=await e.PLAYER_DB.prepare("SELECT COUNT(*) AS total"+from+where).bind(...values).first<{total:number}>();
+  const players=await e.PLAYER_DB.prepare("SELECT p.uuid,p.username,p.first_seen,p.last_seen,"+groupColumn+" AS primary_group"+from+where+" ORDER BY "+order+" LIMIT ? OFFSET ?").bind(...values,limit,offset).all();
+  const distinct=await e.PLAYER_DB.prepare("SELECT DISTINCT json_extract(value_json,'$') AS name FROM player_fields WHERE field_key='permissions.primary_group' AND json_valid(value_json) AND json_type(value_json)='text' ORDER BY name COLLATE NOCASE").all<{name:string}>();
+  return success({players:players.results||[],total:count?.total||0,groups:(distinct.results||[]).map(row=>row.name),page,limit});
+ }
+ const historyMatch=path.match(/^\/api\/v1\/server\/players\/([^/]+)\/history$/);
+ if(historyMatch&&method==="GET"){
+  const id=historyMatch[1].toLowerCase();
+  if(!validUuid(id))return error("Invalid UUID");
+  if(!await exists(e,id))return error("Player not found",404);
+  const history=await e.PLAYER_DB.prepare("SELECT actor,action,field_key,created_at FROM audit_log WHERE uuid=? ORDER BY id DESC LIMIT 30").bind(id).all();
+  return success({history:history.results||[]});
+ }
+
  if(path==="/api/v1/server/players/upsert"&&method==="POST"){
   const d=await parse(r);const id=asString(d?.uuid,36)?.toLowerCase();const name=asString(d?.username,16);
   if(!id||!validUuid(id)||!name||!/^[A-Za-z0-9_]{1,16}$/.test(name))return error("Invalid UUID or username");

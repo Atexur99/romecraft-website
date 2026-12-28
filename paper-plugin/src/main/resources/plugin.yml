@@ -7,8 +7,29 @@ commands:
   rcdata:
     description: Sync RomeCraft data
     usage: /rcdata [sync [player]|reload]
+  playerdata:
+    description: Browse read-only player data
+    aliases: [pd]
+    usage: /playerdata [player|search <name>|refresh|reload]
 permissions:
   romecraft.use:
     default: true
   romecraft.admin:
     default: op
+  romecraft.playerdata.gui:
+    default: op
+  romecraft.playerdata.view:
+    default: op
+  romecraft.playerdata.history:
+    default: op
+  romecraft.playerdata.refresh:
+    default: op
+  romecraft.playerdata.edit:
+    default: false
+  romecraft.playerdata.admin:
+    default: op
+    children:
+      romecraft.playerdata.gui: true
+      romecraft.playerdata.view: true
+      romecraft.playerdata.history: true
+      romecraft.playerdata.refresh: true
