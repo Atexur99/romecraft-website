@@ -1,0 +1,103 @@
+// RomeCraft's HTTPS-only Discord OAuth and guild-role integration.
+// This is a stateless REST integration; no Discord Gateway or always-on process is needed.
+export interface DiscordEnv {
+ PLAYER_DB:D1Database;
+ DISCORD_CLIENT_ID?:string;
+ DISCORD_CLIENT_SECRET?:string;
+ DISCORD_BOT_TOKEN?:string;
+ DISCORD_ROLE_ASSIGNMENT_ENABLED?:string;
+}
+const GUILD="922340724370997278";
+const WHITELISTED="1173026294775152701";
+const REDIRECT="https://api.romecraft2.com/api/public/discord/callback";
+const WEBSITE="https://romecraft2.com";
+const DISCORD="https://discord.com/api/v10";
+const COOKIE="rc_discord";
+const STATE_COOKIE="rc_oauth_state";
+const cookie=(name:string,value:string,age:number)=>name+"="+value+"; Path=/api/public/discord/; Max-Age="+age+"; HttpOnly; Secure; SameSite=Lax";
+const date=()=>new Date().toISOString();
+const future=(ms:number)=>new Date(Date.now()+ms).toISOString();
+function randomToken(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("")}
+async function digest(value:string){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,"0")).join("")}
+function cookieValue(request:Request,name:string){const match=(request.headers.get("Cookie")||"").match(new RegExp("(?:^|;\\s*)"+name+"=([a-f0-9]{64})"));return match?.[1]||null}
+const json=(data:Record<string,unknown>,status=200,headers:HeadersInit={})=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...headers}});
+const failure=(msg:string,status=400)=>json({ok:false,error:msg},status);
+export function oauthReady(e:DiscordEnv){return !!(e.DISCORD_CLIENT_ID&&e.DISCORD_CLIENT_SECRET)}
+export function roleReady(e:DiscordEnv){return !!(e.DISCORD_ROLE_ASSIGNMENT_ENABLED==="true"&&e.DISCORD_BOT_TOKEN)}
+export async function getDiscordIdentity(request:Request,e:DiscordEnv):Promise<{id:string,username:string}|null>{
+ const value=cookieValue(request,COOKIE);if(!value)return null;
+ const row=await e.PLAYER_DB.prepare("SELECT discord_user_id AS id,discord_username AS username FROM discord_applicant_sessions WHERE session_hash=? AND expires_at>?").bind(await digest(value),date()).first<{id:string,username:string}>();
+ return row||null;
+}
+export async function discordPublicRoute(request:Request,e:DiscordEnv,path:string,method:string):Promise<Response>{
+ if(path==="/api/public/discord/start"&&method==="GET"){
+  if(!oauthReady(e))return new Response("Discord account verification is not configured yet.",{status:503});
+  const state=randomToken();
+  await e.PLAYER_DB.prepare("INSERT INTO discord_oauth_states(state_hash,expires_at) VALUES(?,?)").bind(await digest(state),future(600000)).run();
+  const url=new URL("https://discord.com/oauth2/authorize");
+  url.searchParams.set("client_id",e.DISCORD_CLIENT_ID!);
+  url.searchParams.set("redirect_uri",REDIRECT);
+  url.searchParams.set("response_type","code");
+  url.searchParams.set("scope","identify");
+  url.searchParams.set("state",state);
+  url.searchParams.set("prompt","consent");
+  return new Response(null,{status:302,headers:{"location":url.toString(),"cache-control":"no-store","set-cookie":cookie(STATE_COOKIE,state,600)}});
+ }
+ if(path==="/api/public/discord/callback"&&method==="GET"){
+  const url=new URL(request.url);
+  const state=url.searchParams.get("state")||"";
+  const code=url.searchParams.get("code")||"";
+  const expected=cookieValue(request,STATE_COOKIE);
+  if(!oauthReady(e)||!expected||!state||!code||state!==expected)return new Response("Discord login validation failed. Return to RomeCraft and retry.",{status:400});
+  const stateHash=await digest(state);
+  const used=await e.PLAYER_DB.prepare("DELETE FROM discord_oauth_states WHERE state_hash=? AND expires_at>? RETURNING state_hash").bind(stateHash,date()).first();
+  if(!used)return new Response("Discord login expired or was already used. Please retry.",{status:400});
+  const body=new URLSearchParams({client_id:e.DISCORD_CLIENT_ID!,client_secret:e.DISCORD_CLIENT_SECRET!,grant_type:"authorization_code",code,redirect_uri:REDIRECT});
+  const exchange=await fetch(DISCORD+"/oauth2/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:body.toString()});
+  if(!exchange.ok)return new Response("Could not complete Discord verification. Retry from the website.",{status:502});
+  const tokens=await exchange.json() as {access_token?:string,token_type?:string};
+  if(!tokens.access_token||tokens.token_type?.toLowerCase()!=="bearer")return new Response("Invalid Discord authorization response.",{status:502});
+  const profile=await fetch(DISCORD+"/users/@me",{headers:{"Authorization":"Bearer "+tokens.access_token}});
+  if(!profile.ok)return new Response("Could not read your Discord identity.",{status:502});
+  const user=await profile.json() as {id?:string,username?:string};
+  if(!user.id||!/^\d{17,22}$/.test(user.id)||!user.username)return new Response("Invalid Discord identity.",{status:502});
+  const session=randomToken();
+  await e.PLAYER_DB.prepare("INSERT INTO discord_applicant_sessions(session_hash,discord_user_id,discord_username,expires_at) VALUES(?,?,?,?)").bind(await digest(session),user.id,user.username.slice(0,80),future(7*86400000)).run();
+  const headers=new Headers({"location":WEBSITE+"/whitelist?discord=connected","cache-control":"no-store"});
+  headers.append("set-cookie",cookie(STATE_COOKIE,"",0));
+  headers.append("set-cookie",cookie(COOKIE,session,7*86400));
+  return new Response(null,{status:302,headers});
+ }
+ if(path==="/api/public/discord/me"&&method==="GET"){
+  try{
+   const identity=await getDiscordIdentity(request,e);
+   return json({ok:true,connected:!!identity,discord:identity});
+  }catch{return failure("Discord verification database is not initialized.",503)}
+ }
+ if(path==="/api/public/discord/logout"&&method==="POST"){
+  const value=cookieValue(request,COOKIE);
+  if(value)await e.PLAYER_DB.prepare("DELETE FROM discord_applicant_sessions WHERE session_hash=?").bind(await digest(value)).run();
+  return json({ok:true,connected:false},200,{"set-cookie":cookie(COOKIE,"",0)});
+ }
+ return failure("Not found",404);
+}
+export async function grantWhitelistedRole(e:DiscordEnv,discordUserId:string):Promise<{status:"granted"|"failed"|"disabled",error:string|null}>{
+ if(!/^\d{17,22}$/.test(discordUserId))return {status:"failed",error:"Invalid verified Discord user ID"};
+ if(!roleReady(e))return {status:"disabled",error:"Role grants are disabled or bot token is not configured"};
+ const url=DISCORD+"/guilds/"+GUILD+"/members/"+discordUserId+"/roles/"+WHITELISTED;
+ try{
+  const response=await fetch(url,{method:"PUT",headers:{"Authorization":"Bot "+e.DISCORD_BOT_TOKEN!,"X-Audit-Log-Reason":"RomeCraft verified website whitelist approval"}});
+  if(response.status===204)return {status:"granted",error:null};
+  // Error text is intentionally generic: do not reflect Discord API bodies or secrets.
+  const message=response.status===404?"Applicant must join the RomeCraft Discord server first":response.status===403?"Bot lacks Manage Roles or its role is below Whitelisted":response.status===429?"Discord rate-limited the operation; retry later":"Discord role API returned HTTP "+response.status;
+  return {status:"failed",error:message};
+ }catch{return {status:"failed",error:"Discord API connection failed; retry later"}}
+}
+export async function grantRoleForRequest(e:DiscordEnv,id:number,actor:string):Promise<{status:string,error:string|null}>{
+ const request=await e.PLAYER_DB.prepare("SELECT request_type,status,discord_user_id FROM staff_requests WHERE id=?").bind(id).first<{request_type:string,status:string,discord_user_id:string|null}>();
+ if(!request||request.request_type!=="whitelist"||request.status!=="approved")return {status:"failed",error:"Only approved whitelist applications can receive the role"};
+ const grant=request.discord_user_id?await grantWhitelistedRole(e,request.discord_user_id):{status:"failed" as const,error:"Application has no verified Discord identity"};
+ await e.PLAYER_DB.prepare("UPDATE staff_requests SET discord_role_status=?,discord_role_error=?,discord_role_updated_at=? WHERE id=?").bind(grant.status,grant.error,date(),id).run();
+ await e.PLAYER_DB.prepare("INSERT INTO staff_request_history(request_id,action,old_status,new_status,staff_note,actor) VALUES(?,?,?,?,?,?)").bind(id,"discord.role."+grant.status,request.status,request.status,grant.error,actor).run();
+ return grant;
+}
