@@ -3,7 +3,7 @@ import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 ---
-<!doctype html><html lang="en"><head><BaseHead title="Whitelist Applications | RomeCraft" description="Create a RomeCraft whitelist application and submit it for staff review when online submissions are enabled." /></head><body><Header/><main><section class="section page-hero"><span class="eyebrow">YOUR FIRST STEP</span><h1>WHITELIST<br/><span class='gradient-type'>APPLICATIONS.</span></h1><p class="lead">Tell us what brings you to RomeCraft and what kind of story you'd like to build.</p><div class="notice"><strong>CURRENT STATUS</strong><p>Online submission availability is checked automatically. Until it is enabled, you can prepare and copy a draft without sending anything.</p></div></section><section class="section compact-section application-layout"><div class="application-aside"><span class="eyebrow">BEFORE YOU BEGIN</span><h2>Make your mark.</h2><p>Thoughtful, honest answers are more important than perfect writing. We're interested in players who want to build a welcoming community.</p><ul><li>Read the <a href="/rules">community guidelines</a> first.</li><li>Provide your Minecraft Java username, never your password.</li><li>Share your interests and what you hope to contribute.</li><li>Don't include personal contact information.</li></ul></div><form id="application-form" class="application-form"><span class="eyebrow">WHITELIST APPLICATION</span><h2>Introduce yourself.</h2><p>Prepare your responses now. When staff enable applications, this form can send them directly to the private staff inbox.</p><label for="mc-name">Minecraft Java username *</label><input id="mc-name" name="username" required maxlength="16" minlength="3" pattern="[A-Za-z0-9_]{3,16}" placeholder="YourMinecraftName" /><label for="playstyle">Your favorite playstyle *</label><select id="playstyle" name="playstyle" required><option value="">Choose one</option><option>Roleplay & storytelling</option><option>Building & architecture</option><option>Exploration & adventure</option><option>Community events</option><option>A little of everything</option></select><label for="motivation">Why do you want to join? *</label><textarea id="motivation" name="motivation" maxlength="1500" required rows="4" placeholder="What interests you about RomeCraft?"></textarea><label for="contribution">What would you contribute? *</label><textarea id="contribution" name="contribution" maxlength="1500" required rows="4" placeholder="Stories, community ideas, teamwork, builds..."></textarea><label for="extra">Anything else? (optional)</label><textarea id="extra" name="extra" maxlength="1500" rows="3"></textarea><label class="checkbox-line"><input type="checkbox" required name="rules" /><span>I have read and agree to follow the <a href="/rules">community rules</a>.</span></label><label for="website" class="hidden" aria-hidden="true">Leave blank</label><input class="hidden" aria-hidden="true" tabindex="-1" id="website" name="website" autocomplete="off" /><div class="hero-actions"><button class="button primary" id="send-application" type="submit" disabled>Online submission unavailable</button><button class="button secondary" id="copy-application" type="button">Copy draft</button></div><p id="application-status" class="form-feedback" role="status" aria-live="polite">Checking whether staff are accepting online submissions...</p></form></section><section class="section closing"><h2>What comes next?</h2><p>Join Discord for community updates. When online applications are enabled, submitting here sends your answers to the RomeCraft staff inbox; copying a draft does not submit it.</p><a class="button primary" href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer">Join Discord for updates ↗</a></section><script is:inline>
+<!doctype html><html lang="en"><head><BaseHead title="Whitelist Applications | RomeCraft" description="Create a RomeCraft whitelist application and submit it for staff review when online submissions are enabled." /></head><body><Header/><main><section class="section page-hero"><span class="eyebrow">YOUR FIRST STEP</span><h1>WHITELIST<br/><span class='gradient-type'>APPLICATIONS.</span></h1><p class="lead">Tell us what brings you to RomeCraft and what kind of story you'd like to build.</p><div class="notice"><strong>CURRENT STATUS</strong><p>Online submission availability is checked automatically. Until it is enabled, you can prepare and copy a draft without sending anything.</p></div></section><section class="section compact-section application-layout"><div class="application-aside"><span class="eyebrow">BEFORE YOU BEGIN</span><h2>Make your mark.</h2><p>Thoughtful, honest answers are more important than perfect writing. We're interested in players who want to build a welcoming community.</p><ul><li>Read the <a href="/rules">community guidelines</a> first.</li><li>Provide your Minecraft Java username, never your password.</li><li>Share your interests and what you hope to contribute.</li><li>Don't include personal contact information.</li></ul></div><form id="application-form" class="application-form"><span class="eyebrow">WHITELIST APPLICATION</span><h2>Introduce yourself.</h2><p>Prepare your responses now. When staff enable applications, this form can send them directly to the private staff inbox.</p><div class="notice" id="discord-account-section" style="margin:8px 0 24px"><strong>STEP 1 · VERIFY DISCORD</strong><p id="discord-account-status">Checking your Discord account...</p><a id="discord-connect" href="https://api.romecraft2.com/api/public/discord/start" class="button secondary hidden" style="margin-top:12px">Connect with Discord ↗</a><button id="discord-disconnect" type="button" class="button secondary hidden" style="margin-top:12px">Disconnect Discord</button><p class="fine-print">You must verify your Discord account to submit. Approval gives the Whitelisted role to this verified Discord account; DiscordSRV still verifies your Minecraft login separately.</p></div><label for="mc-name">Minecraft Java username *</label><input id="mc-name" name="username" required maxlength="16" minlength="3" pattern="[A-Za-z0-9_]{3,16}" placeholder="YourMinecraftName" /><label for="playstyle">Your favorite playstyle *</label><select id="playstyle" name="playstyle" required><option value="">Choose one</option><option>Roleplay & storytelling</option><option>Building & architecture</option><option>Exploration & adventure</option><option>Community events</option><option>A little of everything</option></select><label for="motivation">Why do you want to join? *</label><textarea id="motivation" name="motivation" maxlength="1500" required rows="4" placeholder="What interests you about RomeCraft?"></textarea><label for="contribution">What would you contribute? *</label><textarea id="contribution" name="contribution" maxlength="1500" required rows="4" placeholder="Stories, community ideas, teamwork, builds..."></textarea><label for="extra">Anything else? (optional)</label><textarea id="extra" name="extra" maxlength="1500" rows="3"></textarea><label class="checkbox-line"><input type="checkbox" required name="rules" /><span>I have read and agree to follow the <a href="/rules">community rules</a>.</span></label><label for="website" class="hidden" aria-hidden="true">Leave blank</label><input class="hidden" aria-hidden="true" tabindex="-1" id="website" name="website" autocomplete="off" /><div class="hero-actions"><button class="button primary" id="send-application" type="submit" disabled>Online submission unavailable</button><button class="button secondary" id="copy-application" type="button">Copy draft</button></div><p id="application-status" class="form-feedback" role="status" aria-live="polite">Checking whether staff are accepting online submissions...</p></form></section><section class="section closing"><h2>What comes next?</h2><p>Join Discord for community updates. When online applications are enabled, submitting here sends your answers to the RomeCraft staff inbox; copying a draft does not submit it.</p><a class="button primary" href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer">Join Discord for updates ↗</a></section><script is:inline>
 (function(){
  const base="https://api.romecraft2.com";
  const f=document.getElementById("application-form"),status=document.getElementById("application-status"),submit=document.getElementById("send-application"),copyButton=document.getElementById("copy-application");
@@ -11,12 +11,38 @@ import Footer from "../components/Footer.astro";
   const d=new FormData(f),v=k=>String(d.get(k)||"").trim();
   return {type:"whitelist",username:v("username"),playstyle:v("playstyle"),message:v("motivation"),contribution:v("contribution"),extra:v("extra"),website:v("website"),rulesAccepted:d.get("rules")==="on"};
  };
- let enabled=false;
- fetch(base+"/api/public/status").then(r=>r.json()).then(d=>{
-  enabled=d.ok&&d.acceptingRequests;
-  submit.disabled=!enabled;
-  submit.textContent=enabled?"Submit application to staff ↗":"Online submissions not open";
-  status.textContent=enabled?"Applications are open. Submit to staff or copy a draft.":"Applications aren't open yet. You can still copy a draft.";
+ let enabled=false,discordConnected=false,discordConfigured=false;
+ const accountStatus=document.getElementById("discord-account-status"),connect=document.getElementById("discord-connect"),disconnect=document.getElementById("discord-disconnect");
+ function syncButton(){
+  submit.disabled=!(enabled&&discordConnected);
+  submit.textContent=!enabled?"Online submissions not open":discordConnected?"Submit verified application ↗":"Connect Discord before submitting";
+ }
+ async function checkDiscord(){
+  try{
+   const r=await fetch(base+"/api/public/discord/me",{credentials:"include"});
+   const d=await r.json();
+   discordConnected=!!(d.ok&&d.connected);
+   if(discordConnected){
+    accountStatus.textContent="Verified as @"+d.discord.username+" (Discord ID "+d.discord.id+"). This is the account staff will approve.";
+    disconnect.classList.remove("hidden");connect.classList.add("hidden");
+   }else{
+    accountStatus.textContent=discordConfigured?"Discord account not connected. Connect to verify ownership before submitting.":"Discord account verification is not configured yet.";
+    connect.classList.toggle("hidden",!discordConfigured);disconnect.classList.add("hidden");
+   }
+  }catch{
+   discordConnected=false;accountStatus.textContent="Unable to check Discord sign-in. Please retry.";
+   connect.classList.toggle("hidden",!discordConfigured);disconnect.classList.add("hidden");
+  }
+  syncButton();
+ }
+ disconnect.addEventListener("click",async()=>{
+  await fetch(base+"/api/public/discord/logout",{method:"POST",credentials:"include"}).catch(()=>{});
+  discordConnected=false;await checkDiscord();
+ });
+ fetch(base+"/api/public/status").then(r=>r.json()).then(async d=>{
+  enabled=!!(d.ok&&d.acceptingRequests);discordConfigured=!!(d.ok&&d.discordConfigured);
+  status.textContent=enabled?"Applications are open. Verify Discord before submitting.":"Applications aren't open yet. You can still copy a draft.";
+  await checkDiscord();
  }).catch(()=>{status.textContent="Submission status unavailable. You can still copy a draft.";submit.disabled=true;});
  copyButton.addEventListener("click",async()=>{
   if(!f.reportValidity())return;
@@ -31,16 +57,16 @@ import Footer from "../components/Footer.astro";
  });
  f.addEventListener("submit",async e=>{
   e.preventDefault();
-  if(!enabled||!f.reportValidity())return;
+  if(!enabled||!discordConnected||!f.reportValidity())return;
   submit.disabled=true;status.textContent="Sending application...";
   try{
-   const r=await fetch(base+"/api/public/requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload())});
+   const r=await fetch(base+"/api/public/requests",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload())});
    const d=await r.json();
    if(!r.ok||!d.ok)throw Error(d.error||"Submission failed");
    status.textContent="Application received by the RomeCraft staff inbox. You may also keep a copy for your records.";
    f.reset();
   }catch(err){status.textContent="Could not submit: "+err.message+". You can still copy a draft."}
-  finally{submit.disabled=!enabled}
+  finally{syncButton()}
  });
 })();
 </script></main><Footer/></body></html>
