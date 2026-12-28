@@ -13,7 +13,7 @@ import Footer from "../components/Footer.astro";
 <label for="subject">Subject *</label><input id="subject" name="subject" required maxlength="120" placeholder="Briefly describe the issue"/>
 <label for="message">What happened and how can staff help? *</label><textarea id="message" name="message" required maxlength="2000" rows="7" placeholder="Include relevant dates and details, but no passwords or personal identifying information."></textarea>
 <label for="extra">Additional information (optional)</label><textarea id="extra" name="extra" maxlength="1500" rows="3" placeholder="Anything else staff should know?"></textarea>
-<div class="hidden" aria-hidden="true"><label for="site">Leave blank</label><input id="site" name="site" tabindex="-1" autocomplete="off"/></div>
+<div hidden aria-hidden="true"><input id="site" name="site" type="text" tabindex="-1" autocomplete="off" aria-label="Spam prevention"/></div>
 <button class="button primary" id="submit-request" type="submit" disabled>Online requests not open</button>
 <p id="request-status" class="form-feedback" role="status" aria-live="polite">Your message is not submitted until you press the enabled button.</p>
 </form></section>
