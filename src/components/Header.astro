@@ -1,7 +1,8 @@
 ---
 const links = [{href:"/join",label:"How to Join"},{href:"/whitelist",label:"Whitelist"},{href:"/rules",label:"Rules"},{href:"/media",label:"Media"},{href:"/community",label:"Discord"},{href:"/requests",label:"Requests"},{href:"/support",label:"Help"}];
 ---
-<header class="site-header"><nav class="nav-shell" aria-label="Main navigation"><a class="wordmark" href="/" aria-label="RomeCraft II homepage"><span class="crest">SPQR</span><span>ROME<span class="gold">CRAFT</span> <span class="gold">II</span><small>THE MEDITERRANEAN AWAITS</small></span></a><div class="nav-links">{links.map(link=><a class={Astro.url.pathname===link.href?"active":""} href={link.href}>{link.label}</a>)}<a href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer" class="nav-apply">Join Discord ↗</a></div>
+<header class="site-header"><nav class="nav-shell" aria-label="Main navigation"><a class="wordmark" href="/" aria-label="RomeCraft II homepage"><img class="official-logo" src="/romecraft-ii-logo.svg" alt="" width="58" height="58" decoding="async"/><span class="wordmark-caption">ROME<span class="gold">CRAFT</span> <span class="gold">II</span><small>THE MEDITERRANEAN AWAITS</small></span></a><div class="nav-links">{links.map(link=><a class={Astro.url.pathname===link.href?"active":""} href={link.href}>{link.label}</a>)}<a href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer" class="nav-apply">Join Discord ↗</a></div>
+<button type="button" id="site-music-toggle" class="site-music-toggle" aria-label="Play optional RomeCraft II ambient music" aria-pressed="false" title="Play an original ambient RomeCraft II melody">♫ <span id="site-music-label">Music off</span></button>
 <details class="site-account-menu" id="site-account-menu">
   <summary class="site-account-trigger"><span class="site-account-glyph" aria-hidden="true">♜</span><span class="site-account-trigger-copy"><strong id="site-account-name">Account</strong><small id="site-account-state">Checking sign-in…</small></span><span class="site-account-chevron" aria-hidden="true">▾</span></summary>
   <div class="site-account-dropdown">
@@ -15,6 +16,13 @@ const links = [{href:"/join",label:"How to Join"},{href:"/whitelist",label:"Whit
   </div>
 </details><details class="mobile-menu"><summary>Menu ☰</summary><div class="mobile-menu-list">{links.map(link=><a href={link.href}>{link.label}</a>)}<a href="/about">About</a><a href="/blog">Updates</a></div></details></nav></header>
 <style>
+.official-logo{display:block;width:58px;height:58px;object-fit:cover;border:2px solid #d3a45c;border-radius:10px;box-shadow:0 2px 17px #bf7c3359;image-rendering:auto}
+.wordmark-caption{display:block}
+.site-music-toggle{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #a7804b;border-radius:7px;padding:11px 12px;min-height:43px;background:#2d2019;color:#f5d69b;font:700 12px Atkinson,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.site-music-toggle:hover{background:#51301d;color:#ffedcf}
+.site-music-toggle[aria-pressed="true"]{background:#563222;border-color:#dfb76f;color:#fff1d2}
+.site-music-toggle:focus-visible{outline:2px solid #f4d48b;outline-offset:3px}
+@media(max-width:700px){.official-logo{width:48px;height:48px}.site-music-toggle{padding:9px 10px}}
 .site-account-menu{position:relative;flex-shrink:0;z-index:30}
 .site-account-trigger{display:flex;gap:9px;align-items:center;min-height:47px;padding:7px 11px;border:1px solid #ab804a;border-radius:7px;background:linear-gradient(130deg,#38231d,#231a17);color:#f2dcb2;list-style:none;cursor:pointer;box-shadow:inset 0 1px 0 #ecc59133}
 .site-account-trigger::-webkit-details-marker{display:none}
@@ -75,5 +83,84 @@ const links = [{href:"/join",label:"How to Join"},{href:"/whitelist",label:"Whit
  document.addEventListener("keydown",event=>{if(event.key==="Escape")menu.open=false});
  window.addEventListener("pageshow",refresh);
  window.addEventListener("romecraft:website-auth-updated",refresh);
+})();
+</script>
+<script is:inline>
+(function(){
+ const button=document.getElementById("site-music-toggle"),label=document.getElementById("site-music-label");
+ if(!button||button.dataset.ready)return;
+ button.dataset.ready="1";
+ const KEY="romecraft2:ambient-music-enabled";
+ let ctx=null,master=null,active=false,loopId=null,voiceTimers=[],nextNote=0;
+ // Original four-bar ambient motif. No recording or copyrighted audio assets.
+ const melody=[0,7,12,7,5,9,12,9,3,7,10,7,5,7,12,7];
+ const scale=220;
+ function setUI(){
+  button.setAttribute("aria-pressed",String(active));
+  button.setAttribute("aria-label",active?"Mute RomeCraft II ambient music":"Play RomeCraft II ambient music");
+  label.textContent=active?"Music on":"Music off";
+ }
+ function note(pitch,when,duration,volume){
+  if(!ctx||!master)return;
+  const osc=ctx.createOscillator(),env=ctx.createGain();
+  const filter=ctx.createBiquadFilter();
+  osc.type="sine";osc.frequency.setValueAtTime(scale*Math.pow(2,pitch/12),when);
+  filter.type="lowpass";filter.frequency.value=1150;
+  env.gain.setValueAtTime(0.0001,when);
+  env.gain.exponentialRampToValueAtTime(volume,when+0.08);
+  env.gain.exponentialRampToValueAtTime(0.0001,when+duration);
+  osc.connect(filter);filter.connect(env);env.connect(master);
+  osc.start(when);osc.stop(when+duration+0.02);
+ }
+ function schedule(){
+  if(!active||!ctx)return;
+  while(nextNote<ctx.currentTime+0.8){
+   const index=Math.floor(nextNote/0.56)%melody.length;
+   const chord=Math.floor(nextNote/(0.56*4))%4;
+   const roots=[-12,-15,-17,-19];
+   note(melody[index],nextNote,0.86,0.18);
+   if(index%4===0){note(roots[chord],nextNote,2.55,0.12);note(roots[chord]+7,nextNote,2.5,0.065);}
+   nextNote+=0.56;
+  }
+ }
+ async function start(){
+  try{
+   if(!ctx){
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass)throw Error("Audio is not supported by this browser.");
+    ctx=new AudioContextClass();master=ctx.createGain();master.gain.value=0.16;master.connect(ctx.destination);
+   }
+   await ctx.resume();
+   if(ctx.state!=="running")return;
+   active=true;nextNote=ctx.currentTime+0.07;schedule();loopId=window.setInterval(schedule,250);
+   try{localStorage.setItem(KEY,"true");}catch{}
+   setUI();
+  }catch{active=false;setUI();button.title="Your browser could not start audio.";}
+ }
+ function stop(){
+  active=false;
+  if(loopId!==null){clearInterval(loopId);loopId=null;}
+  if(ctx){ctx.suspend().catch(()=>{});}
+  try{localStorage.setItem(KEY,"false");}catch{}
+  setUI();
+ }
+ button.addEventListener("click",()=>active?stop():start());
+ // If someone enabled music before navigating, resume it on their first
+ // interaction. Browsers prohibit reliable unprompted audio autoplay.
+ let optedIn=false;try{optedIn=localStorage.getItem(KEY)==="true";}catch{}
+ if(optedIn){
+  button.title="Music was enabled previously. It will resume after your next interaction.";
+  const resume=ev=>{
+   if(ev.target===button)return;
+   if(ev.type==="keydown"&&["Tab","Shift","Control","Alt","Meta"].includes(ev.key))return;
+   document.removeEventListener("pointerdown",resume,true);
+   document.removeEventListener("keydown",resume,true);
+   start();
+  };
+  document.addEventListener("pointerdown",resume,true);
+  document.addEventListener("keydown",resume,true);
+ }
+ document.addEventListener("visibilitychange",()=>{if(!ctx||!active)return;if(document.hidden)ctx.suspend().catch(()=>{});else ctx.resume().catch(()=>{});});
+ setUI();
 })();
 </script>
