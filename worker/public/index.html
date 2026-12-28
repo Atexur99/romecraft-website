@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>RomeCraft | Staff Portal</title>
+<title>RomeCraft II | Staff Portal</title>
 <style>
 .staff-form{display:flex;flex-direction:column;gap:11px}.staff-member{padding:16px 0;border-bottom:1px solid var(--stroke);display:flex;flex-direction:column;align-items:start;gap:10px}.staff-member h3{margin:0}.staff-member select,.staff-member input[type=password]{width:100%}.staff-member label{display:flex;gap:10px;align-items:center}.staff-member input[type=checkbox]{width:auto}.staff-tabs .hidden{display:none}
 :root{--bg:#160f0d;--surface:#251a16;--panel:#34251e;--stroke:#74543b;--ink:#f8edda;--muted:#cfbda8;--gold:#e3b673;--red:#ffc0ba}
@@ -12,6 +12,11 @@
 a{color:var(--gold)}h1,h2,h3,p{margin-top:0}h1{font-size:24px}h2{font-size:20px}h3{font-size:16px}label{font-weight:650;font-size:13px;color:#cbd6e7}
 header{padding:20px max(22px,calc((100vw - 1330px)/2));border-bottom:1px solid var(--stroke);background:#1c100de8;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand{font-size:22px;font-weight:800}.brand em{font-style:normal;color:var(--gold)}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.12em}
+.portal-nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.portal-home{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #aa8450;border-radius:7px;color:#f4d8a3;background:#382519;text-decoration:none;font-weight:750;font-size:13px;white-space:nowrap}
+.portal-home:hover{background:#573826;color:#fff0d0;border-color:#e3b673}
+.portal-home:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:560px){header{flex-wrap:wrap}.portal-nav{width:100%;justify-content:space-between}.portal-home{flex:1;justify-content:center}}
 main{max-width:1380px;padding:30px 24px 70px;margin:auto}.hidden{display:none!important}.card{background:var(--surface);border:1px solid var(--stroke);border-radius:12px;padding:22px}.login{max-width:440px;margin:10vh auto}
 input,button,select{font:inherit;border:1px solid #51637b;border-radius:7px;padding:10px 12px;background:#20140f;color:var(--ink)}
 input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -30,7 +35,7 @@ input{width:100%;min-width:0}button{cursor:pointer}button:hover:not(:disabled){b
 </style>
 </head>
 <body>
-<header><div class="brand">⚔ ROME<em>CRAFT</em><small>STAFF PORTAL · MANAGEMENT & REVIEW</small></div><button id="logout" class="hidden">Sign out</button></header>
+<header><div class="brand">⚔ ROME<em>CRAFT</em> II<small>STAFF PORTAL · MANAGEMENT & REVIEW</small></div><nav class="portal-nav" aria-label="Staff portal navigation"><a class="portal-home" href="https://romecraft2.com/" aria-label="Return to RomeCraft II main website">← Main website</a><button id="logout" class="hidden">Sign out</button></nav></header>
 <main>
 <section id="login" class="card login">
 <h1>Staff Login</h1><p class="muted">Review applications, appeals and player requests, or browse synced game data. Administrator access is required.</p>
