@@ -21,6 +21,23 @@ import Footer from "../components/Footer.astro";
 <div id="discord-linked" hidden><div class="account-field"><span>Verified Discord account</span><strong id="discord-name"></strong></div><div class="account-field"><span>Discord ID</span><strong id="discord-id"></strong></div><p class="account-note">Your Discord identity stays associated with this website account even when you log out. You do not need to authorize it again on future logins.</p></div>
 <div id="discord-unlinked" hidden><p class="account-note">Connect your existing Discord identity once using Mercurius. This verifies which Discord account will receive the Whitelisted role after application approval.</p><p id="discord-availability" class="account-note" role="status" aria-live="polite">Checking Discord verification availability…</p><a id="discord-verify-link" class="account-discord-link" href="https://api.romecraft2.com/api/public/discord/start" hidden>✦ Verify Discord with Mercurius ↗</a></div>
 <hr/>
+<section id="minecraft-profile" aria-live="polite">
+<span class="eyebrow">URBS · MINECRAFT PROFILE</span>
+<h3>My Minecraft &amp; Towny data</h3>
+<p id="minecraft-sync-message" class="account-note">Checking DiscordSRV and Towny synchronization…</p>
+<div id="minecraft-profile-details" hidden>
+<div class="account-field"><span>Minecraft username</span><strong id="minecraft-username">—</strong></div>
+<div class="account-field"><span>Town</span><strong id="minecraft-town">—</strong></div>
+<div class="account-field"><span>Nation</span><strong id="minecraft-nation">—</strong></div>
+<div class="account-field"><span>Town rank</span><strong id="minecraft-town-rank">—</strong></div>
+<div class="account-field"><span>Nation rank</span><strong id="minecraft-nation-rank">—</strong></div>
+<div class="account-field"><span>Server rank</span><strong id="minecraft-server-rank">—</strong></div>
+<p id="minecraft-sync-time" class="account-note"></p>
+</div>
+<button id="minecraft-refresh" type="button" class="account-action secondary-action">Refresh game data</button>
+<p class="account-note">Information comes from RomeCraftPlayerData on the Minecraft server. Sync occurs when you join and periodically while you are online; changes may take a few minutes to appear.</p>
+</section>
+<hr/>
 <h3>Security settings</h3>
 
 <form id="password-form" class="account-form">
@@ -92,8 +109,41 @@ import Footer from "../components/Footer.astro";
    }
   }catch{message.textContent="Couldn't check Discord verification availability. Please retry after refreshing the page.";link.hidden=false;}
  }
+ function humanRanks(value){
+  if(Array.isArray(value))return value.filter(v=>typeof v==="string").join(", ")||"None";
+  if(typeof value==="string")return value||"None";
+  return "None";
+ }
+ async function refreshMinecraft(account){
+  const message=el("minecraft-sync-message"),details=el("minecraft-profile-details");
+  details.hidden=true;
+  if(!account){message.textContent="Sign in to see your Minecraft data.";return;}
+  if(!account.discord){message.textContent="Verify your Discord identity above, then link the same Discord account in Minecraft using DiscordSRV.";return;}
+  message.textContent="Checking synced Minecraft profile…";
+  try{
+   const data=await api("/api/public/account/minecraft");
+   if(!data.linked){
+    message.textContent=data.reason==="ambiguous_discordsrv_link"
+     ?"More than one Minecraft profile reports this Discord link. Contact staff to resolve the conflict."
+     :"No linked Minecraft profile has been synced yet. Join RomeCraft II, link your Discord with DiscordSRV using the same Discord account verified here, then use /rcdata sync in game.";
+    return;
+   }
+   const m=data.minecraft,t=m.towny||{};
+   el("minecraft-username").textContent=m.username||"—";
+   el("minecraft-town").textContent=t.town||"No town";
+   el("minecraft-nation").textContent=t.nation||"No nation";
+   el("minecraft-town-rank").textContent=humanRanks(t.town_ranks);
+   el("minecraft-nation-rank").textContent=humanRanks(t.nation_ranks);
+   el("minecraft-server-rank").textContent=m.primaryGroup||"Not synced";
+   const sync=m.townySyncedAt||m.discordLinkSyncedAt;
+   el("minecraft-sync-time").textContent=sync?"Last game sync: "+new Date(sync).toLocaleString():"No sync time available.";
+   message.textContent=m.towny?"Minecraft and Towny profiles connected.":"Minecraft profile linked; Towny data has not been synced yet.";
+   details.hidden=false;
+  }catch(err){message.textContent="Could not load Minecraft profile: "+err.message;}
+ }
+ el("minecraft-refresh").onclick=async()=>{const a=(await api("/api/public/account/me")).account;await refreshMinecraft(a);};
  async function refresh(){
-  try{const account=(await api("/api/public/account/me")).account||null;render(account);await refreshDiscordStatus(account);}
+  try{const account=(await api("/api/public/account/me")).account||null;render(account);await Promise.all([refreshDiscordStatus(account),refreshMinecraft(account)]);}
   catch(err){state("settings-unavailable");el("settings-error").textContent=err.message==="Failed to fetch"?"Could not reach the account service. Your settings have not been changed.":err.message;}
  }
  el("settings-retry").onclick=refresh;
