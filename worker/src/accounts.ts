@@ -44,6 +44,23 @@ async function failLogin(e:AccountEnv,t:{key:string,row:{failures:number,reset_a
  const count=t.row&&t.row.reset_at>date()?t.row.failures+1:1;
  await e.PLAYER_DB.prepare("INSERT INTO website_login_limits(ip_hash,failures,reset_at) VALUES(?,?,?) ON CONFLICT(ip_hash) DO UPDATE SET failures=excluded.failures,reset_at=excluded.reset_at").bind(t.key,count,expiry(900)).run();
 }
+// Called ONLY from the authenticated legacy owner session in the Staff Portal.
+// Does not grant website sessions or bypass website password verification.
+export async function configureOwnerWebsiteAccount(e:AccountEnv,password:unknown):Promise<void>{
+ if(!passwordValid(password))throw new Error("Website password must be 14–256 characters.");
+ const salt=hex(crypto.getRandomValues(new Uint8Array(16)));
+ const digest=await passwordHash(password as string,salt);
+ const existing=await e.PLAYER_DB.prepare("SELECT id FROM website_accounts WHERE username=? COLLATE NOCASE").bind("Atexur").first<{id:number}>();
+ if(existing){
+  // Preserve the existing website identity and Discord link, but invalidate
+  // previous website sessions when credentials are replaced.
+  await e.PLAYER_DB.prepare("UPDATE website_accounts SET password_hash=?,salt=?,iterations=?,updated_at=? WHERE id=?").bind(digest,salt,iterations,date(),existing.id).run();
+  await e.PLAYER_DB.prepare("DELETE FROM website_account_sessions WHERE account_id=?").bind(existing.id).run();
+ }else{
+  await e.PLAYER_DB.prepare("INSERT INTO website_accounts(username,password_hash,salt,iterations) VALUES(?,?,?,?)").bind("Atexur",digest,salt,iterations).run();
+ }
+}
+
 export async function accountRoute(r:Request,e:AccountEnv,path:string,method:string):Promise<Response>{
  if(method!=="GET"&&method!=="POST")return fail("Method not allowed",405);
  if(method==="POST"&&![ "https://romecraft2.com","https://www.romecraft2.com"].includes(r.headers.get("Origin")||""))return fail("Requests must originate from the official RomeCraft II website.",403);
