@@ -95,6 +95,7 @@ async function audit(e:Env,id:string,actor:string,action:string,key:string|null,
 }
 async function setField(e:Env,id:string,key:string,value:unknown,actor:string){
  const row=await e.PLAYER_DB.prepare("SELECT value_json FROM player_fields WHERE uuid=? AND field_key=?").bind(id,key).first<{value_json:string}>();
+ if(row&&row.value_json===JSON.stringify(value))return;
  await e.PLAYER_DB.prepare("INSERT INTO player_fields(uuid,field_key,value_json,updated_at) VALUES(?,?,?,?) ON CONFLICT(uuid,field_key) DO UPDATE SET value_json=excluded.value_json,updated_at=excluded.updated_at").bind(id,key,JSON.stringify(value),now()).run();
  await audit(e,id,actor,"field.set",key,row?JSON.parse(row.value_json):undefined,value);
 }
@@ -297,7 +298,7 @@ function authRoute(r:Request,e:Env,path:string,method:string){
  if(match[2]==="fields"){
   const key=decodeURIComponent(match[3]||"");if(!validKey(key))return error("Invalid field key");
   if(!await exists(e,id))return error("Player not found",404);
-  if(key==="permissions.primary_group")return error("Permission group is managed by LuckPerms",403);
+  if(key==="permissions.primary_group"||key.startsWith("integration."))return error("This field is managed by the Minecraft server",403);
   if(method==="PUT"){const d=await parse(r);if(!validValue(d))return error("Invalid or oversized field value");await setField(e,id,key,d!.value,actor.username);return success({player:await getPlayer(e,id)})}
   if(method==="DELETE"){await removeField(e,id,key,actor.username);return success({player:await getPlayer(e,id)})}
  }

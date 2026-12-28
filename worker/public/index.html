@@ -169,7 +169,21 @@ async function load(id){
   const items=[["PRIMARY GROUP",fieldGroup(player.fields)||"Not synced"],["FIRST JOIN",dateText(player.firstSeen)],["LAST SEEN",dateText(player.lastSeen)]];
   for(const [label,value] of items){const item=make("div",undefined,"stat");item.append(make("small",label),make("strong",value));stats.append(item);}
   details.append(stats,make("p","UUID: "+player.uuid,"muted fine"));
-  details.append(make("p","LuckPerms group is read-only here. Change ranks in LuckPerms, then use /rcdata sync or wait for automatic synchronization.","help fine"));
+  const fields=player.fields||{},town=fields["integration.towny"],eco=fields["integration.economy"],skills=fields["integration.skills"],lp=fields["integration.luckperms"];
+  details.append(make("h3","In-game profile","section-title"));
+  const info=make("div",undefined,"stat-grid");
+  const display=(obj,key,empty="None")=>obj==null?"Not synced":obj[key]==null?empty:String(obj[key]);
+  const balance=typeof eco?.balance==="number"?new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(eco.balance)+(eco.currency?" "+eco.currency:""):"Not synced";
+  for(const [label,value] of [["TOWN",display(town,"town","No town")],["NATION",display(town,"nation","No nation")],["BALANCE",balance],["TOWN RANKS",town?(town.town_ranks||[]).join(", ")||"None":"Not synced"],["NATION RANKS",town?(town.nation_ranks||[]).join(", ")||"None":"Not synced"],["SKILL POWER",display(skills,"power")],["PREFIX",display(lp,"prefix")],["SUFFIX",display(lp,"suffix")]]){
+   const card=make("div",undefined,"stat");card.append(make("small",label),make("strong",value));info.append(card);
+  }
+  details.append(info,make("h3","Skills and experience","section-title"));
+  if(!skills?.levels)details.append(make("p","Not synced","muted"));
+  else for(const [skill,entry] of Object.entries(skills.levels)){
+   const row=make("div",undefined,"field");
+   row.append(make("strong",skill),make("span","Level "+entry.level+" · "+(typeof entry.xp==="number"?entry.xp.toLocaleString(undefined,{maximumFractionDigits:1})+" XP":"XP unavailable")),pill("Read-only"));details.append(row);
+  }
+  details.append(make("p","Game data is a read-only snapshot. Change it in Minecraft, then use /rcdata sync or wait for automatic synchronization.","help fine"));
   details.append(make("h3","Minecraft username","section-title"));
   const name=make("input");name.value=player.username;name.setAttribute("aria-label","Player username");
   const save=make("button","Save name");
@@ -179,6 +193,7 @@ async function load(id){
   for(const [key,value] of Object.entries(player.fields||{})){
    const container=make("div",undefined,"field");
    const label=make("strong",key);
+   if(key.startsWith("integration."))continue;
    if(key===GROUP_FIELD){
     container.append(label,make("span",String(value)+" · LuckPerms","readonly muted"),pill("Read-only"));
     details.append(container);
@@ -206,7 +221,7 @@ async function act(path,options){
  catch(err){alert(err.message);}
 }
 function setField(id,key,raw){
- if(key===GROUP_FIELD){alert("This group is managed by LuckPerms.");return;}
+ if(key===GROUP_FIELD||key.startsWith("integration.")){alert("This field is managed by Minecraft.");return;}
  if(!/^[A-Za-z0-9_.-]{1,64}$/.test(key)){alert("Field key must be 1–64 letters, numbers, dots, hyphens or underscores.");return;}
  let value;
  try{value=JSON.parse(raw)}catch{alert('Enter valid JSON. Text values need double quotes.');return;}
