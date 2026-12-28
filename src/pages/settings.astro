@@ -1,0 +1,101 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+---
+<!doctype html><html lang="en"><head><BaseHead title="Account Settings | RomeCraft II" description="View your RomeCraft II player profile, connected Discord identity, security settings and password." /></head>
+<body><Header/><main>
+<section class="section page-hero"><span class="eyebrow">CIVIS · YOUR PROFILE</span><h1>ACCOUNT<br/><span class="gradient-type">SETTINGS.</span></h1><p class="lead">Manage your RomeCraft II identity, linked services, and account security.</p></section>
+<section class="section compact-section account-layout">
+<article class="account-card">
+<div id="settings-loading"><h2>Loading profile…</h2><p>Checking your website session.</p></div>
+<div id="settings-unavailable" hidden><h2>Account service unavailable</h2><p id="settings-error"></p><button id="settings-retry" class="account-action secondary-action" type="button">Retry connection</button></div>
+<div id="settings-guest" hidden><h2>Sign in to see your settings</h2><p>Your profile and security settings are available once you are logged in.</p><a class="account-action" href="/account">Log in or register</a></div>
+<div id="account-member" hidden>
+<span class="eyebrow">CIVIS · MEMBER PROFILE</span>
+<h2 id="member-heading">Your account</h2>\n<div class="account-field"><span>Account role</span><strong id="member-role">Player</strong></div>
+<div class="account-field"><span>Website username</span><strong id="member-name"></strong></div>
+<div id="owner-access" hidden class="owner-access-panel"><span class="eyebrow">IMPERATOR · OWNER ACCESS</span><h3>RomeCraft II owner</h3><p>Your website account is reserved for Atexur. Manage staff, whitelist requests, and player data through the separate secure Staff Portal. Owner authorization is checked there independently.</p><a class="button primary" href="https://panel.romecraft2.com/" target="_blank" rel="noopener noreferrer">Open Staff Portal ↗</a></div>
+<div class="account-field"><span>Discord verification</span><strong id="discord-state"></strong></div>
+<div id="discord-linked" hidden><div class="account-field"><span>Verified Discord account</span><strong id="discord-name"></strong></div><div class="account-field"><span>Discord ID</span><strong id="discord-id"></strong></div><p class="account-note">Your Discord identity stays associated with this website account even when you log out. You do not need to authorize it again on future logins.</p></div>
+<div id="discord-unlinked" hidden><p class="account-note">Connect your existing Discord identity once using Mercurius. This verifies which Discord account will receive the Whitelisted role after application approval.</p><a class="account-discord-link" href="https://api.romecraft2.com/api/public/discord/start">✦ Verify Discord with Mercurius ↗</a></div>
+<hr/>
+<h3>Security settings</h3>
+
+<form id="password-form" class="account-form">
+<label for="current-password">Current website password</label><input id="current-password" type="password" required autocomplete="current-password"/>
+<label for="new-password">New website password</label><input id="new-password" type="password" minlength="14" maxlength="256" required autocomplete="new-password"/>
+<button type="submit" class="account-action secondary-action">Change password</button>
+</form>
+<p id="password-feedback" class="account-feedback" role="status" aria-live="polite"></p>
+<hr/><h3>Session & privacy</h3><p class="account-note">RomeCraft II keeps you signed in for up to 30 days on this browser. Logging out ends this session but does not unlink your Discord account. Password recovery by email is not yet supported.</p><button type="button" id="member-logout" class="account-logout">Log out of RomeCraft II</button>
+</div>
+
+</article>
+<aside class="account-side">
+<div class="account-card"><span class="eyebrow">MY ROMECRAFT II</span><h3>Quick links</h3><p>Continue your whitelist application or return to the website.</p><a class="button secondary" href="/whitelist">Whitelist application ↗</a><p><a href="/" class="account-text-button">Back to RomeCraft II ↗</a></p></div>
+<div class="account-card"><span class="eyebrow">PROFILE HELP</span><h3>Account assistance</h3><p>Your username is your permanent website identity and cannot currently be changed. If you've lost your password, contact staff through the Help page; don't share your password.</p><a class="button secondary" href="/support">Contact support ↗</a></div>
+</aside></section></main><Footer/>
+<style>
+.account-layout{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(280px,.82fr);gap:22px;align-items:start}
+.account-card{padding:30px;border:1px solid #a98757;border-radius:12px;background:linear-gradient(145deg,#35261e,#201816);box-shadow:0 12px 30px #0004}
+.account-card h2,.account-card h3{font-family:Georgia,serif;color:#f6ddaf;margin:15px 0}.account-card h2{font-size:clamp(1.5rem,2.6vw,2.2rem)}
+.account-card p{font-size:15px;line-height:1.6;color:#d1bfaa}.account-side{display:grid;gap:20px}
+.account-form{display:grid;gap:9px;margin-top:18px}.account-form label{color:#ead7b5;font-size:14px;font-weight:700}.account-form input{width:100%;border-radius:5px;border:1px solid #a48155;background:#221915;color:#fff1d8;padding:13px;font:inherit;margin-bottom:10px}
+.account-form input:focus-visible,.account-card button:focus-visible,.account-card a:focus-visible{outline:3px solid #ecc780;outline-offset:3px}
+.account-action,.account-discord-link{display:inline-flex;align-items:center;justify-content:center;border:1px solid #e6bb7a;border-radius:5px;padding:13px 18px;background:linear-gradient(135deg,#8d442f,#4d2521);font:700 16px Georgia,serif;color:#ffedd1;cursor:pointer}
+.account-action:hover,.account-discord-link:hover{background:#a15233;color:#fff0d3}.account-text-button{display:block;margin-top:14px;padding:8px 0;background:none;border:0;color:#e9c686;font:700 14px Atkinson,system-ui,sans-serif;cursor:pointer}
+.account-field{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #b18b5640;font-size:14px}.account-field span{color:#cdb89b}.account-field strong{overflow-wrap:anywhere;text-align:right;color:#f4e3bf}
+.owner-access-panel{margin:20px 0;padding:20px;border:1px solid #cfaa6e;border-radius:8px;background:linear-gradient(135deg,#503323,#2c211c)}.owner-access-panel h3{margin:6px 0 9px}.owner-access-panel .button{margin-top:8px}.account-note{margin:18px 0}.account-feedback{color:#f5bdac!important;white-space:pre-wrap}.account-logout{border:1px solid #b78168;background:#512b2b;color:#f5c6b3;border-radius:5px;padding:12px 18px;cursor:pointer;font:700 15px Georgia,serif}
+.account-card hr{border:0;border-top:1px solid #a987574a;margin:25px 0}.account-card [hidden]{display:none!important}
+@media(max-width:880px){.account-layout{grid-template-columns:1fr}}@media(max-width:560px){.account-card{padding:20px}.account-field{display:block}.account-field strong{display:block;text-align:left;margin-top:3px}}
+.account-card [hidden]{display:none!important}.account-action[disabled]{opacity:.65;cursor:wait}</style>
+<script is:inline>
+(function(){
+ const base="https://api.romecraft2.com",el=id=>document.getElementById(id);
+ async function api(path,body){
+  const r=await fetch(base+path,{method:body?"POST":"GET",credentials:"include",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw Error(d.error||"Request failed");return d;
+ }
+ function state(which){
+  ["settings-loading","settings-unavailable","settings-guest","account-member"].forEach(id=>el(id).hidden=id!==which);
+ }
+ function render(account){
+  if(!account){state("settings-guest");return;}
+  state("account-member");
+  el("member-heading").textContent="Salve, "+account.username;
+  el("member-name").textContent=account.username;
+  const isOwner=account.role==="owner";
+  el("member-role").textContent=isOwner?"Owner":"Player";
+  el("owner-access").hidden=!isOwner;
+  el("discord-state").textContent=account.discord?"✓ Verified":"Not yet linked";
+  el("discord-linked").hidden=!account.discord;el("discord-unlinked").hidden=!!account.discord;
+  if(account.discord){
+   el("discord-name").textContent="@"+account.discord.username;
+   el("discord-id").textContent=account.discord.id;
+  }
+ }
+ async function refresh(){
+  try{render((await api("/api/public/account/me")).account||null);}
+  catch(err){state("settings-unavailable");el("settings-error").textContent=err.message==="Failed to fetch"?"Could not reach the account service. Your settings have not been changed.":err.message;}
+ }
+ el("settings-retry").onclick=refresh;
+ el("password-form").onsubmit=async e=>{
+  e.preventDefault();el("password-feedback").textContent="";
+  const btn=el("password-form").querySelector('button[type="submit"]');btn.disabled=true;
+  try{
+   await api("/api/public/account/password",{currentPassword:el("current-password").value,newPassword:el("new-password").value});
+   el("password-form").reset();
+   el("password-feedback").textContent="Password changed successfully. Other sessions have been signed out.";
+   window.dispatchEvent(new CustomEvent("romecraft:website-auth-updated"));
+  }catch(err){el("password-feedback").textContent=err.message;}
+  finally{btn.disabled=false;}
+ };
+ el("member-logout").onclick=async()=>{
+  el("member-logout").disabled=true;
+  try{await api("/api/public/account/logout",{});window.dispatchEvent(new CustomEvent("romecraft:website-auth-updated"));location.assign("/account");}
+  catch(err){el("password-feedback").textContent=err.message;el("member-logout").disabled=false;}
+ };
+ window.addEventListener("pageshow",refresh);
+})();
+</script></body></html>
