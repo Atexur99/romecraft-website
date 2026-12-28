@@ -23,7 +23,7 @@ async function data(r:Request){try{return await r.json() as Record<string,unknow
 const usernamePattern=/^[A-Za-z0-9_.-]{3,24}$/;
 function passwordValid(p:unknown){return typeof p==="string"&&p.length>=14&&p.length<=256}
 function nameValid(n:unknown){return typeof n==="string"&&usernamePattern.test(n)}
-function accountView(a:AccountIdentity){return {id:a.id,username:a.username,discord:a.discordUserId?{id:a.discordUserId,username:a.discordUsername,verifiedAt:a.discordVerifiedAt}:null}}
+function accountView(a:AccountIdentity){return {id:a.id,username:a.username,role:a.username.toLowerCase()==="atexur"?"owner":"player",discord:a.discordUserId?{id:a.discordUserId,username:a.discordUsername,verifiedAt:a.discordVerifiedAt}:null}}
 export async function currentAccount(r:Request,e:AccountEnv):Promise<AccountIdentity|null>{
  const token=tokenFrom(r);if(!token)return null;
  const row=await e.PLAYER_DB.prepare("SELECT a.id,a.username,a.discord_user_id AS discordUserId,a.discord_username AS discordUsername,a.discord_verified_at AS discordVerifiedAt FROM website_account_sessions s JOIN website_accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>?").bind(await sha(token),date()).first<AccountIdentity>();
@@ -56,51 +56,45 @@ export async function accountRoute(r:Request,e:AccountEnv,path:string,method:str
   const t=await throttle(r,e);if(t.blocked)return fail("Too many attempts. Try later.",429);
   const body=await data(r),username=body?.username,password=body?.password;
   if(!nameValid(username))return fail("Username must be 3–24 characters (letters, numbers, underscore, dash, or dot).");
-  if((username as string).toLowerCase()==="atexur")return fail("Atexur is a reserved owner account. Use Log in with the configured owner password.",403);
   if(!passwordValid(password))return fail("Password must contain 14–256 characters.");
-  const exists=await e.PLAYER_DB.prepare("SELECT id FROM website_accounts WHERE username=? COLLATE NOCASE").bind(username).first();
-  if(exists){await failLogin(e,t);return fail("Username is unavailable.",409)}
+  const isOwner=(username as string).toLowerCase()==="atexur";
+  // One-time ownership proof is required to establish or recover the reserved
+  // username. This proof is NEVER accepted as a website login password.
+  if(isOwner){
+   const proof=body?.ownerVerification;
+   if(typeof proof!=="string"||!e.ADMIN_PASSWORD||!compare(proof,e.ADMIN_PASSWORD)){
+    await failLogin(e,t);
+    return fail("Owner verification is required to register the reserved Atexur username.",403);
+   }
+  }
+  const exists=await e.PLAYER_DB.prepare("SELECT id FROM website_accounts WHERE username=? COLLATE NOCASE").bind(username).first<{id:number}>();
+  if(exists&&!isOwner){await failLogin(e,t);return fail("Username is unavailable.",409)}
   const salt=hex(crypto.getRandomValues(new Uint8Array(16))),pwd=await passwordHash(password as string,salt);
   try{
+   if(isOwner&&exists){
+    // Recover an owner account created by the old owner-password exception,
+    // retaining the existing verified Discord link but revoking old sessions.
+    await e.PLAYER_DB.prepare("UPDATE website_accounts SET password_hash=?,salt=?,iterations=?,updated_at=? WHERE id=?").bind(pwd,salt,iterations,date(),exists.id).run();
+    await e.PLAYER_DB.prepare("DELETE FROM website_account_sessions WHERE account_id=?").bind(exists.id).run();
+    await e.PLAYER_DB.prepare("DELETE FROM website_login_limits WHERE ip_hash=?").bind(t.key).run();
+    return json({account:{id:exists.id,username:"Atexur",role:"owner"}},200,{"set-cookie":await signIn(e,exists.id)});
+   }
    const result=await e.PLAYER_DB.prepare("INSERT INTO website_accounts(username,password_hash,salt,iterations) VALUES(?,?,?,?)").bind(username,pwd,salt,iterations).run();
-   return json({account:{id:result.meta.last_row_id,username,discord:null}},200,{"set-cookie":await signIn(e,Number(result.meta.last_row_id))});
+   const id=Number(result.meta.last_row_id);
+   await e.PLAYER_DB.prepare("DELETE FROM website_login_limits WHERE ip_hash=?").bind(t.key).run();
+   return json({account:{id,username,role:isOwner?"owner":"player"}},200,{"set-cookie":await signIn(e,id)});
   }catch{return fail("Could not register this username.",409)}
  }
  if(path==="/api/public/account/login"&&method==="POST"){
   const t=await throttle(r,e);if(t.blocked)return fail("Too many attempts. Try later.",429);
   const body=await data(r),username=body?.username,password=body?.password;
   if(!nameValid(username)||typeof password!=="string"||password.length>256)return fail("Invalid username or password.",401);
-  // Only the reserved website username Atexur may authenticate with the
-  // existing Cloudflare ADMIN_PASSWORD. Never expose that secret in a response.
-  // The website session remains a PLAYER session, not a staff/admin session.
-  if((username as string).toLowerCase()==="atexur"&&!!e.ADMIN_PASSWORD&&compare(password,e.ADMIN_PASSWORD)){
-   let owner=await e.PLAYER_DB.prepare("SELECT id,username FROM website_accounts WHERE username=? COLLATE NOCASE").bind("Atexur").first<{id:number,username:string}>();
-   if(!owner){
-    // Owner-only bootstrap, without storing or hashing the staff secret in D1.
-    const salt=hex(crypto.getRandomValues(new Uint8Array(16)));
-    const inaccessiblePassword=random()+random();
-    const digest=await passwordHash(inaccessiblePassword,salt);
-    try{
-     await e.PLAYER_DB.prepare("INSERT INTO website_accounts(username,password_hash,salt,iterations) VALUES(?,?,?,?)").bind("Atexur",digest,salt,iterations).run();
-    }catch{
-     // A concurrent successful owner bootstrap can have created the row.
-    }
-    owner=await e.PLAYER_DB.prepare("SELECT id,username FROM website_accounts WHERE username=? COLLATE NOCASE").bind("Atexur").first<{id:number,username:string}>();
-   }
-   if(!owner)return fail("Owner website account could not be initialized.",503);
-   await e.PLAYER_DB.prepare("DELETE FROM website_login_limits WHERE ip_hash=?").bind(t.key).run();
-   return json({account:{id:owner.id,username:owner.username}},200,{"set-cookie":await signIn(e,owner.id)});
-  }
-  if((username as string).toLowerCase()==="atexur"){
-   await failLogin(e,t);
-   return fail("Invalid username or password.",401);
-  }
   const account=await e.PLAYER_DB.prepare("SELECT id,username,password_hash,salt,iterations FROM website_accounts WHERE username=? COLLATE NOCASE").bind(username).first<{id:number,username:string,password_hash:string,salt:string,iterations:number}>();
   const salt=account?.salt||"00000000000000000000000000000000";
   const candidate=await passwordHash(password,salt,account?.iterations||iterations);
   if(!account||!compare(candidate,account.password_hash)){await failLogin(e,t);return fail("Invalid username or password.",401)}
   await e.PLAYER_DB.prepare("DELETE FROM website_login_limits WHERE ip_hash=?").bind(t.key).run();
-  return json({account:{id:account.id,username:account.username}},200,{"set-cookie":await signIn(e,account.id)});
+  return json({account:{id:account.id,username:account.username,role:account.username.toLowerCase()==="atexur"?"owner":"player"}},200,{"set-cookie":await signIn(e,account.id)});
  }
  if(path==="/api/public/account/logout"&&method==="POST"){
   const t=tokenFrom(r);if(t)await e.PLAYER_DB.prepare("DELETE FROM website_account_sessions WHERE token_hash=?").bind(await sha(t)).run();
