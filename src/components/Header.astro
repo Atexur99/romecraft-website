@@ -1,16 +1,4 @@
 ---
-const links = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/blog", label: "Updates" },
-  { href: "https://panel.romecraft2.com", label: "Admin panel", external: true },
-];
+const links = [{href:"/join",label:"How to Join"},{href:"/whitelist",label:"Whitelist"},{href:"/rules",label:"Rules"},{href:"/media",label:"Media"},{href:"/community",label:"Discord"},{href:"/support",label:"Help"}];
 ---
-<header class="site-header">
-  <nav class="nav-shell" aria-label="Main navigation">
-    <a class="wordmark" href="/" aria-label="RomeCraft home"><span class="crest">R</span><span>ROME<span class="gold">CRAFT</span><small>MINECRAFT PROJECT</small></span></a>
-    <div class="nav-links">
-      {links.map(link => <a class={link.external ? "nav-admin" : ""} href={link.href}>{link.label}{link.external && <span aria-hidden="true"> ↗</span>}</a>)}
-    </div>
-  </nav>
-</header>
+<header class="site-header"><nav class="nav-shell" aria-label="Main navigation"><a class="wordmark" href="/" aria-label="RomeCraft homepage"><span class="crest">R</span><span>ROME<span class="gold">CRAFT</span><small>A WORLD WORTH BUILDING</small></span></a><div class="nav-links">{links.map(link=><a class={Astro.url.pathname===link.href?"active":""} href={link.href}>{link.label}</a>)}<a href="/whitelist" class="nav-apply">Apply to Join ↗</a></div><details class="mobile-menu"><summary>Menu ☰</summary><div class="mobile-menu-list">{links.map(link=><a href={link.href}>{link.label}</a>)}<a href="/about">About</a><a href="/blog">Updates</a></div></details></nav></header>
