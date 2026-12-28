@@ -66,6 +66,40 @@ export async function accountRoute(r:Request,e:AccountEnv,path:string,method:str
  if(method!=="GET"&&method!=="POST")return fail("Method not allowed",405);
  if(method==="POST"&&![ "https://romecraft2.com","https://www.romecraft2.com"].includes(r.headers.get("Origin")||""))return fail("Requests must originate from the official RomeCraft II website.",403);
  if(method==="POST"&&(Number(r.headers.get("Content-Length")||0)>4000))return fail("Request too large",413);
+ if(path==="/api/public/account/minecraft"&&method==="GET"){
+  const account=await currentAccount(r,e);
+  if(!account)return fail("Log in to your website account to view Minecraft data.",401);
+  if(!account.discordUserId)return json({linked:false,reason:"website_discord_unverified",minecraft:null});
+  // Account linkage is verified using both sides: website Discord OAuth and
+  // the authoritative DiscordSRV Minecraft UUID -> Discord ID snapshot.
+  const matches=await e.PLAYER_DB.prepare(
+   "SELECT p.uuid,p.username,p.last_seen,link.updated_at AS linked_synced_at "+
+   "FROM player_fields link JOIN players p ON p.uuid=link.uuid "+
+   "WHERE link.field_key='integration.discord' AND json_valid(link.value_json) "+
+   "AND json_extract(link.value_json,'$.id')=? LIMIT 2"
+  ).bind(account.discordUserId).all<{uuid:string,username:string,last_seen:string,linked_synced_at:string}>();
+  const found=matches.results||[];
+  if(found.length>1)return json({linked:false,reason:"ambiguous_discordsrv_link",minecraft:null});
+  if(!found.length)return json({linked:false,reason:"awaiting_discordsrv_sync",minecraft:null});
+  const player=found[0];
+  const rows=await e.PLAYER_DB.prepare(
+   "SELECT field_key,value_json,updated_at FROM player_fields WHERE uuid=? "+
+   "AND field_key IN ('integration.towny','integration.luckperms','permissions.primary_group','integration.skills')"
+  ).bind(player.uuid).all<{field_key:string,value_json:string,updated_at:string}>();
+  const values:Record<string,unknown>={};const updated:Record<string,string>={};
+  for(const field of rows.results||[]){
+   try{values[field.field_key]=JSON.parse(field.value_json);updated[field.field_key]=field.updated_at}catch{}
+  }
+  return json({linked:true,minecraft:{
+   uuid:player.uuid,username:player.username,lastSeen:player.last_seen,
+   discordLinkSyncedAt:player.linked_synced_at,
+   towny:values["integration.towny"]||null,
+   primaryGroup:values["permissions.primary_group"]||null,
+   luckperms:values["integration.luckperms"]||null,
+   skills:values["integration.skills"]||null,
+   townySyncedAt:updated["integration.towny"]||null
+  }});
+ }
  if(path==="/api/public/account/me"&&method==="GET"){
   const account=await currentAccount(r,e);
   return json({account:account?accountView(account):null});
