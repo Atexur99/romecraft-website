@@ -14,7 +14,7 @@ const WEBSITE="https://romecraft2.com";
 const DISCORD="https://discord.com/api/v10";
 const COOKIE="rc_discord";
 const STATE_COOKIE="rc_oauth_state";
-const cookie=(name:string,value:string,age:number)=>name+"="+value+"; Path=/api/public/discord/; Max-Age="+age+"; HttpOnly; Secure; SameSite=Lax";
+const cookie=(name:string,value:string,age:number)=>name+"="+value+"; Path=/api/public/; Max-Age="+age+"; HttpOnly; Secure; SameSite=Lax";
 const date=()=>new Date().toISOString();
 const future=(ms:number)=>new Date(Date.now()+ms).toISOString();
 function randomToken(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("")}
