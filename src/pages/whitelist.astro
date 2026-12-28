@@ -82,15 +82,23 @@ import Footer from "../components/Footer.astro";
    topStatus.textContent="Rejected — you may submit a new application.";
   }else{
    const state={
-    pending:["Submitted","Your application has been sent to the RomeCraft II staff inbox. You cannot submit another while it is pending."],
-    in_review:["Under Review","Staff are reviewing your application. You cannot submit another until a decision is made."],
+    pending:["Pending Review","Your application has been submitted successfully and is awaiting staff review. You cannot submit another application while it is pending."],
+    in_review:["Under Review","RomeCraft II staff are actively reviewing your application. You cannot submit another until a decision is made."],
     approved:["Accepted","Congratulations! Your whitelist application was accepted. The connected Discord account should have the Whitelisted role."],
     closed:["Closed","Your application has been closed by staff. Contact support if you need assistance."]
    }[a.status]||["Submitted","Your application is already on file with staff."];
    el("whitelist-result-title").textContent=state[0];
    el("whitelist-result-message").textContent=state[1];
    el("whitelist-result-details").textContent="Application #"+a.id+(a.created_at?" · Submitted "+displayDate(a.created_at):"")+(a.username?" · Minecraft: "+a.username:"");
-   topStatus.textContent=state[0]+" — "+(a.status==="approved"?"your application has been accepted.":"your application is on file.");
+   topStatus.textContent=a.status==="pending"
+    ?"Pending Review — your application has been submitted and is awaiting staff review."
+    :a.status==="in_review"
+    ?"Under Review — RomeCraft II staff are reviewing your application."
+    :a.status==="approved"
+    ?"Accepted — your whitelist application has been approved."
+    :a.status==="closed"
+    ?"Closed — contact staff about your application."
+    :state[0]+" — your application is on file.";
   }
   if(a&&a.status==="denied")status.textContent="Your earlier application was rejected. You may complete a new application below.";
   syncButton();
@@ -179,8 +187,9 @@ import Footer from "../components/Footer.astro";
   try{
    const d=await api("/api/public/requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload())});
    if(!d.received)throw Error("Submission was not confirmed.");
+   const submittedName=el("mc-name").value;
    f.reset();
-   displayApplication(d.application||{id:"",status:"pending",username:el("mc-name").value,created_at:new Date().toISOString()});
+   displayApplication(d.application||{id:"",status:"pending",username:submittedName,created_at:new Date().toISOString()});
   }catch(err){
    status.textContent="Could not submit: "+err.message;
    await refreshAccount();
