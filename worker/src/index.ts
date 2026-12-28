@@ -124,7 +124,35 @@ function withPublicCors(response:Response,r:Request){
 // variables silently closing the whitelist.
 function submissionEnabled(e:Env,type:string="whitelist"){return type==="whitelist"||e.PUBLIC_REQUESTS_ENABLED==="true"}
 function cleanText(value:unknown,max:number){return typeof value==="string"?value.trim().slice(0,max+1):""}
+type WhitelistApplication={id:number;status:string;username:string;created_at:string;updated_at:string;reviewed_at:string|null;discord_role_status:string|null};
+async function ensureWhitelistOwnership(e:Env){
+ // Accommodate D1 deployments where migrations have not yet been applied.
+ // A migration file also records this schema change for fresh installations.
+ const cols=await e.PLAYER_DB.prepare("PRAGMA table_info(staff_requests)").all<{name:string}>();
+ if(!(cols.results||[]).some(c=>c.name==="website_account_id")){
+  try{await e.PLAYER_DB.prepare("ALTER TABLE staff_requests ADD COLUMN website_account_id INTEGER").run();}
+  catch(err){
+   const checked=await e.PLAYER_DB.prepare("PRAGMA table_info(staff_requests)").all<{name:string}>();
+   if(!(checked.results||[]).some(c=>c.name==="website_account_id"))throw err;
+  }
+ }
+ await e.PLAYER_DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_staff_whitelist_active_website_account ON staff_requests(website_account_id) WHERE request_type='whitelist' AND website_account_id IS NOT NULL AND status <> 'denied'").run();
+}
+async function whitelistForAccount(e:Env,account:{id:number;discordUserId:string|null}):Promise<WhitelistApplication|null>{
+ // Older submissions were recorded under the verified Discord identity.
+ // Include them in the history without allowing one account to read another's data.
+ return await e.PLAYER_DB.prepare("SELECT id,status,username,created_at,updated_at,reviewed_at,discord_role_status FROM staff_requests WHERE request_type='whitelist' AND (website_account_id=? OR (website_account_id IS NULL AND discord_user_id=?)) ORDER BY CASE WHEN status <> 'denied' THEN 0 ELSE 1 END, id DESC LIMIT 1")
+  .bind(account.id,account.discordUserId||"").first<WhitelistApplication>();
+}
 async function publicRoute(r:Request,e:Env,path:string,method:string):Promise<Response>{
+ if(path==="/api/public/whitelist/me"&&method==="GET"){
+  const account=await currentAccount(r,e);
+  if(!account)return error("Sign in to see your whitelist application.",401);
+  try{
+   await ensureWhitelistOwnership(e);
+   return success({application:await whitelistForAccount(e,account)});
+  }catch(err){console.error("Whitelist account status setup failed",err);return error("Whitelist application status is temporarily unavailable. No new application can be submitted until the database is ready.",503)}
+ }
  if(path==="/api/public/status"&&method==="GET")return success({acceptingRequests:submissionEnabled(e),discordConfigured:oauthReady(e),roleGrantsEnabled:roleReady(e),allowedTypes:["whitelist","ban_appeal","support","report"]});
  if(path!=="/api/public/requests"||method!=="POST")return error("Not found",404);
  const origin=r.headers.get("Origin");
@@ -148,6 +176,16 @@ async function publicRoute(r:Request,e:Env,path:string,method:string):Promise<Re
  if(requestType==="whitelist"&&(!contribution||!playstyle||data.rulesAccepted!==true||data.termsAccepted!==true))return error("Whitelist applications require playstyle, contribution, and agreement to the Terms & Conditions and Community Rules");
  const websiteAccount=requestType==="whitelist"?await currentAccount(r,e):null;
  if(requestType==="whitelist"&&!websiteAccount)return error("Sign in to your RomeCraft II website account before submitting",401);
+ if(requestType==="whitelist"&&websiteAccount){
+  try{
+   await ensureWhitelistOwnership(e);
+   const application=await whitelistForAccount(e,websiteAccount);
+   if(application&&application.status!=="denied")return error("Your existing whitelist application is "+application.status.replaceAll("_"," ")+". You may apply again only after it has been denied.",409);
+  }catch(err){
+   console.error("Whitelist account ownership check failed",err);
+   return error("Whitelist database is not ready. Your application was not submitted; please contact staff.",503);
+  }
+ }
  const verified=websiteAccount?.discordUserId?{id:websiteAccount.discordUserId,username:websiteAccount.discordUsername||"Verified"}:null;
  if(requestType==="whitelist"&&!verified)return error("Please verify your Discord account before submitting a whitelist application",401);
  if(requestType!=="whitelist"&&!subject)return error("Please enter a subject");
@@ -158,6 +196,18 @@ async function publicRoute(r:Request,e:Env,path:string,method:string):Promise<Re
  await e.PLAYER_DB.prepare("INSERT INTO public_request_limits(ip_hash,window_start,submission_count) VALUES(?,?,1) ON CONFLICT(ip_hash) DO UPDATE SET submission_count=CASE WHEN window_start<? THEN 1 ELSE submission_count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END").bind(ipHash,time,windowStart,windowStart).run();
  const limit=await e.PLAYER_DB.prepare("SELECT submission_count FROM public_request_limits WHERE ip_hash=?").bind(ipHash).first<{submission_count:number}>();
  if((limit?.submission_count||0)>3)return error("Too many submissions from this connection today; please try again later",429);
+ if(requestType==="whitelist"){
+  try{
+   const created=await e.PLAYER_DB.prepare("INSERT INTO staff_requests(request_type,username,playstyle,subject,message,contribution,extra,discord_user_id,discord_username,website_account_id) VALUES(?,?,?,?,?,?,?,?,?,?)")
+    .bind(requestType,username,playstyle||null,subject||null,message,contribution||null,extra||null,verified!.id,verified!.username,websiteAccount!.id).run();
+   return success({received:true,application:{id:created.meta.last_row_id,status:"pending",username,created_at:now(),reviewed_at:null}});
+  }catch(err){
+   console.error("Account-bound whitelist submission failed",err);
+   const existing=await whitelistForAccount(e,websiteAccount!);
+   if(existing&&existing.status!=="denied")return error("A whitelist application is already on file for this account. Please check its status.",409);
+   return error("Your whitelist application could not be saved. Please retry later.",503);
+  }
+ }
  await e.PLAYER_DB.prepare("INSERT INTO staff_requests(request_type,username,playstyle,subject,message,contribution,extra,discord_user_id,discord_username) VALUES(?,?,?,?,?,?,?,?,?)").bind(requestType,username,playstyle||null,subject||null,message,contribution||null,extra||null,verified?.id||null,verified?.username||null).run();
  return success({received:true});
 }
