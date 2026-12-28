@@ -3,8 +3,8 @@ import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 ---
-<!doctype html><html lang="en"><head><BaseHead title="Account | RomeCraft II" description="Register, sign in, manage your RomeCraft II website account and verify Discord once." /></head><body><Header/><main>
-<section class="section page-hero"><span class="eyebrow">CIVIS · YOUR IDENTITY</span><h1>YOUR<br/><span class="gradient-type">ACCOUNT.</span></h1><p class="lead">Use your own RomeCraft II username and password. Connect Discord once to verify your identity for whitelist applications.</p></section>
+<!doctype html><html lang="en"><head><BaseHead title="Log in or register | RomeCraft II" description="Sign in or register for your RomeCraft II player account." /></head><body><Header/><main>
+<section class="section page-hero"><span class="eyebrow">CIVIS · YOUR IDENTITY</span><h1>JOIN THE<br/><span class="gradient-type">CITIZENS.</span></h1><p class="lead">Log in or register with your RomeCraft II username and password. Once signed in, manage your profile from Account Settings.</p></section>
 <section class="section compact-section account-layout">
 <article class="account-card">
 <div id="account-loading" hidden><h2>Checking account…</h2></div>
@@ -19,25 +19,6 @@ import Footer from "../components/Footer.astro";
 </form>
 <button type="button" id="auth-switch" class="account-text-button">New here? Create an account</button>
 <p id="auth-feedback" class="account-feedback" role="status" aria-live="polite"></p>
-</div>
-<div id="account-member" hidden>
-<span class="eyebrow">CIVIS · ACCOUNT DASHBOARD</span>
-<h2 id="member-heading">Welcome back</h2>
-<div class="account-field"><span>Website username</span><strong id="member-name"></strong></div>
-<div id="owner-access" hidden class="owner-access-panel"><span class="eyebrow">IMPERATOR · OWNER ACCESS</span><h3>RomeCraft II owner</h3><p>Your website account is reserved for Atexur. Manage staff, whitelist requests, and player data through the separate secure Staff Portal. Owner authorization is checked there independently.</p><a class="button primary" href="https://panel.romecraft2.com/" target="_blank" rel="noopener noreferrer">Open Staff Portal ↗</a></div>
-<div class="account-field"><span>Discord verification</span><strong id="discord-state"></strong></div>
-<div id="discord-linked" hidden><div class="account-field"><span>Verified Discord account</span><strong id="discord-name"></strong></div><div class="account-field"><span>Discord ID</span><strong id="discord-id"></strong></div><p class="account-note">Your Discord identity stays associated with this website account even when you log out. You do not need to authorize it again on future logins.</p></div>
-<div id="discord-unlinked" hidden><p class="account-note">Connect your existing Discord identity once using Mercurius. This verifies which Discord account will receive the Whitelisted role after application approval.</p><a class="account-discord-link" href="https://api.romecraft2.com/api/public/discord/start">✦ Verify Discord with Mercurius ↗</a></div>
-<hr/>
-<h3>Security settings</h3>
-
-<form id="password-form" class="account-form">
-<label for="current-password">Current website password</label><input id="current-password" type="password" required autocomplete="current-password"/>
-<label for="new-password">New website password</label><input id="new-password" type="password" minlength="14" maxlength="256" required autocomplete="new-password"/>
-<button type="submit" class="account-action secondary-action">Change password</button>
-</form>
-<p id="password-feedback" class="account-feedback" role="status" aria-live="polite"></p>
-<hr/><button type="button" id="member-logout" class="account-logout">Log out of RomeCraft II</button>
 </div>
 <p id="account-error" class="account-feedback" role="alert"></p>
 </article>
@@ -63,43 +44,44 @@ import Footer from "../components/Footer.astro";
 <script is:inline>
 (function(){
  const base="https://api.romecraft2.com",el=id=>document.getElementById(id);
- let create=false;
- function updateOwnerField(){
-  const show=create&&el("auth-name").value.trim().toLowerCase()==="atexur";
-  const field=el("owner-verification-wrap");
-  field.hidden=!show;
-  el("owner-verification").required=show;
-  if(!show)el("owner-verification").value="";
- }
+ let create=new URLSearchParams(location.search).get("mode")==="register";
  async function api(path,body){
   const r=await fetch(base+path,{method:body?"POST":"GET",credentials:"include",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"});
   const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw Error(d.error||"Request failed");return d;
  }
- function render(account){
-  el("account-loading").hidden=true;el("account-guest").hidden=!!account;el("account-member").hidden=!account;
-  if(!account)return;
-  el("member-heading").textContent="Salve, "+account.username;
-  el("member-name").textContent=account.username;
-  el("discord-state").textContent=account.discord?"✓ Verified":"Not yet linked";
-  el("discord-linked").hidden=!account.discord;el("discord-unlinked").hidden=!!account.discord;
-  if(account.discord){el("discord-name").textContent="@"+account.discord.username;el("discord-id").textContent=account.discord.id;}
-  const owner=account.role==="owner";el("owner-access").hidden=!owner;el("password-form").hidden=false;
+ function ownerField(){
+  const show=create&&el("auth-name").value.trim().toLowerCase()==="atexur";
+  el("owner-verification-wrap").hidden=!show;el("owner-verification").required=show;
+  if(!show)el("owner-verification").value="";
  }
- async function refresh(){try{const d=await api("/api/public/account/me");render(d.account||null);el("account-error").textContent="";}catch(err){render(null);el("account-error").textContent="Account service unavailable: "+err.message+". You can still view the login form; registration and sign-in require the updated Cloudflare Worker and migration 0005.";}}
- function switchMode(){create=!create;el("auth-password").minLength=create?14:0;el("auth-title").textContent=create?"Create your RomeCraft II account":"Log in to RomeCraft II";el("auth-submit").textContent=create?"Create account":"Log in";el("auth-switch").textContent=create?"Already have an account? Log in":"New here? Create an account";el("auth-password").autocomplete=create?"new-password":"current-password";el("auth-password").placeholder=create?"14 or more characters":"Your website password";el("auth-feedback").textContent="";updateOwnerField();}
- el("auth-switch").onclick=switchMode;
- el("auth-name").addEventListener("input",updateOwnerField);
+ function mode(){
+  el("auth-password").minLength=create?14:0;
+  el("auth-title").textContent=create?"Create your RomeCraft II account":"Log in to RomeCraft II";
+  el("auth-submit").textContent=create?"Create account":"Log in";
+  el("auth-switch").textContent=create?"Already have an account? Log in":"New here? Create an account";
+  el("auth-password").autocomplete=create?"new-password":"current-password";
+  el("auth-password").placeholder=create?"14 or more characters":"Your website password";
+  el("auth-feedback").textContent="";ownerField();
+ }
+ el("auth-switch").onclick=()=>{create=!create;mode();};
+ el("auth-name").addEventListener("input",ownerField);
  el("auth-form").onsubmit=async e=>{
   e.preventDefault();el("auth-feedback").textContent="";
-  try{const payload={username:el("auth-name").value.trim(),password:el("auth-password").value};if(create&&payload.username.toLowerCase()==="atexur")payload.ownerVerification=el("owner-verification").value;const d=await api(create?"/api/public/account/register":"/api/public/account/login",payload);el("auth-password").value="";el("owner-verification").value="";await refresh();window.dispatchEvent(new CustomEvent("romecraft:website-auth-updated"));}catch(err){el("auth-feedback").textContent=err.message+" — If this is a server error, confirm Worker deployment and migration 0005."; }
+  const btn=el("auth-submit");btn.disabled=true;
+  try{
+   const payload={username:el("auth-name").value.trim(),password:el("auth-password").value};
+   if(create&&payload.username.toLowerCase()==="atexur")payload.ownerVerification=el("owner-verification").value;
+   await api(create?"/api/public/account/register":"/api/public/account/login",payload);
+   el("auth-password").value="";el("owner-verification").value="";
+   window.dispatchEvent(new CustomEvent("romecraft:website-auth-updated"));
+   location.assign("/settings");
+  }catch(err){el("auth-feedback").textContent=err.message==="Failed to fetch"?"Cannot reach the account API. Check your connection or try again later.":err.message;}
+  finally{btn.disabled=false;}
  };
- el("password-form").onsubmit=async e=>{
-  e.preventDefault();el("password-feedback").textContent="";
-  try{await api("/api/public/account/password",{currentPassword:el("current-password").value,newPassword:el("new-password").value});el("password-form").reset();el("password-feedback").textContent="Password changed. Other website sessions are now logged out.";}catch(err){el("password-feedback").textContent=err.message;}
- };
- el("member-logout").onclick=async()=>{
-  try{await api("/api/public/account/logout",{});render(null);window.dispatchEvent(new CustomEvent("romecraft:website-auth-updated"));}catch(err){el("account-error").textContent=err.message;}
- };
- window.addEventListener("pageshow",refresh);
+ window.addEventListener("pageshow",async()=>{
+  try{const d=await api("/api/public/account/me");if(d.account)location.replace("/settings");}
+  catch{el("account-error").textContent="Account service is currently unavailable. Sign-in and registration may not work until it reconnects.";}
+ });
+ mode();
 })();
 </script></body></html>
