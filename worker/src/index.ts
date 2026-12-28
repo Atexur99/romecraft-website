@@ -1,3 +1,4 @@
+import {accountRoute,currentAccount} from "./accounts";
 import {oauthReady,roleReady,getDiscordIdentity,discordPublicRoute,grantRoleForRequest} from "./discord";
 // RomeCraft player-data API; Cloudflare deploys the worker/ directory with a committed npm lockfile.
 
@@ -140,7 +141,9 @@ async function publicRoute(r:Request,e:Env,path:string,method:string):Promise<Re
  const playstyle=cleanText(data.playstyle,80);
  if(!message||message.length>2000||contribution.length>1500||extra.length>1500||playstyle.length>80||subject.length>120)return error("Please complete the required fields within their limits");
  if(requestType==="whitelist"&&(!contribution||!playstyle||data.rulesAccepted!==true))return error("Whitelist applications require playstyle, contribution, and rules agreement");
- const verified=requestType==="whitelist"?await getDiscordIdentity(r,e):null;
+ const websiteAccount=requestType==="whitelist"?await currentAccount(r,e):null;
+ if(requestType==="whitelist"&&!websiteAccount)return error("Sign in to your RomeCraft II website account before submitting",401);
+ const verified=websiteAccount?.discordUserId?{id:websiteAccount.discordUserId,username:websiteAccount.discordUsername||"Verified"}:null;
  if(requestType==="whitelist"&&!verified)return error("Please verify your Discord account before submitting a whitelist application",401);
  if(requestType!=="whitelist"&&!subject)return error("Please enter a subject");
  // Daily limit protects the free D1 tier from casual automated spam.
@@ -340,6 +343,7 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
    if(!["GET","POST","PUT","PATCH","DELETE"].includes(method))return error("Method not allowed",405);
    if(!path.startsWith("/api/public/")&&!csrfSafe(request))return error("Origin not allowed",403);
    if(path==="/api/health"&&method==="GET")return success({service:"minecraft-data-api"});
+   if(path.startsWith("/api/public/account/"))return withPublicCors(await accountRoute(request,env,path,method),request);
    if(path.startsWith("/api/public/discord/"))return withPublicCors(await discordPublicRoute(request,env,path,method),request);
    if(path.startsWith("/api/public/"))return withPublicCors(await publicRoute(request,env,path,method),request);
    if(path.startsWith("/api/admin/"))return await authRoute(request,env,path,method);
