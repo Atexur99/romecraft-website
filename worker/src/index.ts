@@ -32,7 +32,8 @@ async function staffIdentity(r:Request,e:Env):Promise<Staff|null>{
   return row?{id:row.id,username:row.username,role:row.role}:null;
  }catch{return null}
 }
-const pwIterations=210000;
+// Cloudflare hosted Workers WebCrypto PBKDF2 is capped at 100,000 iterations.
+const pwIterations=100000;
 const hex=(bytes:Uint8Array)=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
 function unhex(s:string){return Uint8Array.from({length:s.length/2},(_,i)=>parseInt(s.slice(i*2,i*2+2),16))}
 async function derivePassword(password:string,salt:string,iterations:number=pwIterations){
