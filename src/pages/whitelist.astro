@@ -82,6 +82,20 @@ import Footer from "../components/Footer.astro";
   }
   syncButton();
  }
+ window.addEventListener("romecraft:account-changed",event=>{
+  if(event.detail&&event.detail.discord===null){
+   discordConnected=false;
+   panel.classList.remove("is-connected");
+   label.textContent="STEP 1 · DISCORD ACCOUNT";
+   heading.textContent=discordConfigured?"Connect your Discord":"Discord verification unavailable";
+   accountStatus.textContent="You're logged out. Verify with Discord to submit a new application.";
+   accountId.classList.add("hidden");
+   connect.classList.toggle("hidden",!discordConfigured);
+   syncButton();
+  }else if(event.detail&&event.detail.discord){
+   checkDiscord();
+  }
+ });
  fetch(base+"/api/public/status").then(r=>r.json()).then(async d=>{
   enabled=!!(d.ok&&d.acceptingRequests);discordConfigured=!!(d.ok&&d.discordConfigured);
   status.textContent=enabled?"Applications are open. Verify Discord before submitting.":"Applications aren't open yet. You can still copy a draft.";
