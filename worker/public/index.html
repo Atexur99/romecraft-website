@@ -366,7 +366,7 @@ async function requestDetail(id){
    const button=make("button",label,status==="approved"?"primary":"");
    button.type="button";
    button.onclick=async()=>{
-    if(["approved","denied"].includes(status)&&!window.confirm("Record as "+status+"? Approving a verified whitelist application may grant its Discord Whitelisted role if role grants have been enabled; ban appeals never automatically unban."))return;
+    if(["approved","denied"].includes(status)&&!window.confirm(status==="approved"&&r.request_type==="whitelist"?"Approve this whitelist application and ask Mercurius to grant the verified Discord account its Whitelisted role? Approval only succeeds if Discord confirms the role.":"Record as "+status+"? This does not automatically change Minecraft bans."))return;
     button.disabled=true;
     try{
      const response=await api("/api/admin/requests/"+id,{method:"PATCH",body:JSON.stringify({status,note:note.value})});
@@ -376,7 +376,7 @@ async function requestDetail(id){
    };
    controls.append(button);
   }
-  target.append(noteLabel,note,controls,make("p","For verified whitelist applications, approval attempts the configured Discord Whitelisted role grant. Check the role status above; approvals and grants are tracked separately. This never changes Minecraft bans or automatically unbans players.","help fine"));
+  target.append(noteLabel,note,controls,make("p","For whitelist applications, approving requires a linked Discord account and a successful Mercurius Whitelisted role grant. If the bot cannot assign the role, the application remains unapproved and the error is displayed. This does not automatically whitelist Minecraft UUIDs or change bans.","help fine"));
   target.append(make("h3","Review history","section-title"));
   if(!(d.history||[]).length)target.append(make("p","No review history yet.","muted"));
   for(const h of d.history||[]){
