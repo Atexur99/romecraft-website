@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>RomeCraft | Player Management</title>
+<title>RomeCraft | Staff Portal</title>
 <style>
 :root{--bg:#0a101b;--surface:#121d2f;--panel:#19263b;--stroke:#34465c;--ink:#f0f4fa;--muted:#a6b6cb;--gold:#e5bd73;--red:#ffc0ba}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#22314a 0%,transparent 35%),var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
@@ -24,17 +24,21 @@ input{width:100%;min-width:0}button{cursor:pointer}button:hover:not(:disabled){b
 #details{min-height:220px}#list-status{font-size:13px}
 @media(max-width:960px){.workspace{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:540px){header{padding:16px}main{padding:20px 12px}.filters{grid-template-columns:1fr}.field{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr}.card{padding:16px}}
+.staff-tabs{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:22px;border-bottom:1px solid var(--stroke);padding-bottom:15px}.staff-tabs button{font-weight:700}.staff-tabs button.selected{border-color:var(--gold);background:#413125;color:#f5d9a6}
+.request-overview{display:flex;justify-content:space-between;gap:12px;align-items:center}.request-field{padding:13px 0;border-bottom:1px solid var(--stroke)}.request-field strong{display:block;color:#e9cead;font-size:13px;margin-bottom:5px}.request-field p{margin:0;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}.review-buttons{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}.review-buttons button{font-size:13px}.card textarea{display:block;width:100%;resize:vertical;background:#0e192a;border:1px solid #51637b;border-radius:7px;color:var(--ink);padding:10px;font:inherit;margin-top:6px}
 </style>
 </head>
 <body>
-<header><div class="brand">⚔ ROME<em>CRAFT</em><small>PLAYER MANAGEMENT CONSOLE</small></div><button id="logout" class="hidden">Sign out</button></header>
+<header><div class="brand">⚔ ROME<em>CRAFT</em><small>STAFF PORTAL · MANAGEMENT & REVIEW</small></div><button id="logout" class="hidden">Sign out</button></header>
 <main>
 <section id="login" class="card login">
-<h1>Administrator sign in</h1><p class="muted">Manage persistent player profiles and review synced permission groups.</p>
+<h1>Staff Login</h1><p class="muted">Review applications, appeals and player requests, or browse synced game data. Administrator access is required.</p>
 <form id="login-form"><label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required><p><button type="submit" class="primary">Sign in</button></p><p id="login-error" class="error" role="alert"></p></form>
 </section>
 <section id="app" class="hidden">
-<div class="topbar"><div><h1>Player directory</h1><p class="muted">Browse your registered players. Group data is read from LuckPerms.</p></div><button id="refresh" type="button">↻ Refresh players</button></div>
+<div class="staff-tabs" role="tablist" aria-label="Staff sections"><button type="button" id="tab-requests" role="tab" aria-selected="true" class="selected">Applications & requests <span id="pending-badge"></span></button><button type="button" id="tab-players" role="tab" aria-selected="false">Player directory</button></div>
+<section id="requests-view"><div class="topbar"><div><h1>Staff inbox</h1><p class="muted">Review whitelist submissions, ban appeals and support requests. Decisions are recorded here; server enforcement remains manual.</p></div><button type="button" id="refresh-requests">↻ Refresh inbox</button></div><div class="workspace"><aside class="card"><div class="between"><h2>Incoming requests</h2><span id="request-total" class="tag empty">—</span></div><div class="filter search-control"><label for="request-search">Minecraft username or subject</label><input id="request-search" placeholder="Find a request" autocomplete="off"/></div><div class="filters"><div class="filter"><label for="request-type">Request type</label><select id="request-type"><option value="">All types</option><option value="whitelist">Whitelist</option><option value="ban_appeal">Ban appeal</option><option value="support">Help / support</option><option value="report">Player report</option></select></div><div class="filter"><label for="request-status">Review status</label><select id="request-status"><option value="">All statuses</option><option value="pending" selected>Pending</option><option value="in_review">In review</option><option value="approved">Approved</option><option value="denied">Denied</option><option value="closed">Closed</option></select></div></div><p id="request-message" class="muted fine" role="status" aria-live="polite"></p><div id="request-list" class="player-list"></div><div class="pagination"><button type="button" id="request-prev">← Previous</button><span id="request-page-label">Page 1</span><button type="button" id="request-next">Next →</button></div></aside><article class="card"><h2 id="request-title">Request details</h2><div id="request-detail" class="muted">Select an application or appeal to review.</div></article></div></section>
+<section id="players-view" class="hidden"><div class="topbar"><div><h1>Player directory</h1><p class="muted">Browse your registered players. Group data is read from LuckPerms.</p></div><button id="refresh" type="button">↻ Refresh players</button></div>
 <div class="workspace">
 <aside class="card">
 <div class="between"><h2>Players</h2><span id="result-count" class="tag empty">—</span></div>
@@ -49,6 +53,7 @@ input{width:100%;min-width:0}button{cursor:pointer}button:hover:not(:disabled){b
 </aside>
 <article class="card"><h2 id="player-title">Player details</h2><div id="details" class="muted">Choose a player from the directory to view their profile.</div></article>
 </div>
+</section>
 </section>
 </main>
 <script>
@@ -82,7 +87,7 @@ async function show(){
  E("login").classList.add("hidden");
  E("app").classList.remove("hidden");
  E("logout").classList.remove("hidden");
- await list();
+ await requestList();
 }
 E("login-form").onsubmit=async event=>{
  event.preventDefault();E("login-error").textContent="";
@@ -190,6 +195,106 @@ function setField(id,key,raw){
  try{value=JSON.parse(raw)}catch{alert('Enter valid JSON. Text values need double quotes.');return;}
  return act("/api/admin/players/"+id+"/fields/"+encodeURIComponent(key),{method:"PUT",body:JSON.stringify({value})});
 }
+
+let requestPage=1,requestLastPage=1,selectedRequest=0,requestCounter=0;
+function toggleSection(which){
+ const inbox=which==="requests";
+ E("requests-view").classList.toggle("hidden",!inbox);
+ E("players-view").classList.toggle("hidden",inbox);
+ E("tab-requests").classList.toggle("selected",inbox);
+ E("tab-players").classList.toggle("selected",!inbox);
+ E("tab-requests").setAttribute("aria-selected",String(inbox));
+ E("tab-players").setAttribute("aria-selected",String(!inbox));
+ if(inbox)requestList();else list();
+}
+E("tab-requests").onclick=()=>toggleSection("requests");
+E("tab-players").onclick=()=>toggleSection("players");
+async function requestList(){
+ const version=++requestCounter;
+ E("request-message").textContent="Loading requests...";
+ const params=new URLSearchParams({search:E("request-search").value.trim(),type:E("request-type").value,status:E("request-status").value,page:String(requestPage)});
+ try{
+  const d=await api("/api/admin/requests?"+params);
+  if(version!==requestCounter)return;
+  E("request-list").replaceChildren();
+  for(const record of d.requests||[]){
+   const button=make("button",undefined,"player"+(selectedRequest===record.id?" active":""));
+   const info=make("span");
+   info.append(make("strong",record.username+" · #"+record.id),make("small",record.request_type.replaceAll("_"," ")+" · "+dateText(record.created_at)));
+   button.append(info,pill(record.status));
+   button.onclick=()=>requestDetail(record.id);
+   E("request-list").append(button);
+  }
+  const total=Number(d.total)||0;
+  requestLastPage=Math.max(1,Math.ceil(total/(d.limit||40)));
+  E("request-total").textContent=total+" matching";
+  E("request-page-label").textContent="Page "+requestPage+" of "+requestLastPage;
+  E("request-prev").disabled=requestPage===1;
+  E("request-next").disabled=requestPage>=requestLastPage;
+  E("request-message").textContent=total?"Review the requests below.":"No matching requests.";
+  const counts=await api("/api/admin/request-counts");
+  const pending=(counts.counts||[]).filter(c=>c.status==="pending").reduce((sum,c)=>sum+Number(c.count),0);
+  E("pending-badge").textContent=pending?"("+pending+" pending)":"";
+ }catch(err){
+  if(version!==requestCounter)return;
+  E("request-message").textContent=err.message+" — Has the 0002_staff_requests.sql migration been run?";
+  E("request-list").replaceChildren();
+ }
+}
+function detailLine(parent,label,value){
+ const row=make("div",undefined,"request-field");
+ row.append(make("strong",label),make("p",value||"—"));
+ parent.append(row);
+}
+async function requestDetail(id){
+ selectedRequest=id;E("request-title").textContent="Loading request...";
+ try{
+  const d=await api("/api/admin/requests/"+id);
+  if(selectedRequest!==id)return;
+  const r=d.request;const target=E("request-detail");target.replaceChildren();
+  E("request-title").textContent=r.request_type.replaceAll("_"," ").toUpperCase()+" #"+r.id;
+  const heading=make("div",undefined,"request-overview");
+  heading.append(make("h3",r.username),pill(r.status));
+  target.append(heading);
+  detailLine(target,"Submitted",dateText(r.created_at));
+  if(r.playstyle)detailLine(target,"Playstyle",r.playstyle);
+  if(r.subject)detailLine(target,"Subject",r.subject);
+  detailLine(target,r.request_type==="whitelist"?"Why they want to join":"Request details",r.message);
+  if(r.contribution)detailLine(target,"What they will contribute",r.contribution);
+  if(r.extra)detailLine(target,"Additional information",r.extra);
+  target.append(make("h3","Staff review","section-title"));
+  const noteLabel=make("label","Internal staff note (not shown to applicant)");
+  noteLabel.setAttribute("for","staff-note");
+  const note=make("textarea");note.id="staff-note";note.maxLength=2000;note.rows=4;note.value=r.staff_note||"";note.placeholder="Reason for decision or staff follow-up";
+  const controls=make("div",undefined,"review-buttons");
+  for(const [status,label] of [["in_review","Mark in review"],["approved","Approve"],["denied","Deny"],["closed","Close"],["pending","Return to pending"]]){
+   const button=make("button",label,status==="approved"?"primary":"");
+   button.type="button";
+   button.onclick=async()=>{
+    if(["approved","denied"].includes(status)&&!window.confirm("Record this request as "+status+"? This does not change the Minecraft whitelist or bans."))return;
+    button.disabled=true;
+    try{
+     await api("/api/admin/requests/"+id,{method:"PATCH",body:JSON.stringify({status,note:note.value})});
+     await requestDetail(id);await requestList();
+    }catch(err){alert(err.message);button.disabled=false;}
+   };
+   controls.append(button);
+  }
+  target.append(noteLabel,note,controls,make("p","Decisions are saved for staff review only. Execute Minecraft whitelist, ban or unban actions separately after verification.","help fine"));
+  target.append(make("h3","Review history","section-title"));
+  if(!(d.history||[]).length)target.append(make("p","No review history yet.","muted"));
+  for(const h of d.history||[]){
+   target.append(make("p",h.old_status+" → "+h.new_status+" · "+dateText(h.created_at)+(h.staff_note?" · "+h.staff_note:""),"fine muted"));
+  }
+ }catch(err){E("request-detail").textContent=err.message;}
+}
+let requestDebounce;
+E("request-search").oninput=()=>{requestPage=1;clearTimeout(requestDebounce);requestDebounce=setTimeout(requestList,250)};
+E("request-type").onchange=E("request-status").onchange=()=>{requestPage=1;requestList()};
+E("request-prev").onclick=()=>{if(requestPage>1){requestPage--;requestList()}};
+E("request-next").onclick=()=>{if(requestPage<requestLastPage){requestPage++;requestList()}};
+E("refresh-requests").onclick=()=>requestList();
+
 api("/api/admin/me").then(show).catch(()=>{});
 </script>
 </body></html>
