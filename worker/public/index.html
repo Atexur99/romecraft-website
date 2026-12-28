@@ -287,6 +287,25 @@ async function requestDetail(id){
   detailLine(target,r.request_type==="whitelist"?"Why they want to join":"Request details",r.message);
   if(r.contribution)detailLine(target,"What they will contribute",r.contribution);
   if(r.extra)detailLine(target,"Additional information",r.extra);
+  if(r.request_type==="whitelist"){
+   detailLine(target,"Verified Discord",r.discord_user_id?"@"+r.discord_username+" · ID "+r.discord_user_id:"Not verified (older application)");
+   detailLine(target,"Whitelisted role status",r.discord_role_status||"not_requested");
+   if(r.discord_role_error)detailLine(target,"Discord role error",r.discord_role_error);
+   if(r.discord_role_updated_at)detailLine(target,"Last Discord attempt",dateText(r.discord_role_updated_at));
+   if(r.status==="approved"&&r.discord_user_id&&currentRole!=="helper"){
+    const retry=make("button","Retry Whitelisted role assignment");
+    retry.type="button";retry.onclick=async()=>{
+     retry.disabled=true;
+     try{
+      const response=await api("/api/admin/requests/"+id+"/grant-role",{method:"POST"});
+      const result=response.discordGrant;
+      alert(result.status==="granted"?"Discord confirmed the Whitelisted role.":"Discord role assignment: "+result.status+" — "+(result.error||"Check configuration"));
+      await requestDetail(id);
+     }catch(err){alert(err.message);retry.disabled=false}
+    };
+    target.append(retry);
+   }
+  }
   target.append(make("h3","Staff review","section-title"));
   const noteLabel=make("label","Internal staff note (not shown to applicant)");
   noteLabel.setAttribute("for","staff-note");
@@ -297,16 +316,17 @@ async function requestDetail(id){
    const button=make("button",label,status==="approved"?"primary":"");
    button.type="button";
    button.onclick=async()=>{
-    if(["approved","denied"].includes(status)&&!window.confirm("Record this request as "+status+"? This does not change the Minecraft whitelist or bans."))return;
+    if(["approved","denied"].includes(status)&&!window.confirm("Record as "+status+"? Approving a verified whitelist application may grant its Discord Whitelisted role if role grants have been enabled; ban appeals never automatically unban."))return;
     button.disabled=true;
     try{
-     await api("/api/admin/requests/"+id,{method:"PATCH",body:JSON.stringify({status,note:note.value})});
+     const response=await api("/api/admin/requests/"+id,{method:"PATCH",body:JSON.stringify({status,note:note.value})});
+     if(response.discordGrant&&response.discordGrant.status!=="granted")alert("Staff decision saved, but Discord role was not granted: "+(response.discordGrant.error||response.discordGrant.status)+". See the request's Discord status before telling the player they have access.");
      await requestDetail(id);await requestList();
     }catch(err){alert(err.message);button.disabled=false;}
    };
    controls.append(button);
   }
-  target.append(noteLabel,note,controls,make("p","Decisions are saved for staff review only. Execute Minecraft whitelist, ban or unban actions separately after verification.","help fine"));
+  target.append(noteLabel,note,controls,make("p","For verified whitelist applications, approval attempts the configured Discord Whitelisted role grant. Check the role status above; approvals and grants are tracked separately. This never changes Minecraft bans or automatically unbans players.","help fine"));
   target.append(make("h3","Review history","section-title"));
   if(!(d.history||[]).length)target.append(make("p","No review history yet.","muted"));
   for(const h of d.history||[]){
