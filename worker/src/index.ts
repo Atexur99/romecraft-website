@@ -198,22 +198,43 @@ function authRoute(r:Request,e:Env,path:string,method:string){
   const attempt=await e.PLAYER_DB.prepare("SELECT failures,reset_at FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).first<{failures:number,reset_at:string}>();
   if(attempt&&attempt.failures>=8&&attempt.reset_at>now())return error("Too many attempts; try later",429);
   const data=await parse(r);const pwd=asString(data?.password,512);
-  if(!pwd||!compare(pwd,e.ADMIN_PASSWORD)){
+  const staffUsername=cleanText(data?.username,32);
+  let loggedIn=false,staffId:number|null=null;
+  if(staffUsername){
+   try{
+    const a=await e.PLAYER_DB.prepare("SELECT id,password_hash,salt,iterations,active FROM staff_accounts WHERE username=? COLLATE NOCASE").bind(staffUsername).first<{id:number,password_hash:string,salt:string,iterations:number,active:number}>();
+    const candidate=await derivePassword(pwd||"",a?.salt||"00000000000000000000000000000000",a?.iterations||pwIterations);
+    loggedIn=!!a&&a.active===1&&compare(candidate,a.password_hash);
+    if(loggedIn)staffId=a!.id;
+   }catch{return error("Staff accounts require D1 migration 0003",503)}
+  }else loggedIn=!!pwd&&compare(pwd,e.ADMIN_PASSWORD);
+  if(!loggedIn){
    const failures=attempt&&attempt.reset_at>now()?attempt.failures+1:1;
    await e.PLAYER_DB.prepare("INSERT INTO admin_login_attempts(ip_hash,failures,reset_at) VALUES(?,?,?) ON CONFLICT(ip_hash) DO UPDATE SET failures=excluded.failures,reset_at=excluded.reset_at").bind(ipHash,failures,new Date(Date.now()+15*60000).toISOString()).run();
    return error("Invalid password",401);
   }
   await e.PLAYER_DB.prepare("DELETE FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).run();
-  const t=token();await e.PLAYER_DB.prepare("INSERT INTO admin_sessions(token_hash,expires_at) VALUES(?,?)").bind(await hash(t),new Date(Date.now()+7*86400000).toISOString()).run();
+  const t=token(),h=await hash(t),expiry=new Date(Date.now()+7*86400000).toISOString();
+  if(staffId!==null)await e.PLAYER_DB.prepare("INSERT INTO staff_sessions(token_hash,staff_id,expires_at) VALUES(?,?,?)").bind(h,staffId,expiry).run();
+  else await e.PLAYER_DB.prepare("INSERT INTO admin_sessions(token_hash,expires_at) VALUES(?,?)").bind(h,expiry).run();
   return success({authenticated:true},{"Set-Cookie":cookie(t,604800)});
  }
  if(path==="/api/admin/logout"&&method==="POST"){
-  const t=getCookie(r);if(t)await e.PLAYER_DB.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(await hash(t)).run();
+  const t=getCookie(r);
+  if(t){
+   const h=await hash(t);
+   await e.PLAYER_DB.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(h).run();
+   try{await e.PLAYER_DB.prepare("DELETE FROM staff_sessions WHERE token_hash=?").bind(h).run()}catch{}
+  }
   return success({authenticated:false},{"Set-Cookie":cookie("",0)});
  }
- if(!await admin(r,e))return error("Unauthorized",401);
- if(path==="/api/admin/me"&&method==="GET")return success({authenticated:true});
- if(path.startsWith("/api/admin/requests")||path==="/api/admin/request-counts")return await staffRequestsRoute(r,e,path,method);
+ const actor=await staffIdentity(r,e);
+ if(!actor)return error("Unauthorized",401);
+ if(path==="/api/admin/me"&&method==="GET")return success({authenticated:true,role:actor.role,username:actor.username,permissions:{manageStaff:actor.role==="owner",viewPlayers:canPlayers(actor.role),editPlayers:canEditPlayers(actor.role),reviewAll:actor.role!=="helper"}});
+ if(path==="/api/admin/staff"||path.startsWith("/api/admin/staff/"))return await staffAccountsRoute(r,e,path,method,actor);
+ if(path.startsWith("/api/admin/requests")||path==="/api/admin/request-counts")return await staffRequestsRoute(r,e,path,method,actor);
+ if(!canPlayers(actor.role))return error("Player access not permitted",403);
+ if(method!=="GET"&&!canEditPlayers(actor.role))return error("Player editing requires administrator role",403);
  if(path==="/api/admin/players"&&method==="GET"){
   const params=new URL(r.url).searchParams;
   const q=(params.get("search")||"").trim().slice(0,64);
@@ -252,15 +273,15 @@ function authRoute(r:Request,e:Env,path:string,method:string){
  }
  if(match[2]==="profile"&&method==="PUT"){
   const d=await parse(r);const name=asString(d?.username,32)?.trim();if(!name||!/^[A-Za-z0-9_]{1,16}$/.test(name))return error("Invalid Minecraft username");
-  if(!await setName(e,id,name,"admin"))return error("Player not found",404);
+  if(!await setName(e,id,name,actor.username))return error("Player not found",404);
   return success({player:await getPlayer(e,id)});
  }
  if(match[2]==="fields"){
   const key=decodeURIComponent(match[3]||"");if(!validKey(key))return error("Invalid field key");
   if(!await exists(e,id))return error("Player not found",404);
   if(key==="permissions.primary_group")return error("Permission group is managed by LuckPerms",403);
-  if(method==="PUT"){const d=await parse(r);if(!validValue(d))return error("Invalid or oversized field value");await setField(e,id,key,d!.value,"admin");return success({player:await getPlayer(e,id)})}
-  if(method==="DELETE"){await removeField(e,id,key,"admin");return success({player:await getPlayer(e,id)})}
+  if(method==="PUT"){const d=await parse(r);if(!validValue(d))return error("Invalid or oversized field value");await setField(e,id,key,d!.value,actor.username);return success({player:await getPlayer(e,id)})}
+  if(method==="DELETE"){await removeField(e,id,key,actor.username);return success({player:await getPlayer(e,id)})}
  }
  return error("Not found",404);
  })();
