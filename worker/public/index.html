@@ -1,19 +1,195 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RomeCraft Player Data</title><style>body{font:15px system-ui;background:#0b1426;color:#edf4ff;margin:0}header,main{max-width:1100px;margin:auto;padding:20px}header,.bar{display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:24px}.hidden{display:none!important}.layout{display:grid;grid-template-columns:300px 1fr;gap:16px}.card{background:#152239;border:1px solid #30445c;padding:20px;border-radius:12px}.login{max-width:400px;margin:10vh auto}input,button{background:#101c30;color:white;border:1px solid #465771;padding:10px;border-radius:8px}input{width:100%;box-sizing:border-box}button{cursor:pointer}button:hover{background:#344968}.row{display:flex;gap:8px;margin:10px 0}.row input{flex:1;min-width:0}.field{display:grid;grid-template-columns:120px 1fr auto;gap:8px;padding:8px 0;border-top:1px solid #33455a}.player{display:block;width:100%;text-align:left;margin:7px 0}.muted{color:#a9b9d0}.error{color:#ffa5a5}@media(max-width:750px){.layout{grid-template-columns:1fr}.field{grid-template-columns:1fr}}</style>
-<header><h1>⚔ RomeCraft · Player Data</h1><button id="logout" class="hidden">Sign out</button></header><main><section id="login" class="card login"><h2>Admin login</h2><form id="form"><input id="password" type="password" placeholder="Admin password" required autocomplete="current-password"><p><button>Sign in</button></p><div id="error" class="error"></div></form></section><section id="app" class="layout hidden"><aside class="card"><h2>Players</h2><input id="search" placeholder="Search username or UUID"><div id="players"></div></aside><article class="card"><h2 id="title">Player details</h2><div id="details" class="muted">Select a player.</div></article></section></main>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>RomeCraft | Player Management</title>
+<style>
+:root{--bg:#0a101b;--surface:#121d2f;--panel:#19263b;--stroke:#34465c;--ink:#f0f4fa;--muted:#a6b6cb;--gold:#e5bd73;--red:#ffc0ba}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#22314a 0%,transparent 35%),var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+a{color:var(--gold)}h1,h2,h3,p{margin-top:0}h1{font-size:24px}h2{font-size:20px}h3{font-size:16px}label{font-weight:650;font-size:13px;color:#cbd6e7}
+header{padding:20px max(22px,calc((100vw - 1330px)/2));border-bottom:1px solid var(--stroke);background:#0c1525e8;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:22px;font-weight:800}.brand em{font-style:normal;color:var(--gold)}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.12em}
+main{max-width:1380px;padding:30px 24px 70px;margin:auto}.hidden{display:none!important}.card{background:var(--surface);border:1px solid var(--stroke);border-radius:12px;padding:22px}.login{max-width:440px;margin:10vh auto}
+input,button,select{font:inherit;border:1px solid #51637b;border-radius:7px;padding:10px 12px;background:#0e192a;color:var(--ink)}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input{width:100%;min-width:0}button{cursor:pointer}button:hover:not(:disabled){border-color:var(--gold);background:#273952}button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:#d9af6f;color:#17120f;border-color:#d9af6f;font-weight:800}.primary:hover:not(:disabled){background:#f1c784;color:#17120f}
+.muted{color:var(--muted)}.error{color:var(--red)}.topbar,.between,.pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar{margin-bottom:20px}.topbar p{margin:0}.workspace{display:grid;grid-template-columns:minmax(310px,440px) minmax(0,1fr);gap:20px;align-items:start}.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0}.filter{display:flex;flex-direction:column;gap:5px}.search-control{margin-top:6px}
+.player-list{display:flex;flex-direction:column;gap:6px;min-height:80px;margin:14px 0}.player{width:100%;display:flex;text-align:left;justify-content:space-between;align-items:center;gap:9px;padding:12px;border:1px solid #354962;border-radius:8px;background:#122037}.player:hover,.player.active{background:#253953;border-color:var(--gold)}.player strong{display:block}.player small{color:var(--muted);display:block}.tag{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:750;padding:3px 8px;border:1px solid #886f43;border-radius:50px;background:#342c23;color:#f0d29b;white-space:nowrap}.tag.empty{border-color:#46566b;background:#1e2939;color:var(--muted)}.pagination{border-top:1px solid var(--stroke);padding-top:14px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:17px 0}.stat{background:var(--panel);border:1px solid var(--stroke);border-radius:8px;padding:12px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:19px}.section-title{margin-top:25px;padding-top:18px;border-top:1px solid var(--stroke)}
+.line{display:flex;gap:9px;align-items:center;margin:9px 0}.line>*:first-child{flex:1}.field{display:grid;grid-template-columns:minmax(140px,.9fr) minmax(0,1.5fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--stroke);padding:10px 0}.field .readonly{word-break:break-word}.button-group{display:flex;gap:6px}.fine{font-size:12px}.help{background:#222b36;border:1px solid #625333;padding:10px 13px;border-radius:7px;color:#e4d5b8}
+#details{min-height:220px}#list-status{font-size:13px}
+@media(max-width:960px){.workspace{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:540px){header{padding:16px}main{padding:20px 12px}.filters{grid-template-columns:1fr}.field{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="brand">⚔ ROME<em>CRAFT</em><small>PLAYER MANAGEMENT CONSOLE</small></div><button id="logout" class="hidden">Sign out</button></header>
+<main>
+<section id="login" class="card login">
+<h1>Administrator sign in</h1><p class="muted">Manage persistent player profiles and review synced permission groups.</p>
+<form id="login-form"><label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required><p><button type="submit" class="primary">Sign in</button></p><p id="login-error" class="error" role="alert"></p></form>
+</section>
+<section id="app" class="hidden">
+<div class="topbar"><div><h1>Player directory</h1><p class="muted">Browse your registered players. Group data is read from LuckPerms.</p></div><button id="refresh" type="button">↻ Refresh players</button></div>
+<div class="workspace">
+<aside class="card">
+<div class="between"><h2>Players</h2><span id="result-count" class="tag empty">—</span></div>
+<div class="filter search-control"><label for="search">Search by name or UUID</label><input id="search" placeholder="Search players..." autocomplete="off"></div>
+<div class="filters">
+<div class="filter"><label for="group">LuckPerms group</label><select id="group"><option value="">All groups</option><option value="__ungrouped__">Not synced yet</option></select></div>
+<div class="filter"><label for="sort">Sort players</label><select id="sort"><option value="name_asc">Name: A → Z</option><option value="name_desc">Name: Z → A</option><option value="last_desc">Last seen: newest</option><option value="last_asc">Last seen: oldest</option><option value="first_desc">First joined: newest</option><option value="first_asc">First joined: oldest</option></select></div>
+</div>
+<p id="list-status" class="muted" role="status" aria-live="polite"></p>
+<div id="players" class="player-list"></div>
+<div class="pagination"><button id="previous" type="button">← Previous</button><span id="page-label" class="muted">Page 1</span><button id="next" type="button">Next →</button></div>
+</aside>
+<article class="card"><h2 id="player-title">Player details</h2><div id="details" class="muted">Choose a player from the directory to view their profile.</div></article>
+</div>
+</section>
+</main>
 <script>
-const E=id=>document.getElementById(id);let chosen="";
-async function api(path,options={}){const r=await fetch(path,{credentials:"same-origin",headers:{"content-type":"application/json"},...options});let d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw Error(d.error||"API error");return d}
-function elem(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
-function row(parent,...nodes){const e=elem("div");e.className="row";e.append(...nodes);parent.append(e);return e}
-async function show(){E("login").classList.add("hidden");E("app").classList.remove("hidden");E("logout").classList.remove("hidden");await list()}
-E("form").onsubmit=async e=>{e.preventDefault();E("error").textContent="";try{await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:E("password").value})});E("password").value="";await show()}catch(err){E("error").textContent=err.message}};
-E("logout").onclick=async()=>{await api("/api/admin/logout",{method:"POST"}).catch(()=>{});location.reload()};
-let timer;E("search").oninput=()=>{clearTimeout(timer);timer=setTimeout(list,250)};
-async function list(){try{const d=await api("/api/admin/players?search="+encodeURIComponent(E("search").value));E("players").replaceChildren();for(const p of d.players){const b=elem("button",p.username+" · "+p.uuid.slice(0,8));b.className="player";b.onclick=()=>load(p.uuid);E("players").append(b)}}catch(err){E("players").textContent=err.message}}
-async function load(id){chosen=id;const d=await api("/api/admin/players/"+id);const p=d.player;E("title").textContent=p.username;const target=E("details");target.replaceChildren(elem("p","UUID: "+p.uuid),elem("p","First seen: "+p.firstSeen+" · Last seen: "+p.lastSeen),elem("h3","Username"));const name=elem("input");name.value=p.username;const save=elem("button","Save");save.onclick=()=>act("/api/admin/players/"+id+"/profile",{method:"PUT",body:JSON.stringify({username:name.value})});row(target,name,save);target.append(elem("h3","Custom fields · JSON"));
-for(const [key,value] of Object.entries(p.fields||{})){const box=elem("div");box.className="field";const label=elem("strong",key);const input=elem("input");input.value=JSON.stringify(value);const buttons=elem("div");const put=elem("button","Save");put.onclick=()=>setField(id,key,input.value);const del=elem("button","Delete");del.onclick=async()=>{if(confirm("Delete "+key+"?"))await act("/api/admin/players/"+id+"/fields/"+encodeURIComponent(key),{method:"DELETE"})};buttons.append(put,del);box.append(label,input,buttons);target.append(box)}
-const k=elem("input");k.placeholder="Field key";const v=elem("input");v.placeholder='JSON value e.g. "Mage"';const add=elem("button","Add field");add.onclick=()=>setField(id,k.value.trim(),v.value);row(target,k,v,add);target.append(elem("h3","Recent changes"));for(const h of d.history||[])target.append(elem("p",h.action+" · "+(h.field_key||"profile")+" · "+h.created_at))}
-async function act(path,options){try{await api(path,options);await load(chosen);await list()}catch(err){alert(err.message)}}
-function setField(id,key,raw){if(!/^[A-Za-z0-9_.-]{1,64}$/.test(key)){alert("Invalid field key");return}let value;try{value=JSON.parse(raw)}catch{alert('Enter valid JSON. Text needs double quotes.');return}return act("/api/admin/players/"+id+"/fields/"+encodeURIComponent(key),{method:"PUT",body:JSON.stringify({value})})}
+const E=id=>document.getElementById(id);
+let chosen="",page=1,lastPage=1,requestNumber=0;
+const GROUP_FIELD="permissions.primary_group";
+async function api(path,options={}){
+ const response=await fetch(path,{credentials:"same-origin",headers:{"content-type":"application/json"},...options});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.ok)throw Error(data.error||"API error");
+ return data;
+}
+function make(tag,content,cls){
+ const node=document.createElement(tag);
+ if(content!==undefined)node.textContent=content;
+ if(cls)node.className=cls;
+ return node;
+}
+function dateText(value){
+ if(!value)return "Unknown";
+ const d=new Date(value);
+ return Number.isNaN(d.getTime())?String(value):d.toLocaleString();
+}
+function fieldGroup(fields){
+ const group=fields&&fields[GROUP_FIELD];
+ return typeof group==="string"&&group?group:null;
+}
+function pill(value){return make("span",value||"Not synced",value?"tag":"tag empty");}
+function line(parent,...nodes){const div=make("div",undefined,"line");div.append(...nodes);parent.append(div);}
+async function show(){
+ E("login").classList.add("hidden");
+ E("app").classList.remove("hidden");
+ E("logout").classList.remove("hidden");
+ await list();
+}
+E("login-form").onsubmit=async event=>{
+ event.preventDefault();E("login-error").textContent="";
+ try{
+  await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:E("password").value})});
+  E("password").value="";await show();
+ }catch(err){E("login-error").textContent=err.message;}
+};
+E("logout").onclick=async()=>{
+ await api("/api/admin/logout",{method:"POST"}).catch(()=>{});
+ window.location.reload();
+};
+async function list(){
+ const request=++requestNumber;
+ E("list-status").textContent="Loading...";
+ const params=new URLSearchParams({search:E("search").value.trim(),sort:E("sort").value,group:E("group").value,page:String(page)});
+ try{
+  const data=await api("/api/admin/players?"+params);
+  if(request!==requestNumber)return;
+  const selectedGroup=E("group").value;
+  E("group").replaceChildren(new Option("All groups",""),new Option("Not synced yet","__ungrouped__"));
+  (data.groups||[]).forEach(g=>{if(typeof g==="string")E("group").add(new Option(g,g));});
+  E("group").value=selectedGroup;
+  if(E("group").selectedIndex<0)E("group").value="";
+  const total=Number(data.total)||0;
+  const limit=Number(data.limit)||50;
+  lastPage=Math.max(1,Math.ceil(total/limit));
+  E("result-count").textContent=total+" matching";
+  E("page-label").textContent="Page "+page+" of "+lastPage;
+  E("previous").disabled=page<=1;
+  E("next").disabled=page>=lastPage;
+  E("players").replaceChildren();
+  for(const player of data.players||[]){
+   const button=make("button",undefined,"player"+(chosen===player.uuid?" active":""));
+   button.type="button";
+   const identity=make("span");
+   identity.append(make("strong",player.username),make("small",player.uuid.slice(0,8)+" · "+dateText(player.last_seen)));
+   button.append(identity,pill(player.primary_group));
+   button.onclick=()=>load(player.uuid);
+   E("players").append(button);
+  }
+  E("list-status").textContent=total?"Showing "+((page-1)*limit+1)+"–"+Math.min(page*limit,total)+" of "+total+" players":"No players match these filters.";
+ }catch(err){if(request!==requestNumber)return;E("list-status").textContent=err.message;E("players").replaceChildren();}
+}
+let debounce;
+E("search").oninput=()=>{clearTimeout(debounce);page=1;debounce=setTimeout(list,250);};
+E("group").onchange=()=>{page=1;list();};
+E("sort").onchange=()=>{page=1;list();};
+E("previous").onclick=()=>{if(page>1){page--;list();}};
+E("next").onclick=()=>{if(page<lastPage){page++;list();}};
+E("refresh").onclick=()=>list();
+async function load(id){
+ chosen=id;
+ E("player-title").textContent="Loading player...";
+ try{
+  const data=await api("/api/admin/players/"+encodeURIComponent(id));
+  if(chosen!==id)return;
+  const player=data.player,details=E("details");
+  E("player-title").textContent=player.username;
+  details.replaceChildren();
+  const stats=make("div",undefined,"stat-grid");
+  const items=[["PRIMARY GROUP",fieldGroup(player.fields)||"Not synced"],["FIRST JOIN",dateText(player.firstSeen)],["LAST SEEN",dateText(player.lastSeen)]];
+  for(const [label,value] of items){const item=make("div",undefined,"stat");item.append(make("small",label),make("strong",value));stats.append(item);}
+  details.append(stats,make("p","UUID: "+player.uuid,"muted fine"));
+  details.append(make("p","LuckPerms group is read-only here. Change ranks in LuckPerms, then use /rcdata sync or wait for automatic synchronization.","help fine"));
+  details.append(make("h3","Minecraft username","section-title"));
+  const name=make("input");name.value=player.username;name.setAttribute("aria-label","Player username");
+  const save=make("button","Save name");
+  save.onclick=()=>act("/api/admin/players/"+id+"/profile",{method:"PUT",body:JSON.stringify({username:name.value})});
+  line(details,name,save);
+  details.append(make("h3","Custom player fields · JSON","section-title"));
+  for(const [key,value] of Object.entries(player.fields||{})){
+   const container=make("div",undefined,"field");
+   const label=make("strong",key);
+   if(key===GROUP_FIELD){
+    container.append(label,make("span",String(value)+" · LuckPerms","readonly muted"),pill("Read-only"));
+    details.append(container);
+    continue;
+   }
+   const input=make("input");input.value=JSON.stringify(value);input.setAttribute("aria-label","Value for "+key);
+   const actions=make("div",undefined,"button-group");
+   const put=make("button","Save");put.onclick=()=>setField(id,key,input.value);
+   const del=make("button","Delete");del.onclick=()=>{if(confirm("Delete "+key+"?"))act("/api/admin/players/"+id+"/fields/"+encodeURIComponent(key),{method:"DELETE"});};
+   actions.append(put,del);container.append(label,input,actions);details.append(container);
+  }
+  const keyInput=make("input");keyInput.placeholder="New field key";keyInput.setAttribute("aria-label","New field key");
+  const valueInput=make("input");valueInput.placeholder='JSON value, e.g. "Builder"';valueInput.setAttribute("aria-label","New field JSON value");
+  const add=make("button","Add");add.onclick=()=>setField(id,keyInput.value.trim(),valueInput.value);
+  line(details,keyInput,valueInput,add);
+  details.append(make("h3","Recent changes","section-title"));
+  const history=data.history||[];
+  if(!history.length)details.append(make("p","No changes recorded.","muted"));
+  for(const h of history)details.append(make("p",h.action+" · "+(h.field_key||"profile")+" · "+dateText(h.created_at),"muted fine"));
+  for(const button of E("players").querySelectorAll(".player"))button.classList.remove("active");
+ }catch(err){E("details").textContent=err.message;}
+}
+async function act(path,options){
+ try{await api(path,options);await load(chosen);await list();}
+ catch(err){alert(err.message);}
+}
+function setField(id,key,raw){
+ if(key===GROUP_FIELD){alert("This group is managed by LuckPerms.");return;}
+ if(!/^[A-Za-z0-9_.-]{1,64}$/.test(key)){alert("Field key must be 1–64 letters, numbers, dots, hyphens or underscores.");return;}
+ let value;
+ try{value=JSON.parse(raw)}catch{alert('Enter valid JSON. Text values need double quotes.');return;}
+ return act("/api/admin/players/"+id+"/fields/"+encodeURIComponent(key),{method:"PUT",body:JSON.stringify({value})});
+}
 api("/api/admin/me").then(show).catch(()=>{});
-</script></html>
+</script>
+</body></html>
