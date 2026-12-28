@@ -52,15 +52,15 @@ const links = [{href:"/factions",label:"Factions"},{href:"/join",label:"How to J
  const menu=get("site-account-menu"),name=get("site-account-name"),state=get("site-account-state"),profile=get("site-account-profile"),login=get("site-account-login"),settings=get("site-account-settings"),logout=get("site-account-logout"),error=get("site-account-error");
  function render(account){
   const signedIn=!!account;
-  name.textContent=signedIn?account.username:"Account";
+  name.textContent=signedIn?(account.discord?.username||"My account"):"Account";
   state.textContent=signedIn?(account.discord?"Discord verified":"Signed in"):"Not signed in";
   state.classList.toggle("site-account-state-connected",signedIn&&!!account.discord);
   profile.replaceChildren();
   if(signedIn){
-   const head=document.createElement("strong");head.textContent=account.username;
+   const head=document.createElement("strong");head.textContent=account.discord?.username||"My account";
    const info=document.createElement("span");info.textContent=account.discord?"Discord linked: @"+account.discord.username:"Discord not yet verified";
    profile.append(head,info);
-  }else profile.textContent="Register or log in with your RomeCraft II website username and password.";
+  }else profile.textContent="Register or log in with your email address and password.";
   login.hidden=signedIn;settings.hidden=!signedIn;logout.hidden=!signedIn;
   window.dispatchEvent(new CustomEvent("romecraft:account-changed",{detail:{account:account||null}}));
  }
