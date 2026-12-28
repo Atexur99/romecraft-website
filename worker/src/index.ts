@@ -1,6 +1,6 @@
 // RomeCraft player-data API; Cloudflare deploys the worker/ directory with a committed npm lockfile.
 
-interface Env { PLAYER_DB:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string }
+interface Env { PLAYER_DB:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string; PUBLIC_REQUESTS_ENABLED?:string }
 const cookieName="rc_admin";
 const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const keyPattern=/^[A-Za-z0-9_.-]{1,64}$/;
@@ -42,6 +42,92 @@ async function exists(e:Env,id:string){return !!await e.PLAYER_DB.prepare("SELEC
 async function setName(e:Env,id:string,name:string,actor:string){const before=await e.PLAYER_DB.prepare("SELECT username FROM players WHERE uuid=?").bind(id).first<{username:string}>();if(!before)return false;await e.PLAYER_DB.prepare("UPDATE players SET username=? WHERE uuid=?").bind(name,id).run();await audit(e,id,actor,"profile.username",null,before.username,name);return true}
 function validValue(data:any){if(!data||!Object.prototype.hasOwnProperty.call(data,"value"))return false;try{return JSON.stringify(data.value)?.length<=16000}catch{return false}}
 function csrfSafe(r:Request){const origin=r.headers.get("Origin");if(!origin)return true;return origin===new URL(r.url).origin}
+
+const publicOrigins=new Set(["https://romecraft2.com","https://www.romecraft2.com"]);
+function publicCors(r:Request){
+ const origin=r.headers.get("Origin");
+ return origin&&publicOrigins.has(origin)?{"Access-Control-Allow-Origin":origin,"Vary":"Origin","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"86400"}:{};
+}
+function withPublicCors(response:Response,r:Request){
+ const headers=new Headers(response.headers);
+ for(const [key,value] of Object.entries(publicCors(r)))headers.set(key,value);
+ return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+}
+function submissionEnabled(e:Env){return e.PUBLIC_REQUESTS_ENABLED==="true"}
+function cleanText(value:unknown,max:number){return typeof value==="string"?value.trim().slice(0,max+1):""}
+async function publicRoute(r:Request,e:Env,path:string,method:string):Promise<Response>{
+ if(path==="/api/public/status"&&method==="GET")return success({acceptingRequests:submissionEnabled(e),allowedTypes:["whitelist","ban_appeal","support","report"]});
+ if(path!=="/api/public/requests"||method!=="POST")return error("Not found",404);
+ if(!submissionEnabled(e))return error("Online submissions are not open yet",503);
+ const origin=r.headers.get("Origin");
+ if(!origin||!publicOrigins.has(origin))return error("Use the official RomeCraft website to submit a request",403);
+ const contentLength=Number(r.headers.get("Content-Length")||0);
+ if(contentLength>12000)return error("Submission is too large",413);
+ const data=await parse(r);
+ if(!data||typeof data!=="object"||Array.isArray(data))return error("Invalid request");
+ if(data.website)return success({received:true}); // harmless honeypot
+ const requestType=cleanText(data.type,24);
+ if(!["whitelist","ban_appeal","support","report"].includes(requestType))return error("Invalid request type");
+ const username=cleanText(data.username,16);
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(username))return error("Enter a valid Minecraft Java username");
+ const subject=cleanText(data.subject,120);
+ const message=cleanText(data.message,2000);
+ const contribution=cleanText(data.contribution,1500);
+ const extra=cleanText(data.extra,1500);
+ const playstyle=cleanText(data.playstyle,80);
+ if(!message||message.length>2000||contribution.length>1500||extra.length>1500||playstyle.length>80||subject.length>120)return error("Please complete the required fields within their limits");
+ if(requestType==="whitelist"&&(!contribution||!playstyle||data.rulesAccepted!==true))return error("Whitelist applications require playstyle, contribution, and rules agreement");
+ if(requestType!=="whitelist"&&!subject)return error("Please enter a subject");
+ // Daily limit protects the free D1 tier from casual automated spam.
+ const ipHash=await hash((r.headers.get("CF-Connecting-IP")||"unknown")+"|"+e.GAME_SERVER_TOKEN);
+ const windowStart=new Date(Date.now()-86400000).toISOString();
+ const time=now();
+ await e.PLAYER_DB.prepare("INSERT INTO public_request_limits(ip_hash,window_start,submission_count) VALUES(?,?,1) ON CONFLICT(ip_hash) DO UPDATE SET submission_count=CASE WHEN window_start<? THEN 1 ELSE submission_count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END").bind(ipHash,time,windowStart,windowStart).run();
+ const limit=await e.PLAYER_DB.prepare("SELECT submission_count FROM public_request_limits WHERE ip_hash=?").bind(ipHash).first<{submission_count:number}>();
+ if((limit?.submission_count||0)>3)return error("Too many submissions from this connection today; please try again later",429);
+ await e.PLAYER_DB.prepare("INSERT INTO staff_requests(request_type,username,playstyle,subject,message,contribution,extra) VALUES(?,?,?,?,?,?,?)").bind(requestType,username,playstyle||null,subject||null,message,contribution||null,extra||null).run();
+ return success({received:true});
+}
+async function staffRequestsRoute(r:Request,e:Env,path:string,method:string):Promise<Response>{
+ if(path==="/api/admin/requests"&&method==="GET"){
+  const params=new URL(r.url).searchParams;
+  const type=cleanText(params.get("type"),24),status=cleanText(params.get("status"),24),search=cleanText(params.get("search"),80);
+  if(type&&!["whitelist","ban_appeal","support","report"].includes(type))return error("Invalid type");
+  if(status&&!["pending","in_review","approved","denied","closed"].includes(status))return error("Invalid status");
+  const conditions=["(instr(lower(username),lower(?))>0 OR instr(lower(coalesce(subject,'')),lower(?))>0)"],values=[search,search];
+  if(type){conditions.push("request_type=?");values.push(type)}
+  if(status){conditions.push("status=?");values.push(status)}
+  const where=" WHERE "+conditions.join(" AND ");
+  const page=Math.min(1000,Math.max(1,Number.parseInt(params.get("page")||"1",10)||1));
+  const count=await e.PLAYER_DB.prepare("SELECT COUNT(*) AS total FROM staff_requests"+where).bind(...values).first<{total:number}>();
+  const rows=await e.PLAYER_DB.prepare("SELECT id,request_type,username,subject,status,created_at,updated_at FROM staff_requests"+where+" ORDER BY CASE WHEN status='pending' THEN 0 WHEN status='in_review' THEN 1 ELSE 2 END,created_at DESC LIMIT 40 OFFSET ?").bind(...values,(page-1)*40).all();
+  return success({requests:rows.results||[],total:count?.total||0,page,limit:40});
+ }
+ if(path==="/api/admin/request-counts"&&method==="GET"){
+  const result=await e.PLAYER_DB.prepare("SELECT request_type,status,COUNT(*) AS count FROM staff_requests GROUP BY request_type,status").all();
+  return success({counts:result.results||[]});
+ }
+ const m=path.match(/^\/api\/admin\/requests\/(\d+)$/);
+ if(!m)return error("Not found",404);
+ const id=Number(m[1]);if(!Number.isSafeInteger(id)||id<=0)return error("Invalid request id");
+ if(method==="GET"){
+  const request=await e.PLAYER_DB.prepare("SELECT * FROM staff_requests WHERE id=?").bind(id).first();
+  if(!request)return error("Request not found",404);
+  const history=await e.PLAYER_DB.prepare("SELECT action,old_status,new_status,staff_note,actor,created_at FROM staff_request_history WHERE request_id=? ORDER BY id DESC LIMIT 30").bind(id).all();
+  return success({request,history:history.results||[]});
+ }
+ if(method!=="PATCH")return error("Not found",404);
+ const data=await parse(r);
+ const status=cleanText(data?.status,24),note=cleanText(data?.note,2000);
+ if(!["pending","in_review","approved","denied","closed"].includes(status))return error("Invalid status");
+ if(note.length>2000)return error("Staff note is too long");
+ const previous=await e.PLAYER_DB.prepare("SELECT status FROM staff_requests WHERE id=?").bind(id).first<{status:string}>();
+ if(!previous)return error("Request not found",404);
+ await e.PLAYER_DB.prepare("UPDATE staff_requests SET status=?,staff_note=?,reviewed_at=?,reviewed_by='admin',updated_at=? WHERE id=?").bind(status,note,now(),now(),id).run();
+ await e.PLAYER_DB.prepare("INSERT INTO staff_request_history(request_id,action,old_status,new_status,staff_note,actor) VALUES(?,?,?,?,?,'admin')").bind(id,"status.review",previous.status,status,note).run();
+ return success({updated:true,status});
+}
+
 function authRoute(r:Request,e:Env,path:string,method:string){
  return (async()=>{
  if(path==="/api/admin/login"&&method==="POST"){
@@ -65,6 +151,7 @@ function authRoute(r:Request,e:Env,path:string,method:string){
  }
  if(!await admin(r,e))return error("Unauthorized",401);
  if(path==="/api/admin/me"&&method==="GET")return success({authenticated:true});
+ if(path.startsWith("/api/admin/requests")||path==="/api/admin/request-counts")return await staffRequestsRoute(r,e,path,method);
  if(path==="/api/admin/players"&&method==="GET"){
   const params=new URL(r.url).searchParams;
   const q=(params.get("search")||"").trim().slice(0,64);
@@ -151,9 +238,11 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
  try{
   const url=new URL(request.url),path=url.pathname,method=request.method.toUpperCase();
   if(path.startsWith("/api/")){
+   if(method==="OPTIONS"&&path.startsWith("/api/public/"))return new Response(null,{status:204,headers:publicCors(request)});
    if(!["GET","POST","PUT","PATCH","DELETE"].includes(method))return error("Method not allowed",405);
    if(!csrfSafe(request))return error("Origin not allowed",403);
    if(path==="/api/health"&&method==="GET")return success({service:"minecraft-data-api"});
+   if(path.startsWith("/api/public/"))return withPublicCors(await publicRoute(request,env,path,method),request);
    if(path.startsWith("/api/admin/"))return await authRoute(request,env,path,method);
    if(path.startsWith("/api/v1/server/"))return await serverRoute(request,env,path,method);
    return error("Not found",404);
