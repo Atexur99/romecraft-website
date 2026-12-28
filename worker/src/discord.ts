@@ -14,6 +14,8 @@ const WEBSITE="https://romecraft2.com";
 const DISCORD="https://discord.com/api/v10";
 const COOKIE="rc_discord";
 const STATE_COOKIE="rc_oauth_state";
+const LOGIN_DAYS=30;
+const LOGIN_SECONDS=LOGIN_DAYS*86400;
 const cookie=(name:string,value:string,age:number)=>name+"="+value+"; Path=/api/public/; Max-Age="+age+"; HttpOnly; Secure; SameSite=Lax";
 const date=()=>new Date().toISOString();
 const future=(ms:number)=>new Date(Date.now()+ms).toISOString();
@@ -67,10 +69,10 @@ export async function discordPublicRoute(request:Request,e:DiscordEnv,path:strin
   const user=await profile.json() as {id?:string,username?:string};
   if(!user.id||!/^\d{17,22}$/.test(user.id)||!user.username)return new Response("Invalid Discord identity.",{status:502});
   const session=randomToken();
-  await e.PLAYER_DB.prepare("INSERT INTO discord_applicant_sessions(session_hash,discord_user_id,discord_username,expires_at) VALUES(?,?,?,?)").bind(await digest(session),user.id,user.username.slice(0,80),future(7*86400000)).run();
+  await e.PLAYER_DB.prepare("INSERT INTO discord_applicant_sessions(session_hash,discord_user_id,discord_username,expires_at) VALUES(?,?,?,?)").bind(await digest(session),user.id,user.username.slice(0,80),future(LOGIN_SECONDS*1000)).run();
   const headers=new Headers({"location":WEBSITE+"/whitelist?discord=connected","cache-control":"no-store"});
   headers.append("set-cookie",cookie(STATE_COOKIE,"",0));
-  headers.append("set-cookie",cookie(COOKIE,session,7*86400));
+  headers.append("set-cookie",cookie(COOKIE,session,LOGIN_SECONDS));
   return new Response(null,{status:302,headers});
  }
  if(path==="/api/public/discord/me"&&method==="GET"){
@@ -80,6 +82,8 @@ export async function discordPublicRoute(request:Request,e:DiscordEnv,path:strin
   }catch{return failure("Discord verification database is not initialized.",503)}
  }
  if(path==="/api/public/discord/logout"&&method==="POST"){
+  const origin=request.headers.get("Origin");
+  if(origin&&origin!==WEBSITE&&origin!=="https://www.romecraft2.com")return failure("Invalid logout origin",403);
   const value=cookieValue(request,COOKIE);
   if(value)await e.PLAYER_DB.prepare("DELETE FROM discord_applicant_sessions WHERE session_hash=?").bind(await digest(value)).run();
   return json({ok:true,connected:false},200,{"set-cookie":cookie(COOKIE,"",0)});
