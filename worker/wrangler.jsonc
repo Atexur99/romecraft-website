@@ -27,5 +27,9 @@
     "run_worker_first": [
       "/api/*"
     ]
+  },
+  "vars": {
+    "DISCORD_CLIENT_ID": "1493469152797524018",
+    "DISCORD_ROLE_ASSIGNMENT_ENABLED": "false"
   }
 }
