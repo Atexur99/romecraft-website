@@ -1,6 +1,7 @@
+import {oauthReady,roleReady,getDiscordIdentity,discordPublicRoute,grantRoleForRequest} from "./discord";
 // RomeCraft player-data API; Cloudflare deploys the worker/ directory with a committed npm lockfile.
 
-interface Env { PLAYER_DB:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string; PUBLIC_REQUESTS_ENABLED?:string }
+interface Env { PLAYER_DB:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string; PUBLIC_REQUESTS_ENABLED?:string; DISCORD_CLIENT_ID?:string; DISCORD_CLIENT_SECRET?:string; DISCORD_BOT_TOKEN?:string; DISCORD_ROLE_ASSIGNMENT_ENABLED?:string }
 const cookieName="rc_admin";
 const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const keyPattern=/^[A-Za-z0-9_.-]{1,64}$/;
@@ -108,7 +109,7 @@ function csrfSafe(r:Request){const origin=r.headers.get("Origin");if(!origin)ret
 const publicOrigins=new Set(["https://romecraft2.com","https://www.romecraft2.com"]);
 function publicCors(r:Request):Record<string,string>{
  const origin=r.headers.get("Origin");
- return origin&&publicOrigins.has(origin)?{"Access-Control-Allow-Origin":origin,"Vary":"Origin","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"86400"}:{};
+ return origin&&publicOrigins.has(origin)?{"Access-Control-Allow-Origin":origin,"Vary":"Origin","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"86400","Access-Control-Allow-Credentials":"true"}:{};
 }
 function withPublicCors(response:Response,r:Request){
  const headers=new Headers(response.headers);
@@ -118,7 +119,7 @@ function withPublicCors(response:Response,r:Request){
 function submissionEnabled(e:Env){return e.PUBLIC_REQUESTS_ENABLED==="true"}
 function cleanText(value:unknown,max:number){return typeof value==="string"?value.trim().slice(0,max+1):""}
 async function publicRoute(r:Request,e:Env,path:string,method:string):Promise<Response>{
- if(path==="/api/public/status"&&method==="GET")return success({acceptingRequests:submissionEnabled(e),allowedTypes:["whitelist","ban_appeal","support","report"]});
+ if(path==="/api/public/status"&&method==="GET")return success({acceptingRequests:submissionEnabled(e),discordConfigured:oauthReady(e),roleGrantsEnabled:roleReady(e),allowedTypes:["whitelist","ban_appeal","support","report"]});
  if(path!=="/api/public/requests"||method!=="POST")return error("Not found",404);
  if(!submissionEnabled(e))return error("Online submissions are not open yet",503);
  const origin=r.headers.get("Origin");
@@ -139,6 +140,8 @@ async function publicRoute(r:Request,e:Env,path:string,method:string):Promise<Re
  const playstyle=cleanText(data.playstyle,80);
  if(!message||message.length>2000||contribution.length>1500||extra.length>1500||playstyle.length>80||subject.length>120)return error("Please complete the required fields within their limits");
  if(requestType==="whitelist"&&(!contribution||!playstyle||data.rulesAccepted!==true))return error("Whitelist applications require playstyle, contribution, and rules agreement");
+ const verified=requestType==="whitelist"?await getDiscordIdentity(r,e):null;
+ if(requestType==="whitelist"&&!verified)return error("Please verify your Discord account before submitting a whitelist application",401);
  if(requestType!=="whitelist"&&!subject)return error("Please enter a subject");
  // Daily limit protects the free D1 tier from casual automated spam.
  const ipHash=await hash((r.headers.get("CF-Connecting-IP")||"unknown")+"|"+e.GAME_SERVER_TOKEN);
@@ -147,7 +150,7 @@ async function publicRoute(r:Request,e:Env,path:string,method:string):Promise<Re
  await e.PLAYER_DB.prepare("INSERT INTO public_request_limits(ip_hash,window_start,submission_count) VALUES(?,?,1) ON CONFLICT(ip_hash) DO UPDATE SET submission_count=CASE WHEN window_start<? THEN 1 ELSE submission_count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END").bind(ipHash,time,windowStart,windowStart).run();
  const limit=await e.PLAYER_DB.prepare("SELECT submission_count FROM public_request_limits WHERE ip_hash=?").bind(ipHash).first<{submission_count:number}>();
  if((limit?.submission_count||0)>3)return error("Too many submissions from this connection today; please try again later",429);
- await e.PLAYER_DB.prepare("INSERT INTO staff_requests(request_type,username,playstyle,subject,message,contribution,extra) VALUES(?,?,?,?,?,?,?)").bind(requestType,username,playstyle||null,subject||null,message,contribution||null,extra||null).run();
+ await e.PLAYER_DB.prepare("INSERT INTO staff_requests(request_type,username,playstyle,subject,message,contribution,extra,discord_user_id,discord_username) VALUES(?,?,?,?,?,?,?,?,?)").bind(requestType,username,playstyle||null,subject||null,message,contribution||null,extra||null,verified?.id||null,verified?.username||null).run();
  return success({received:true});
 }
 async function staffRequestsRoute(r:Request,e:Env,path:string,method:string,actor:Staff):Promise<Response>{
@@ -170,6 +173,13 @@ async function staffRequestsRoute(r:Request,e:Env,path:string,method:string,acto
   const result=await e.PLAYER_DB.prepare(actor.role==="helper"?"SELECT request_type,status,COUNT(*) AS count FROM staff_requests WHERE request_type=\'support\' GROUP BY request_type,status":"SELECT request_type,status,COUNT(*) AS count FROM staff_requests GROUP BY request_type,status").all();
   return success({counts:result.results||[]});
  }
+ const retry=path.match(/^\/api\/admin\/requests\/(\d+)\/grant-role$/);
+ if(retry&&method==="POST"){
+  if(actor.role==="helper")return error("Insufficient permission",403);
+  const id=Number(retry[1]);
+  const grant=await grantRoleForRequest(e,id,actor.username);
+  return success({discordGrant:grant});
+ }
  const m=path.match(/^\/api\/admin\/requests\/(\d+)$/);
  if(!m)return error("Not found",404);
  const id=Number(m[1]);if(!Number.isSafeInteger(id)||id<=0)return error("Invalid request id");
@@ -191,7 +201,8 @@ async function staffRequestsRoute(r:Request,e:Env,path:string,method:string,acto
  if(actor.role==="helper"&&["approved","denied"].includes(status))return error("Helpers cannot approve or deny requests",403);
  await e.PLAYER_DB.prepare("UPDATE staff_requests SET status=?,staff_note=?,reviewed_at=?,reviewed_by=?,updated_at=? WHERE id=?").bind(status,note,now(),actor.username,now(),id).run();
  await e.PLAYER_DB.prepare("INSERT INTO staff_request_history(request_id,action,old_status,new_status,staff_note,actor) VALUES(?,?,?,?,?,?)").bind(id,"status.review",previous.status,status,note,actor.username).run();
- return success({updated:true,status});
+ const discordGrant=(status==="approved"&&previous.request_type==="whitelist")?await grantRoleForRequest(e,id,actor.username):null;
+ return success({updated:true,status,discordGrant});
 }
 
 function authRoute(r:Request,e:Env,path:string,method:string){
@@ -329,6 +340,7 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
    if(!["GET","POST","PUT","PATCH","DELETE"].includes(method))return error("Method not allowed",405);
    if(!path.startsWith("/api/public/")&&!csrfSafe(request))return error("Origin not allowed",403);
    if(path==="/api/health"&&method==="GET")return success({service:"minecraft-data-api"});
+   if(path.startsWith("/api/public/discord/"))return withPublicCors(await discordPublicRoute(request,env,path,method),request);
    if(path.startsWith("/api/public/"))return withPublicCors(await publicRoute(request,env,path,method),request);
    if(path.startsWith("/api/admin/"))return await authRoute(request,env,path,method);
    if(path.startsWith("/api/v1/server/"))return await serverRoute(request,env,path,method);
