@@ -3,54 +3,110 @@ import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 const patreon = "https://www.patreon.com/c/RomeCraftII#no_universal_links";
+const world = "https://static.planetminecraft.com/files/image/minecraft/server/2025/754/19408333_xl.webp";
+const art = "https://static.planetminecraft.com/files/image/minecraft/texture-pack/2026/620/19976298_xl.webp";
 const uses = [
- {symbol:"♜",title:"Worldbuilding",description:"Settlements, quests and the ancient Mediterranean."},
- {symbol:"⚒",title:"Development",description:"Custom plugins, gameplay systems and tools."},
- {symbol:"✦",title:"Art & design",description:"Historical textures, models and environments."},
- {symbol:"◈",title:"Infrastructure",description:"Hosting, maintenance and a sustainable community."}
+ {symbol:"♜",title:"Worldbuilding",description:"Settlements, quests and historical environments."},
+ {symbol:"⚒",title:"Development",description:"Custom plugins and gameplay systems."},
+ {symbol:"✦",title:"Art & design",description:"Textures, models and handcrafted assets."},
+ {symbol:"◈",title:"Infrastructure",description:"Hosting, maintenance and community services."}
 ];
 ---
 <!doctype html>
 <html lang="en">
-<head><BaseHead title="Patronage & The Emporium | RomeCraft II" description="Support the development of RomeCraft II on Patreon and discover our planned cosmetic emporium." /></head>
-<body>
-<Header/>
-<main>
-<section class="section page-hero patron-hero">
- <span class="eyebrow">PATRONAGE · ROMECRAFT II</span>
- <h1>BUILD A WORLD<br/><span class="gradient-type">WORTH REMEMBERING</span></h1>
- <p class="lead">From the first stone of a settlement to the stories told by its people, RomeCraft II is built by a community. Your support helps us keep creating.</p>
- <div class="hero-actions"><a class="button primary" href={patreon} target="_blank" rel="noopener noreferrer">Become a Patron ↗</a><a class="button secondary" href="#emporium">Explore the Emporium plans ↓</a></div>
-</section>
-<section class="section compact-section patron-paths" aria-labelledby="paths-title">
- <div class="section-heading"><span class="eyebrow">TWO PATHS · ONE COMMUNITY</span><h2 id="paths-title">The future of <em>RomeCraft II</em></h2><p>Support the project through patronage today, or personalize your character through our planned cosmetic store in the future.</p></div>
- <div class="patron-root"><span aria-hidden="true">❦</span><strong>ROMECRAFT II</strong><small>Development · Creativity · Community</small></div>
- <div class="patron-branches" aria-hidden="true"></div>
- <div class="patron-grid">
-  <article class="info-card patron-card" id="patronage"><span class="eyebrow">PATRONAGE · AVAILABLE NOW</span><span class="patron-symbol" aria-hidden="true">❦</span><h2>Become a Patron</h2><p>Voluntary recurring support helps sustain development, infrastructure and the creation of our world. Follow the work behind the scenes and help shape a lasting community.</p><a class="button primary" href={patreon} target="_blank" rel="noopener noreferrer">Visit our Patreon ↗</a></article>
-  <article class="info-card patron-card" id="emporium"><span class="eyebrow">THE EMPORIUM · IN DEVELOPMENT</span><span class="patron-symbol" aria-hidden="true">⚖</span><h2>The Emporium</h2><p>A future marketplace for optional cosmetics, decorative collectibles and character customization. Cosmetic purchases will be separate from Patreon and may generate revenue for the project.</p><span class="emporium-status">PLANNED · NOT YET OPEN</span></article>
- </div>
-</section>
-<section class="section compact-section"><div class="section-heading"><span class="eyebrow">WHERE SUPPORT MAKES A DIFFERENCE</span><h2>Help bring antiquity to life</h2></div><div class="patron-uses">{uses.map(use=><article class="info-card"><span class="patron-symbol" aria-hidden="true">{use.symbol}</span><h3>{use.title}</h3><p>{use.description}</p></article>)}</div></section>
-<section class="section closing"><h2>Every player has a place in our story</h2><p>Financial support is entirely optional and does not determine whitelist eligibility, political authority or competitive strength. The Emporium is a planned feature; no products, prices or release date have been announced.</p><a class="button primary" href={patreon} target="_blank" rel="noopener noreferrer">Support RomeCraft II on Patreon ↗</a></section>
-</main>
-<Footer/>
-</body></html>
+<head><BaseHead title="Patronage & The Emporium | RomeCraft II" description="Support the development of RomeCraft II and discover our planned cosmetic emporium." image={world}/></head>
+<body><Header/>
+<main class="patron-page">
+ <section class="patron-intro" aria-labelledby="patron-title">
+  <div class="intro-copy">
+   <span class="kicker">❦ &nbsp; THE ART OF PATRONAGE</span>
+   <h1 id="patron-title">Invest in a world<br/><em>worth remembering.</em></h1>
+   <p>Help bring the ancient Mediterranean to life. Your support gives our community the resources to create, develop and grow.</p>
+   <a class="button primary" href={patreon} target="_blank" rel="noopener noreferrer">Become a patron ↗</a>
+   <small>Voluntary support through our official Patreon.</small>
+  </div>
+  <figure class="intro-art">
+   <img src={world} alt="A scene from RomeCraft II" fetchpriority="high"/>
+   <div class="art-frame" aria-hidden="true"></div>
+   <figcaption><span>❦</span> A world built by its people <a href="/media">View gallery ↗</a></figcaption>
+  </figure>
+ </section>
+ <section class="patron-paths" aria-labelledby="paths-title">
+  <div class="ornament"><span></span>◆<span></span></div>
+  <h2 id="paths-title">Two paths, one community</h2>
+  <div class="patron-root"><span aria-hidden="true">❦</span> ROMECRAFT II</div>
+  <div class="patron-branches" aria-hidden="true"></div>
+  <div class="patron-grid">
+   <article class="patron-card patron-gold" id="patronage">
+    <div class="card-art"><img src={world} alt="" loading="lazy"/><span class="medal" aria-hidden="true">❦</span><span class="status">AVAILABLE NOW</span></div>
+    <div class="card-copy"><span class="kicker">I · PATRONAGE</span><h3>Become a patron</h3><p>Support ongoing development, follow the work behind the scenes and help sustain the world we are building together.</p><a class="button primary" href={patreon} target="_blank" rel="noopener noreferrer">Visit Patreon ↗</a></div>
+   </article>
+   <article class="patron-card patron-bronze" id="emporium">
+    <div class="card-art"><img src={art} alt="Existing RomeCraft II resource-pack artwork" loading="lazy"/><span class="medal" aria-hidden="true">⚖</span><span class="status">IN DEVELOPMENT</span></div>
+    <div class="card-copy"><span class="kicker">II · THE EMPORIUM</span><h3>The Emporium</h3><p>Discover a future marketplace for optional cosmetics, decorative collectibles and character customization. Purchases will be separate from patronage.</p><span class="planned">◇ &nbsp; Coming in the future</span><small>Artwork from the existing project, not a product preview.</small></div>
+   </article>
+  </div>
+ </section>
+ <section class="patron-impact" aria-labelledby="impact-title">
+  <div class="impact-intro"><span class="kicker">THE WORK BEHIND THE WORLD</span><h2 id="impact-title">What your support makes possible</h2><p>Every contribution helps sustain the work that brings RomeCraft II to life.</p></div>
+  <div class="patron-uses">{uses.map(use=><article><span aria-hidden="true">{use.symbol}</span><div><h3>{use.title}</h3><p>{use.description}</p></div></article>)}</div>
+ </section>
+ <aside class="patron-note"><span aria-hidden="true">❦</span><p>Every player has a place in our story. Financial support is optional and does not determine whitelist eligibility, political authority or competitive strength. The Emporium is planned; products, prices and opening dates have not been announced.</p></aside>
+</main><Footer/></body></html>
 <style>
-.patron-hero{position:relative;background:radial-gradient(ellipse at 80% 20%,rgba(181,122,54,.12),transparent 65%);}
-.patron-root{width:fit-content;max-width:100%;margin:2rem auto 0;padding:1.2rem 2rem;text-align:center;display:flex;flex-direction:column;gap:.3rem;border:1px solid #a78352;border-radius:8px;background:linear-gradient(145deg,#39271e,#211714);color:#f3d4a0}
-.patron-root>span,.patron-symbol{color:#d5ac70;font-size:1.9rem;line-height:1.2}
-.patron-root small{color:#cfbea4}
-.patron-branches{height:42px;width:50%;margin:auto;position:relative;border-bottom:1px solid #a78352}
+.patron-page{max-width:1160px;margin:auto;padding:clamp(20px,4vw,52px) 24px 48px;color:#f4e7d1}
+.patron-page h1,.patron-page h2,.patron-page h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.025em;text-transform:none;color:#f4e7d1}
+.patron-page h1{font-size:clamp(2rem,3.5vw,3rem);line-height:1.14;margin:15px 0 18px}
+.patron-page h2{font-size:clamp(1.45rem,2.4vw,2rem);line-height:1.2;margin:12px 0}
+.patron-page h3{font-size:1.55rem;margin:8px 0 12px}
+.patron-page p{font-size:16px;line-height:1.65;color:#d2c1aa;margin:0 0 18px}
+.patron-page small{display:block;font-size:12px;color:#c4ad8d;line-height:1.5}
+.kicker{font-size:10px;letter-spacing:.19em;font-weight:700;color:#e0b879}
+.patron-intro{display:grid;grid-template-columns:1fr 1.1fr;align-items:stretch;border:1px solid #8b653f;background:radial-gradient(ellipse at 0 0,#513326,#241814 70%);box-shadow:0 18px 45px #0003;overflow:hidden}
+.intro-copy{padding:clamp(25px,4vw,48px);align-self:center}
+.intro-copy h1 em{color:#dfb577;font-weight:400}
+.intro-copy small{margin-top:12px}
+.intro-art{position:relative;margin:0;min-height:310px;overflow:hidden;background:#302219}
+.intro-art img,.card-art img{display:block;width:100%;height:100%;object-fit:cover}
+.intro-art img{position:absolute;inset:0}
+.intro-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#190f0be0,transparent 50%);pointer-events:none}
+.art-frame{position:absolute;inset:12px;border:1px solid #e6c18588;z-index:1;pointer-events:none}
+.intro-art figcaption{position:absolute;bottom:23px;left:25px;right:25px;display:flex;align-items:center;flex-wrap:wrap;gap:9px;color:#f4e7d1;font:italic 15px Georgia,serif;z-index:2}
+.intro-art figcaption span{color:#e0b879;font-size:23px}
+.intro-art figcaption a{margin-left:auto;color:#f6d394;font:12px Atkinson,sans-serif}
+.patron-paths{padding:32px 0 0;text-align:center}
+.ornament{display:flex;align-items:center;gap:12px;justify-content:center;color:#d1aa70;font-size:10px}
+.ornament span{height:1px;width:90px;background:linear-gradient(90deg,transparent,#a78352)}
+.ornament span:last-child{transform:rotate(180deg)}
+.patron-root{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border:1px solid #9b7548;color:#e8c590;background:#302019;font-size:11px;letter-spacing:.16em;margin-top:7px}
+.patron-root span{font-size:19px}
+.patron-branches{height:27px;width:50%;margin:auto;position:relative;border-bottom:1px solid #a78352}
 .patron-branches:before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px solid #a78352}
-.patron-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;padding-top:22px}
-.patron-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:.8rem;padding:clamp(1.25rem,3vw,2.5rem);scroll-margin-top:100px}
-.patron-card:before{content:"";position:absolute;left:50%;top:-23px;height:22px;border-left:1px solid #a78352}
-.patron-card h2,.patron-card p{margin:0}
-.patron-card .button,.emporium-status{margin-top:auto}
-.emporium-status{display:inline-block;color:#d3bc98;border:1px solid #806c53;border-radius:4px;padding:.7rem 1rem;font-size:.75rem;letter-spacing:.1em}
-.patron-uses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
-.patron-uses article{padding:1.25rem}
-@media(max-width:800px){.patron-uses{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.patron-grid,.patron-uses{grid-template-columns:1fr}.patron-branches{width:1px;border:0;height:24px;background:#a78352}.patron-grid{padding-top:0}.patron-card:before{display:none}.patron-root{padding:1rem}.patron-card .button{max-width:100%;white-space:normal}}
+.patron-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding-top:16px;text-align:left}
+.patron-card{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid #9b7548;background:linear-gradient(140deg,#39251c,#201613 72%);box-shadow:0 12px 28px #0003}
+.patron-card:before{content:"";position:absolute;left:50%;top:-17px;height:16px;border-left:1px solid #a78352}
+.patron-bronze{border-color:#785b46;background:linear-gradient(140deg,#30231e,#211916 72%)}
+.card-art{height:150px;position:relative;background:#3a291e;border-bottom:1px solid #9b7548}
+.card-art img{filter:brightness(.82) saturate(.85)}
+.card-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#24171099,transparent 75%);pointer-events:none}
+.medal{position:absolute;left:22px;bottom:-18px;display:grid;place-items:center;width:48px;height:48px;border:3px double #d8b375;border-radius:50%;background:radial-gradient(circle at 30% 20%,#8e653b,#352016);color:#f3d08c;font-size:25px;box-shadow:0 4px 12px #0008;z-index:1}
+.patron-bronze .medal{background:radial-gradient(circle at 30% 20%,#795c48,#30221d);border-color:#bd9c7d}
+.status{position:absolute;right:12px;top:12px;padding:5px 9px;background:#221813ed;border:1px solid #ad8859;color:#f3d3a0;font-size:10px;letter-spacing:.11em;z-index:1}
+.card-copy{padding:30px 24px 24px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.card-copy .button,.planned{margin-top:auto}
+.planned{display:inline-block;color:#e2c7a2;padding:8px 12px;border:1px solid #856a50;font-size:13px}
+.card-copy small{margin-top:9px}
+.patron-impact{display:grid;grid-template-columns:.8fr 1.2fr;gap:30px;align-items:center;margin-top:38px;padding:26px 0;border-top:1px solid #76593c;border-bottom:1px solid #76593c}
+.impact-intro p{margin-bottom:0}
+.patron-uses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.patron-uses article{display:flex;gap:12px;align-items:flex-start}
+.patron-uses article>span{color:#dcb476;font-size:25px;line-height:1.1}
+.patron-uses h3{font-size:1.08rem;margin:0 0 4px}
+.patron-uses p{font-size:13px;margin:0}
+.patron-note{display:flex;align-items:flex-start;gap:14px;margin:24px auto 0;max-width:800px}
+.patron-note>span{color:#c9a36b;font-size:24px}
+.patron-note p{font-size:13px;margin:0;color:#c4ad8d}
+@media(max-width:760px){.patron-intro,.patron-impact{grid-template-columns:1fr}.intro-art{min-height:230px}.patron-impact{gap:20px}}
+@media(max-width:540px){.patron-page{padding:18px 14px 32px}.patron-grid{grid-template-columns:1fr;padding-top:0}.patron-branches{width:1px;height:18px;background:#a78352;border:0}.patron-card:before{display:none}.patron-uses{grid-template-columns:1fr}.card-art{height:135px}.intro-art figcaption{font-size:13px}.patron-page .button{white-space:normal;max-width:100%}}
+@media(prefers-reduced-motion:reduce){.patron-page .button{transition:none;transform:none}}
 </style>
