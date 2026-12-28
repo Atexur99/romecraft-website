@@ -1,5 +1,5 @@
 import {accountRoute,currentAccount,configureOwnerWebsiteAccount} from "./accounts";
-import {oauthReady,roleReady,getDiscordIdentity,discordPublicRoute,grantRoleForRequest} from "./discord";
+import {oauthReady,roleReady,getDiscordIdentity,discordPublicRoute,grantRoleForRequest,grantWhitelistedRole} from "./discord";
 // RomeCraft player-data API; Cloudflare deploys the worker/ directory with a committed npm lockfile.
 
 interface Env { PLAYER_DB:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string; PUBLIC_REQUESTS_ENABLED?:string; DISCORD_CLIENT_ID?:string; DISCORD_CLIENT_SECRET?:string; DISCORD_BOT_TOKEN?:string; DISCORD_ROLE_ASSIGNMENT_ENABLED?:string }
@@ -200,13 +200,30 @@ async function staffRequestsRoute(r:Request,e:Env,path:string,method:string,acto
  const status=cleanText(data?.status,24),note=cleanText(data?.note,2000);
  if(!["pending","in_review","approved","denied","closed"].includes(status))return error("Invalid status");
  if(note.length>2000)return error("Staff note is too long");
- const previous=await e.PLAYER_DB.prepare("SELECT status,request_type FROM staff_requests WHERE id=?").bind(id).first<{status:string,request_type:string}>();
+ const previous=await e.PLAYER_DB.prepare("SELECT status,request_type,discord_user_id FROM staff_requests WHERE id=?").bind(id).first<{status:string,request_type:string,discord_user_id:string|null}>();
  if(!previous)return error("Request not found",404);
  if(!canReview(actor.role,previous.request_type))return error("Not permitted to review this type of request",403);
  if(actor.role==="helper"&&["approved","denied"].includes(status))return error("Helpers cannot approve or deny requests",403);
+ let discordGrant:{status:string,error:string|null}|null=null;
+ if(status==="approved"&&previous.request_type==="whitelist"){
+  // Grant before recording approval so no player is marked Accepted without
+  // Discord confirming the Whitelisted role. PUT is idempotent for retry.
+  if(!previous.discord_user_id)return error("This application has no verified Discord account. Ask the applicant to connect Discord before approval.",409);
+  if(!roleReady(e))return error("Mercurius role grants are not ready. Configure DISCORD_BOT_TOKEN and enable DISCORD_ROLE_ASSIGNMENT_ENABLED before approval.",503);
+  const result=await grantWhitelistedRole(e,previous.discord_user_id);
+  discordGrant=result;
+  if(result.status!=="granted"){
+   await e.PLAYER_DB.prepare("UPDATE staff_requests SET discord_role_status=?,discord_role_error=?,discord_role_updated_at=? WHERE id=?").bind(result.status,result.error,now(),id).run();
+   await e.PLAYER_DB.prepare("INSERT INTO staff_request_history(request_id,action,old_status,new_status,staff_note,actor) VALUES(?,?,?,?,?,?)").bind(id,"discord.role."+result.status,previous.status,previous.status,result.error,actor.username).run();
+   return error("Approval not saved: Mercurius could not assign the Whitelisted role. "+(result.error||"Try again later."),409);
+  }
+ }
  await e.PLAYER_DB.prepare("UPDATE staff_requests SET status=?,staff_note=?,reviewed_at=?,reviewed_by=?,updated_at=? WHERE id=?").bind(status,note,now(),actor.username,now(),id).run();
+ if(discordGrant?.status==="granted"){
+  await e.PLAYER_DB.prepare("UPDATE staff_requests SET discord_role_status=?,discord_role_error=NULL,discord_role_updated_at=? WHERE id=?").bind("granted",now(),id).run();
+  await e.PLAYER_DB.prepare("INSERT INTO staff_request_history(request_id,action,old_status,new_status,staff_note,actor) VALUES(?,?,?,?,?,?)").bind(id,"discord.role.granted",previous.status,status,null,actor.username).run();
+ }
  await e.PLAYER_DB.prepare("INSERT INTO staff_request_history(request_id,action,old_status,new_status,staff_note,actor) VALUES(?,?,?,?,?,?)").bind(id,"status.review",previous.status,status,note,actor.username).run();
- const discordGrant=(status==="approved"&&previous.request_type==="whitelist")?await grantRoleForRequest(e,id,actor.username):null;
  return success({updated:true,status,discordGrant});
 }
 
