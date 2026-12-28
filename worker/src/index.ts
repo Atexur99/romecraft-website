@@ -44,7 +44,7 @@ function validValue(data:any){if(!data||!Object.prototype.hasOwnProperty.call(da
 function csrfSafe(r:Request){const origin=r.headers.get("Origin");if(!origin)return true;return origin===new URL(r.url).origin}
 
 const publicOrigins=new Set(["https://romecraft2.com","https://www.romecraft2.com"]);
-function publicCors(r:Request){
+function publicCors(r:Request):Record<string,string>{
  const origin=r.headers.get("Origin");
  return origin&&publicOrigins.has(origin)?{"Access-Control-Allow-Origin":origin,"Vary":"Origin","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"86400"}:{};
 }
