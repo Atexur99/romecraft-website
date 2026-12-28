@@ -135,7 +135,7 @@ final class PlayerDataGui implements Listener, CommandExecutor {
  @EventHandler public void click(InventoryClickEvent e){
   if(!(e.getView().getTopInventory().getHolder() instanceof Menu m))return;e.setCancelled(true);
   if(!(e.getWhoClicked() instanceof Player p))return;
-  if(!view(p)){Bukkit.getScheduler().runTask(plugin,p::closeInventory);return;}
+  if(!view(p)){Bukkit.getScheduler().runTask(plugin,()->{p.closeInventory();});return;}
   if(e.getRawSlot()<0||e.getRawSlot()>=54||!(e.getClick()==ClickType.LEFT||e.getClick()==ClickType.RIGHT))return;
   Runnable action=m.actions.get(e.getRawSlot());if(action!=null)Bukkit.getScheduler().runTask(plugin,()->{if(view(p)&&p.getOpenInventory().getTopInventory()==m.inv)action.run();});
  }
