@@ -1,7 +1,9 @@
+import {currentAccount} from "./accounts";
 // RomeCraft's HTTPS-only Discord OAuth and guild-role integration.
 // This is a stateless REST integration; no Discord Gateway or always-on process is needed.
 export interface DiscordEnv {
  PLAYER_DB:D1Database;
+ GAME_SERVER_TOKEN:string;
  DISCORD_CLIENT_ID?:string;
  DISCORD_CLIENT_SECRET?:string;
  DISCORD_BOT_TOKEN?:string;
@@ -27,16 +29,18 @@ const failure=(msg:string,status=400)=>json({ok:false,error:msg},status);
 export function oauthReady(e:DiscordEnv){return !!(e.DISCORD_CLIENT_ID&&e.DISCORD_CLIENT_SECRET)}
 export function roleReady(e:DiscordEnv){return !!(e.DISCORD_ROLE_ASSIGNMENT_ENABLED==="true"&&e.DISCORD_BOT_TOKEN)}
 export async function getDiscordIdentity(request:Request,e:DiscordEnv):Promise<{id:string,username:string}|null>{
- const value=cookieValue(request,COOKIE);if(!value)return null;
- const row=await e.PLAYER_DB.prepare("SELECT discord_user_id AS id,discord_username AS username FROM discord_applicant_sessions WHERE session_hash=? AND expires_at>?").bind(await digest(value),date()).first<{id:string,username:string}>();
- return row||null;
+ const account=await currentAccount(request,e as DiscordEnv & {GAME_SERVER_TOKEN:string});
+ return account?.discordUserId?{id:account.discordUserId,username:account.discordUsername||"Verified Discord user"}:null;
 }
 export async function discordPublicRoute(request:Request,e:DiscordEnv,path:string,method:string):Promise<Response>{
  if(path==="/api/public/discord/start"&&method==="GET"){
   if(!oauthReady(e))return new Response("Discord account verification is not configured yet.",{status:503});
+  const account=await currentAccount(request,e);
+  if(!account)return new Response("Log in to your RomeCraft II website account before connecting Discord.",{status:401,headers:{"content-type":"text/plain; charset=utf-8"}});
+  if(account.discordUserId)return new Response(null,{status:302,headers:{location:WEBSITE+"/account?discord=already-linked","cache-control":"no-store"}});
   const state=randomToken();
   try{
-   await e.PLAYER_DB.prepare("INSERT INTO discord_oauth_states(state_hash,expires_at) VALUES(?,?)").bind(await digest(state),future(600000)).run();
+   await e.PLAYER_DB.prepare("INSERT INTO discord_oauth_states(state_hash,expires_at,website_account_id) VALUES(?,?,?)").bind(await digest(state),future(600000),account.id).run();
   }catch(err){
    console.error("Discord OAuth state could not be saved; verify D1 migration 0004 and PLAYER_DB binding",err);
    return new Response("Discord sign-in is not ready: please apply the Discord database migration (0004) to the Cloudflare D1 database and try again.",{status:503,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
@@ -57,7 +61,9 @@ export async function discordPublicRoute(request:Request,e:DiscordEnv,path:strin
   const expected=cookieValue(request,STATE_COOKIE);
   if(!oauthReady(e)||!expected||!state||!code||state!==expected)return new Response("Discord login validation failed. Return to RomeCraft and retry.",{status:400});
   const stateHash=await digest(state);
-  const used=await e.PLAYER_DB.prepare("DELETE FROM discord_oauth_states WHERE state_hash=? AND expires_at>? RETURNING state_hash").bind(stateHash,date()).first();
+  const account=await currentAccount(request,e);
+  if(!account)return new Response("Website session expired. Sign in and retry linking Discord.",{status:401});
+  const used=await e.PLAYER_DB.prepare("DELETE FROM discord_oauth_states WHERE state_hash=? AND expires_at>? AND website_account_id=? RETURNING state_hash").bind(stateHash,date(),account.id).first();
   if(!used)return new Response("Discord login expired or was already used. Please retry.",{status:400});
   const body=new URLSearchParams({client_id:e.DISCORD_CLIENT_ID!,client_secret:e.DISCORD_CLIENT_SECRET!,grant_type:"authorization_code",code,redirect_uri:REDIRECT});
   const exchange=await fetch(DISCORD+"/oauth2/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:body.toString()});
@@ -68,11 +74,14 @@ export async function discordPublicRoute(request:Request,e:DiscordEnv,path:strin
   if(!profile.ok)return new Response("Could not read your Discord identity.",{status:502});
   const user=await profile.json() as {id?:string,username?:string};
   if(!user.id||!/^\d{17,22}$/.test(user.id)||!user.username)return new Response("Invalid Discord identity.",{status:502});
-  const session=randomToken();
-  await e.PLAYER_DB.prepare("INSERT INTO discord_applicant_sessions(session_hash,discord_user_id,discord_username,expires_at) VALUES(?,?,?,?)").bind(await digest(session),user.id,user.username.slice(0,80),future(LOGIN_SECONDS*1000)).run();
-  const headers=new Headers({"location":WEBSITE+"/whitelist?discord=connected","cache-control":"no-store"});
+  // One Discord ID per website account. Never infer a link from an old OAuth cookie.
+  try{
+   await e.PLAYER_DB.prepare("UPDATE website_accounts SET discord_user_id=?,discord_username=?,discord_verified_at=?,updated_at=? WHERE id=? AND discord_user_id IS NULL").bind(user.id,user.username.slice(0,80),date(),date(),account.id).run();
+  }catch{
+   return new Response("That Discord identity is already connected to another RomeCraft II website account. Contact staff if you need account recovery.",{status:409});
+  }
+  const headers=new Headers({"location":WEBSITE+"/account?discord=verified","cache-control":"no-store"});
   headers.append("set-cookie",cookie(STATE_COOKIE,"",0));
-  headers.append("set-cookie",cookie(COOKIE,session,LOGIN_SECONDS));
   return new Response(null,{status:302,headers});
  }
  if(path==="/api/public/discord/me"&&method==="GET"){
@@ -82,11 +91,7 @@ export async function discordPublicRoute(request:Request,e:DiscordEnv,path:strin
   }catch{return failure("Discord verification database is not initialized.",503)}
  }
  if(path==="/api/public/discord/logout"&&method==="POST"){
-  const origin=request.headers.get("Origin");
-  if(origin&&origin!==WEBSITE&&origin!=="https://www.romecraft2.com")return failure("Invalid logout origin",403);
-  const value=cookieValue(request,COOKIE);
-  if(value)await e.PLAYER_DB.prepare("DELETE FROM discord_applicant_sessions WHERE session_hash=?").bind(await digest(value)).run();
-  return json({ok:true,connected:false},200,{"set-cookie":cookie(COOKIE,"",0)});
+  return failure("Discord verification is permanently associated with your website account. Use website account logout instead.",409);
  }
  return failure("Not found",404);
 }
