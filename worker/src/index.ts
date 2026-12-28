@@ -150,7 +150,7 @@ async function publicRoute(r:Request,e:Env,path:string,method:string):Promise<Re
  await e.PLAYER_DB.prepare("INSERT INTO staff_requests(request_type,username,playstyle,subject,message,contribution,extra) VALUES(?,?,?,?,?,?,?)").bind(requestType,username,playstyle||null,subject||null,message,contribution||null,extra||null).run();
  return success({received:true});
 }
-async function staffRequestsRoute(r:Request,e:Env,path:string,method:string):Promise<Response>{
+async function staffRequestsRoute(r:Request,e:Env,path:string,method:string,actor:Staff):Promise<Response>{
  if(path==="/api/admin/requests"&&method==="GET"){
   const params=new URL(r.url).searchParams;
   const type=cleanText(params.get("type"),24),status=cleanText(params.get("status"),24),search=cleanText(params.get("search"),80);
@@ -159,6 +159,7 @@ async function staffRequestsRoute(r:Request,e:Env,path:string,method:string):Pro
   const conditions=["(instr(lower(username),lower(?))>0 OR instr(lower(coalesce(subject,'')),lower(?))>0)"],values=[search,search];
   if(type){conditions.push("request_type=?");values.push(type)}
   if(status){conditions.push("status=?");values.push(status)}
+  if(actor.role==="helper")conditions.push("request_type=?"),values.push("support");
   const where=" WHERE "+conditions.join(" AND ");
   const page=Math.min(1000,Math.max(1,Number.parseInt(params.get("page")||"1",10)||1));
   const count=await e.PLAYER_DB.prepare("SELECT COUNT(*) AS total FROM staff_requests"+where).bind(...values).first<{total:number}>();
@@ -166,7 +167,7 @@ async function staffRequestsRoute(r:Request,e:Env,path:string,method:string):Pro
   return success({requests:rows.results||[],total:count?.total||0,page,limit:40});
  }
  if(path==="/api/admin/request-counts"&&method==="GET"){
-  const result=await e.PLAYER_DB.prepare("SELECT request_type,status,COUNT(*) AS count FROM staff_requests GROUP BY request_type,status").all();
+  const result=await e.PLAYER_DB.prepare(actor.role==="helper"?"SELECT request_type,status,COUNT(*) AS count FROM staff_requests WHERE request_type=\'support\' GROUP BY request_type,status":"SELECT request_type,status,COUNT(*) AS count FROM staff_requests GROUP BY request_type,status").all();
   return success({counts:result.results||[]});
  }
  const m=path.match(/^\/api\/admin\/requests\/(\d+)$/);
@@ -175,6 +176,7 @@ async function staffRequestsRoute(r:Request,e:Env,path:string,method:string):Pro
  if(method==="GET"){
   const request=await e.PLAYER_DB.prepare("SELECT * FROM staff_requests WHERE id=?").bind(id).first();
   if(!request)return error("Request not found",404);
+  if(!canReview(actor.role,String(request.request_type)))return error("Not permitted to review this type of request",403);
   const history=await e.PLAYER_DB.prepare("SELECT action,old_status,new_status,staff_note,actor,created_at FROM staff_request_history WHERE request_id=? ORDER BY id DESC LIMIT 30").bind(id).all();
   return success({request,history:history.results||[]});
  }
@@ -183,10 +185,12 @@ async function staffRequestsRoute(r:Request,e:Env,path:string,method:string):Pro
  const status=cleanText(data?.status,24),note=cleanText(data?.note,2000);
  if(!["pending","in_review","approved","denied","closed"].includes(status))return error("Invalid status");
  if(note.length>2000)return error("Staff note is too long");
- const previous=await e.PLAYER_DB.prepare("SELECT status FROM staff_requests WHERE id=?").bind(id).first<{status:string}>();
+ const previous=await e.PLAYER_DB.prepare("SELECT status,request_type FROM staff_requests WHERE id=?").bind(id).first<{status:string,request_type:string}>();
  if(!previous)return error("Request not found",404);
- await e.PLAYER_DB.prepare("UPDATE staff_requests SET status=?,staff_note=?,reviewed_at=?,reviewed_by='admin',updated_at=? WHERE id=?").bind(status,note,now(),now(),id).run();
- await e.PLAYER_DB.prepare("INSERT INTO staff_request_history(request_id,action,old_status,new_status,staff_note,actor) VALUES(?,?,?,?,?,'admin')").bind(id,"status.review",previous.status,status,note).run();
+ if(!canReview(actor.role,previous.request_type))return error("Not permitted to review this type of request",403);
+ if(actor.role==="helper"&&["approved","denied"].includes(status))return error("Helpers cannot approve or deny requests",403);
+ await e.PLAYER_DB.prepare("UPDATE staff_requests SET status=?,staff_note=?,reviewed_at=?,reviewed_by=?,updated_at=? WHERE id=?").bind(status,note,now(),actor.username,now(),id).run();
+ await e.PLAYER_DB.prepare("INSERT INTO staff_request_history(request_id,action,old_status,new_status,staff_note,actor) VALUES(?,?,?,?,?,?)").bind(id,"status.review",previous.status,status,note,actor.username).run();
  return success({updated:true,status});
 }
 
