@@ -2,7 +2,7 @@ name: RomeCraftPlayerData
 version: 1.1.0
 main: com.romecraft.playerdata.RomeCraftPlayerData
 api-version: '1.21'
-softdepend: [PlaceholderAPI, LuckPerms]
+softdepend: [PlaceholderAPI, LuckPerms, Nexo]
 commands:
   rcdata:
     description: Sync RomeCraft data
