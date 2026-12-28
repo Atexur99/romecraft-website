@@ -10,10 +10,11 @@ import Footer from "../components/Footer.astro";
 <div id="account-loading" hidden><h2>Checking account…</h2></div>
 <div id="account-guest">
 <span class="eyebrow">CIVIS · MEMBER ACCESS</span><h2 id="auth-title">Log in to RomeCraft II</h2>
-<p>Your website account is separate from Discord. You only need Discord when linking it for the first time. The reserved Atexur account signs in using the existing owner password; select Log in, not Create account.</p>
+<p>Your website account is separate from Discord. You only need Discord when linking it for the first time. The reserved username Atexur can be created using its own website password. A one-time owner verification is required when registering or recovering that username.</p>
 <form id="auth-form" class="account-form">
 <label for="auth-name">Website username</label><input id="auth-name" required pattern="[A-Za-z0-9_.-]{3,24}" minlength="3" maxlength="24" autocomplete="username" placeholder="Choose your RomeCraft II username"/>
 <label for="auth-password">Password</label><input id="auth-password" type="password" required maxlength="256" autocomplete="current-password" placeholder="Your website password"/>
+<div id="owner-verification-wrap" hidden><label for="owner-verification">One-time owner verification (Atexur only)</label><input id="owner-verification" type="password" autocomplete="off" maxlength="512" placeholder="Existing Cloudflare owner password"/><p class="account-note">Only required to register or recover Atexur. Your new website password will be used for future logins.</p></div>
 <button type="submit" class="account-action" id="auth-submit">Log in</button>
 </form>
 <button type="button" id="auth-switch" class="account-text-button">New here? Create an account</button>
@@ -29,7 +30,7 @@ import Footer from "../components/Footer.astro";
 <div id="discord-unlinked" hidden><p class="account-note">Connect your existing Discord identity once using Mercurius. This verifies which Discord account will receive the Whitelisted role after application approval.</p><a class="account-discord-link" href="https://api.romecraft2.com/api/public/discord/start">✦ Verify Discord with Mercurius ↗</a></div>
 <hr/>
 <h3>Security settings</h3>
-<p id="password-owner-note" hidden class="account-note">The Atexur account uses the existing Cloudflare owner password. Change it through the Cloudflare Worker secret, not here.</p>
+
 <form id="password-form" class="account-form">
 <label for="current-password">Current website password</label><input id="current-password" type="password" required autocomplete="current-password"/>
 <label for="new-password">New website password</label><input id="new-password" type="password" minlength="14" maxlength="256" required autocomplete="new-password"/>
@@ -63,6 +64,13 @@ import Footer from "../components/Footer.astro";
 (function(){
  const base="https://api.romecraft2.com",el=id=>document.getElementById(id);
  let create=false;
+ function updateOwnerField(){
+  const show=create&&el("auth-name").value.trim().toLowerCase()==="atexur";
+  const field=el("owner-verification-wrap");
+  field.hidden=!show;
+  el("owner-verification").required=show;
+  if(!show)el("owner-verification").value="";
+ }
  async function api(path,body){
   const r=await fetch(base+path,{method:body?"POST":"GET",credentials:"include",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"});
   const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw Error(d.error||"Request failed");return d;
@@ -75,15 +83,15 @@ import Footer from "../components/Footer.astro";
   el("discord-state").textContent=account.discord?"✓ Verified":"Not yet linked";
   el("discord-linked").hidden=!account.discord;el("discord-unlinked").hidden=!!account.discord;
   if(account.discord){el("discord-name").textContent="@"+account.discord.username;el("discord-id").textContent=account.discord.id;}
-  const owner=account.username.toLowerCase()==="atexur";el("owner-access").hidden=!owner;el("password-form").hidden=owner;
-  el("password-owner-note").hidden=!owner;
+  const owner=account.role==="owner";el("owner-access").hidden=!owner;el("password-form").hidden=false;
  }
  async function refresh(){try{const d=await api("/api/public/account/me");render(d.account||null);el("account-error").textContent="";}catch(err){render(null);el("account-error").textContent="Account service unavailable: "+err.message+". You can still view the login form; registration and sign-in require the updated Cloudflare Worker and migration 0005.";}}
- function switchMode(){create=!create;el("auth-password").minLength=create?14:0;el("auth-title").textContent=create?"Create your RomeCraft II account":"Log in to RomeCraft II";el("auth-submit").textContent=create?"Create account":"Log in";el("auth-switch").textContent=create?"Already have an account? Log in":"New here? Create an account";el("auth-password").autocomplete=create?"new-password":"current-password";el("auth-password").placeholder=create?"14 or more characters":"Your website password";el("auth-feedback").textContent="";}
+ function switchMode(){create=!create;el("auth-password").minLength=create?14:0;el("auth-title").textContent=create?"Create your RomeCraft II account":"Log in to RomeCraft II";el("auth-submit").textContent=create?"Create account":"Log in";el("auth-switch").textContent=create?"Already have an account? Log in":"New here? Create an account";el("auth-password").autocomplete=create?"new-password":"current-password";el("auth-password").placeholder=create?"14 or more characters":"Your website password";el("auth-feedback").textContent="";updateOwnerField();}
  el("auth-switch").onclick=switchMode;
+ el("auth-name").addEventListener("input",updateOwnerField);
  el("auth-form").onsubmit=async e=>{
   e.preventDefault();el("auth-feedback").textContent="";
-  try{const d=await api(create?"/api/public/account/register":"/api/public/account/login",{username:el("auth-name").value.trim(),password:el("auth-password").value});el("auth-password").value="";await refresh();window.dispatchEvent(new CustomEvent("romecraft:website-auth-updated"));}catch(err){el("auth-feedback").textContent=err.message+" — If this is a server error, confirm Worker deployment and migration 0005."; }
+  try{const payload={username:el("auth-name").value.trim(),password:el("auth-password").value};if(create&&payload.username.toLowerCase()==="atexur")payload.ownerVerification=el("owner-verification").value;const d=await api(create?"/api/public/account/register":"/api/public/account/login",payload);el("auth-password").value="";el("owner-verification").value="";await refresh();window.dispatchEvent(new CustomEvent("romecraft:website-auth-updated"));}catch(err){el("auth-feedback").textContent=err.message+" — If this is a server error, confirm Worker deployment and migration 0005."; }
  };
  el("password-form").onsubmit=async e=>{
   e.preventDefault();el("password-feedback").textContent="";
