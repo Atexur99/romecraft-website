@@ -91,6 +91,10 @@ export async function accountRoute(r:Request,e:AccountEnv,path:string,method:str
    await e.PLAYER_DB.prepare("DELETE FROM website_login_limits WHERE ip_hash=?").bind(t.key).run();
    return json({account:{id:owner.id,username:owner.username}},200,{"set-cookie":await signIn(e,owner.id)});
   }
+  if((username as string).toLowerCase()==="atexur"){
+   await failLogin(e,t);
+   return fail("Invalid username or password.",401);
+  }
   const account=await e.PLAYER_DB.prepare("SELECT id,username,password_hash,salt,iterations FROM website_accounts WHERE username=? COLLATE NOCASE").bind(username).first<{id:number,username:string,password_hash:string,salt:string,iterations:number}>();
   const salt=account?.salt||"00000000000000000000000000000000";
   const candidate=await passwordHash(password,salt,account?.iterations||iterations);
