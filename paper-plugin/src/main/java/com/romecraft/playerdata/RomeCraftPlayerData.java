@@ -30,6 +30,7 @@ public final class RomeCraftPlayerData extends JavaPlugin implements Listener, C
  private String base,token;
  @Override public void onEnable(){
   saveDefaultConfig();loadSettings();
+  integrations=new PlayerIntegrations(this);
   Bukkit.getPluginManager().registerEvents(this,this);
   Objects.requireNonNull(getCommand("rcdata")).setExecutor(this);
   gui=new PlayerDataGui(this);
