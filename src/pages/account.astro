@@ -4,17 +4,17 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 ---
 <!doctype html><html lang="en"><head><BaseHead title="Log in or register | RomeCraft II" description="Sign in or register for your RomeCraft II player account." /></head><body><Header/><main>
-<section class="section page-hero"><span class="eyebrow">CIVIS · YOUR IDENTITY</span><h1>JOIN THE<br/><span class="gradient-type">CITIZENS</span></h1><p class="lead">Log in or register with your RomeCraft II username and password. Once signed in, manage your profile from Account Settings.</p></section>
+<section class="section page-hero"><span class="eyebrow">CIVIS · YOUR IDENTITY</span><h1>JOIN THE<br/><span class="gradient-type">CITIZENS</span></h1><p class="lead">Log in or register with your email address and password. Once signed in, manage your profile from Account Settings.</p></section>
 <section class="section compact-section account-layout">
 <article class="account-card">
 <div id="account-loading" hidden><h2>Checking account…</h2></div>
 <div id="account-guest">
 <span class="eyebrow">CIVIS · MEMBER ACCESS</span><h2 id="auth-title">Log in to RomeCraft II</h2>
-<p>Your website account is separate from Discord. You only need Discord when linking it for the first time. The reserved username Atexur can be created using its own website password. A one-time owner verification is required when registering or recovering that username.</p>
+<p>Your website account is separate from Discord. You only need Discord when linking it for the first time. Existing members without an email can sign in with their old username, then add an email in Account Settings.</p>
 <form id="auth-form" class="account-form">
-<label for="auth-name">Website username</label><input id="auth-name" required pattern="[A-Za-z0-9_.-]{3,24}" minlength="3" maxlength="24" autocomplete="username" placeholder="Choose your RomeCraft II username"/>
+<label for="auth-name" id="auth-name-label">Email address</label><input id="auth-name" type="text" required maxlength="254" autocomplete="username" placeholder="you@example.com" autocapitalize="none" spellcheck="false"/>
 <label for="auth-password">Password</label><input id="auth-password" type="password" required maxlength="256" autocomplete="current-password" placeholder="Your website password"/>
-<div id="owner-verification-wrap" hidden><label for="owner-verification">One-time owner verification (Atexur only)</label><input id="owner-verification" type="password" autocomplete="off" maxlength="512" placeholder="Existing Cloudflare owner password"/><p class="account-note">Only required to register or recover Atexur. Your new website password will be used for future logins.</p></div>
+
 <button type="submit" class="account-action" id="auth-submit">Log in</button>
 </form>
 <button type="button" id="auth-switch" class="account-text-button">New here? Create an account</button>
@@ -49,11 +49,7 @@ import Footer from "../components/Footer.astro";
   const r=await fetch(base+path,{method:body?"POST":"GET",credentials:"include",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"});
   const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw Error(d.error||"Request failed");return d;
  }
- function ownerField(){
-  const show=create&&el("auth-name").value.trim().toLowerCase()==="atexur";
-  el("owner-verification-wrap").hidden=!show;el("owner-verification").required=show;
-  if(!show)el("owner-verification").value="";
- }
+
  function mode(){
   el("auth-password").minLength=create?14:0;
   el("auth-title").textContent=create?"Create your RomeCraft II account":"Log in to RomeCraft II";
@@ -61,18 +57,19 @@ import Footer from "../components/Footer.astro";
   el("auth-switch").textContent=create?"Already have an account? Log in":"New here? Create an account";
   el("auth-password").autocomplete=create?"new-password":"current-password";
   el("auth-password").placeholder=create?"14 or more characters":"Your website password";
-  el("auth-feedback").textContent="";ownerField();
+  el("auth-name").type=create?"email":"text";
+  el("auth-name-label").textContent=create?"Email address":"Email address (or existing username)";
+  el("auth-name").placeholder=create?"you@example.com":"Email address or existing username";
+  el("auth-feedback").textContent="";
  }
  el("auth-switch").onclick=()=>{create=!create;mode();};
- el("auth-name").addEventListener("input",ownerField);
  el("auth-form").onsubmit=async e=>{
   e.preventDefault();el("auth-feedback").textContent="";
   const btn=el("auth-submit");btn.disabled=true;
   try{
-   const payload={username:el("auth-name").value.trim(),password:el("auth-password").value};
-   if(create&&payload.username.toLowerCase()==="atexur")payload.ownerVerification=el("owner-verification").value;
+   const payload={email:el("auth-name").value.trim(),password:el("auth-password").value};
    await api(create?"/api/public/account/register":"/api/public/account/login",payload);
-   el("auth-password").value="";el("owner-verification").value="";
+   el("auth-password").value="";
    window.dispatchEvent(new CustomEvent("romecraft:website-auth-updated"));
    location.assign("/settings");
   }catch(err){el("auth-feedback").textContent=err.message==="Failed to fetch"?"Cannot reach the account API. Check your connection or try again later.":err.message;}
