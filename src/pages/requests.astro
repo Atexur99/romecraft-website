@@ -1,0 +1,44 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+---
+<!doctype html><html lang="en"><head><BaseHead title="Requests & Appeals | RomeCraft II" description="Request staff help, file a ban appeal or report a concern to the RomeCraft moderation team." /></head>
+<body><Header/><main>
+<section class="section page-hero"><span class="eyebrow">THE CIVIC DESK · PETITIONES</span><h1>REQUESTS &<br/><span class="gradient-type">APPEALS.</span></h1><p class="lead">Ask for help, submit an appeal, or report an issue privately to RomeCraft staff once online submissions are open.</p><div class="notice"><strong>PLEASE READ</strong><p>Never enter passwords, private identifying information, or sensitive documents. Requests are visible to the administrators with access to the RomeCraft Staff Portal. Recording an appeal decision does not automatically change a ban.</p></div></section>
+<section class="section compact-section application-layout"><div class="application-aside"><span class="eyebrow">FOR THE COMMUNITY</span><h2>A fair hearing.</h2><p>Provide a clear explanation of the situation and what outcome you hope for. Staff can review submissions privately and record decisions in their management portal.</p><ul><li>For whitelist access, use the <a href="/whitelist">whitelist application page</a>.</li><li>For a ban appeal, tell us what happened and why you're requesting a review.</li><li>For a player report, include relevant in-game details but avoid private personal information.</li><li>For urgent help, visit our <a href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer">official Discord</a>.</li></ul><p class="fine-print">A submitted request does not guarantee acceptance or a response. There is no automatic public status lookup or email notification in this version.</p></div>
+<form id="request-form" class="application-form"><span class="eyebrow">SEND A PETITION</span><h2>Contact the staff.</h2><p id="availability">Checking online submission availability...</p>
+<label for="kind">Request category *</label><select id="kind" name="kind" required><option value="support">General help / support</option><option value="ban_appeal">Ban appeal</option><option value="report">Report a problem or player</option></select>
+<label for="username">Minecraft Java username *</label><input id="username" name="username" required minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" placeholder="YourMinecraftName"/>
+<label for="subject">Subject *</label><input id="subject" name="subject" required maxlength="120" placeholder="Briefly describe the issue"/>
+<label for="message">What happened and how can staff help? *</label><textarea id="message" name="message" required maxlength="2000" rows="7" placeholder="Include relevant dates and details, but no passwords or personal identifying information."></textarea>
+<label for="extra">Additional information (optional)</label><textarea id="extra" name="extra" maxlength="1500" rows="3" placeholder="Anything else staff should know?"></textarea>
+<div class="hidden" aria-hidden="true"><label for="site">Leave blank</label><input id="site" name="site" tabindex="-1" autocomplete="off"/></div>
+<button class="button primary" id="submit-request" type="submit" disabled>Online requests not open</button>
+<p id="request-status" class="form-feedback" role="status" aria-live="polite">Your message is not submitted until you press the enabled button.</p>
+</form></section>
+</main><script is:inline>
+(function(){
+ const base="https://api.romecraft2.com",form=document.getElementById("request-form"),button=document.getElementById("submit-request"),status=document.getElementById("request-status"),availability=document.getElementById("availability");
+ let enabled=false;
+ fetch(base+"/api/public/status").then(r=>r.json()).then(d=>{
+  enabled=!!(d.ok&&d.acceptingRequests);
+  button.disabled=!enabled;
+  button.textContent=enabled?"Submit request to staff ↗":"Online submissions not open";
+  availability.textContent=enabled?"Staff are accepting online requests.":"Online submissions are currently disabled. Use the official Discord for support.";
+ }).catch(()=>{availability.textContent="Could not verify request availability. Use Discord for support.";button.disabled=true});
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();if(!enabled||!form.reportValidity())return;
+  const d=new FormData(form),v=k=>String(d.get(k)||"").trim();
+  button.disabled=true;status.textContent="Submitting request...";
+  try{
+   const response=await fetch(base+"/api/public/requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:v("kind"),username:v("username"),subject:v("subject"),message:v("message"),extra:v("extra"),website:v("site")})});
+   const data=await response.json();
+   if(!response.ok||!data.ok)throw Error(data.error||"The submission could not be saved.");
+   status.textContent="Request received by the RomeCraft staff inbox. No automatic response or status tracking is available yet.";
+   form.reset();
+  }catch(err){status.textContent="Request not sent: "+err.message}
+  finally{button.disabled=!enabled}
+ });
+})();
+</script><Footer/></body></html>
