@@ -4,3 +4,4 @@ api:
   timeout-seconds: 7
 sync:
   on-join: true
+  interval-seconds: 300
