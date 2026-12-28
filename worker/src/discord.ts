@@ -15,7 +15,6 @@ const REDIRECT="https://api.romecraft2.com/api/public/discord/callback";
 const WEBSITE="https://romecraft2.com";
 const DISCORD="https://discord.com/api/v10";
 const STATE_COOKIE="rc_oauth_state";
-const OAUTH_TABLE="website_discord_oauth_states";
 // Dedicated, account-bound OAuth state storage. The CREATE is idempotent and
 // heals older production D1 databases with incomplete Discord migrations.
 async function ensureOAuthStateTable(e:DiscordEnv){
