@@ -1,5 +1,5 @@
 // RomeCraft II player accounts: independent username/password sign-in.
-export interface AccountEnv {PLAYER_DB:D1Database;GAME_SERVER_TOKEN:string}
+export interface AccountEnv {PLAYER_DB:D1Database;GAME_SERVER_TOKEN:string;ADMIN_PASSWORD?:string}
 export type AccountIdentity={id:number,username:string,discordUserId:string|null,discordUsername:string|null,discordVerifiedAt:string|null};
 const COOKIE="rc_player";
 const lifetime=30*86400;
@@ -56,6 +56,7 @@ export async function accountRoute(r:Request,e:AccountEnv,path:string,method:str
   const t=await throttle(r,e);if(t.blocked)return fail("Too many attempts. Try later.",429);
   const body=await data(r),username=body?.username,password=body?.password;
   if(!nameValid(username))return fail("Username must be 3–24 characters (letters, numbers, underscore, dash, or dot).");
+  if((username as string).toLowerCase()==="atexur")return fail("Atexur is a reserved owner account. Use Log in with the configured owner password.",403);
   if(!passwordValid(password))return fail("Password must contain 14–256 characters.");
   const exists=await e.PLAYER_DB.prepare("SELECT id FROM website_accounts WHERE username=? COLLATE NOCASE").bind(username).first();
   if(exists){await failLogin(e,t);return fail("Username is unavailable.",409)}
@@ -69,6 +70,27 @@ export async function accountRoute(r:Request,e:AccountEnv,path:string,method:str
   const t=await throttle(r,e);if(t.blocked)return fail("Too many attempts. Try later.",429);
   const body=await data(r),username=body?.username,password=body?.password;
   if(!nameValid(username)||typeof password!=="string"||password.length>256)return fail("Invalid username or password.",401);
+  // Only the reserved website username Atexur may authenticate with the
+  // existing Cloudflare ADMIN_PASSWORD. Never expose that secret in a response.
+  // The website session remains a PLAYER session, not a staff/admin session.
+  if((username as string).toLowerCase()==="atexur"&&!!e.ADMIN_PASSWORD&&compare(password,e.ADMIN_PASSWORD)){
+   let owner=await e.PLAYER_DB.prepare("SELECT id,username FROM website_accounts WHERE username=? COLLATE NOCASE").bind("Atexur").first<{id:number,username:string}>();
+   if(!owner){
+    // Owner-only bootstrap, without storing or hashing the staff secret in D1.
+    const salt=hex(crypto.getRandomValues(new Uint8Array(16)));
+    const inaccessiblePassword=random()+random();
+    const digest=await passwordHash(inaccessiblePassword,salt);
+    try{
+     await e.PLAYER_DB.prepare("INSERT INTO website_accounts(username,password_hash,salt,iterations) VALUES(?,?,?,?)").bind("Atexur",digest,salt,iterations).run();
+    }catch{
+     // A concurrent successful owner bootstrap can have created the row.
+    }
+    owner=await e.PLAYER_DB.prepare("SELECT id,username FROM website_accounts WHERE username=? COLLATE NOCASE").bind("Atexur").first<{id:number,username:string}>();
+   }
+   if(!owner)return fail("Owner website account could not be initialized.",503);
+   await e.PLAYER_DB.prepare("DELETE FROM website_login_limits WHERE ip_hash=?").bind(t.key).run();
+   return json({account:{id:owner.id,username:owner.username}},200,{"set-cookie":await signIn(e,owner.id)});
+  }
   const account=await e.PLAYER_DB.prepare("SELECT id,username,password_hash,salt,iterations FROM website_accounts WHERE username=? COLLATE NOCASE").bind(username).first<{id:number,username:string,password_hash:string,salt:string,iterations:number}>();
   const salt=account?.salt||"00000000000000000000000000000000";
   const candidate=await passwordHash(password,salt,account?.iterations||iterations);
