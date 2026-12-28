@@ -23,6 +23,7 @@ import Footer from "../components/Footer.astro";
 <span class="eyebrow">CIVIS · ACCOUNT DASHBOARD</span>
 <h2 id="member-heading">Welcome back</h2>
 <div class="account-field"><span>Website username</span><strong id="member-name"></strong></div>
+<div id="owner-access" hidden class="owner-access-panel"><span class="eyebrow">IMPERATOR · OWNER ACCESS</span><h3>RomeCraft II owner</h3><p>Your website account is reserved for Atexur. Manage staff, whitelist requests, and player data through the separate secure Staff Portal. Owner authorization is checked there independently.</p><a class="button primary" href="https://panel.romecraft2.com/" target="_blank" rel="noopener noreferrer">Open Staff Portal ↗</a></div>
 <div class="account-field"><span>Discord verification</span><strong id="discord-state"></strong></div>
 <div id="discord-linked" hidden><div class="account-field"><span>Verified Discord account</span><strong id="discord-name"></strong></div><div class="account-field"><span>Discord ID</span><strong id="discord-id"></strong></div><p class="account-note">Your Discord identity stays associated with this website account even when you log out. You do not need to authorize it again on future logins.</p></div>
 <div id="discord-unlinked" hidden><p class="account-note">Connect your existing Discord identity once using Mercurius. This verifies which Discord account will receive the Whitelisted role after application approval.</p><a class="account-discord-link" href="https://api.romecraft2.com/api/public/discord/start">✦ Verify Discord with Mercurius ↗</a></div>
@@ -54,7 +55,7 @@ import Footer from "../components/Footer.astro";
 .account-action,.account-discord-link{display:inline-flex;align-items:center;justify-content:center;border:1px solid #e6bb7a;border-radius:5px;padding:13px 18px;background:linear-gradient(135deg,#8d442f,#4d2521);font:700 16px Georgia,serif;color:#ffedd1;cursor:pointer}
 .account-action:hover,.account-discord-link:hover{background:#a15233;color:#fff0d3}.account-text-button{display:block;margin-top:14px;padding:8px 0;background:none;border:0;color:#e9c686;font:700 14px Atkinson,system-ui,sans-serif;cursor:pointer}
 .account-field{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #b18b5640;font-size:14px}.account-field span{color:#cdb89b}.account-field strong{overflow-wrap:anywhere;text-align:right;color:#f4e3bf}
-.account-note{margin:18px 0}.account-feedback{color:#f5bdac!important;white-space:pre-wrap}.account-logout{border:1px solid #b78168;background:#512b2b;color:#f5c6b3;border-radius:5px;padding:12px 18px;cursor:pointer;font:700 15px Georgia,serif}
+.owner-access-panel{margin:20px 0;padding:20px;border:1px solid #cfaa6e;border-radius:8px;background:linear-gradient(135deg,#503323,#2c211c)}.owner-access-panel h3{margin:6px 0 9px}.owner-access-panel .button{margin-top:8px}.account-note{margin:18px 0}.account-feedback{color:#f5bdac!important;white-space:pre-wrap}.account-logout{border:1px solid #b78168;background:#512b2b;color:#f5c6b3;border-radius:5px;padding:12px 18px;cursor:pointer;font:700 15px Georgia,serif}
 .account-card hr{border:0;border-top:1px solid #a987574a;margin:25px 0}.account-card [hidden]{display:none!important}
 @media(max-width:880px){.account-layout{grid-template-columns:1fr}}@media(max-width:560px){.account-card{padding:20px}.account-field{display:block}.account-field strong{display:block;text-align:left;margin-top:3px}}
 </style>
@@ -74,7 +75,7 @@ import Footer from "../components/Footer.astro";
   el("discord-state").textContent=account.discord?"✓ Verified":"Not yet linked";
   el("discord-linked").hidden=!account.discord;el("discord-unlinked").hidden=!!account.discord;
   if(account.discord){el("discord-name").textContent="@"+account.discord.username;el("discord-id").textContent=account.discord.id;}
-  const owner=account.username.toLowerCase()==="atexur";el("password-form").hidden=owner;
+  const owner=account.username.toLowerCase()==="atexur";el("owner-access").hidden=!owner;el("password-form").hidden=owner;
   el("password-owner-note").hidden=!owner;
  }
  async function refresh(){try{const d=await api("/api/public/account/me");render(d.account||null);el("account-error").textContent="";}catch(err){render(null);el("account-error").textContent="Account service unavailable: "+err.message+". You can still view the login form; registration and sign-in require the updated Cloudflare Worker and migration 0005.";}}
