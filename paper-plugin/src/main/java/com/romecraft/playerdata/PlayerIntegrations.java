@@ -36,9 +36,22 @@ final class PlayerIntegrations {
   if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Capture player data on server thread");
   JsonObject all=new JsonObject();
   collect(all,"Towny","integration.towny",()->towny(p));
+  collect(all,"DiscordSRV","integration.discord",()->discordSrv(p));
   collect(all,"Vault","integration.economy",()->economy(p));
   collect(all,"AuraSkills","integration.skills",()->skills(p));
   return all;
+ }
+ private JsonObject discordSrv(Player p) throws ReflectiveOperationException {
+  Class<?> discord=type("DiscordSRV","github.scarsz.discordsrv.DiscordSRV");
+  Object plugin=noarg(discord,null,"getPlugin");
+  Object manager=noarg(discord,plugin,"getAccountLinkManager");
+  Object linked=invoke(manager.getClass(),manager,"getDiscordId",new Class<?>[]{UUID.class},p.getUniqueId());
+  JsonObject out=new JsonObject();
+  // Explicit null is important: unlinking DiscordSRV must remove the website's
+  // association when the next snapshot is received.
+  if(linked instanceof String id && id.matches("[0-9]{17,22}"))out.addProperty("id",id);
+  else out.add("id",JsonNull.INSTANCE);
+  return out;
  }
  private JsonObject towny(Player p) throws ReflectiveOperationException {
   Class<?> api=type("Towny","com.palmergames.bukkit.towny.TownyAPI");
