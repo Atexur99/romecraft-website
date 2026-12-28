@@ -33,7 +33,12 @@ export async function discordPublicRoute(request:Request,e:DiscordEnv,path:strin
  if(path==="/api/public/discord/start"&&method==="GET"){
   if(!oauthReady(e))return new Response("Discord account verification is not configured yet.",{status:503});
   const state=randomToken();
-  await e.PLAYER_DB.prepare("INSERT INTO discord_oauth_states(state_hash,expires_at) VALUES(?,?)").bind(await digest(state),future(600000)).run();
+  try{
+   await e.PLAYER_DB.prepare("INSERT INTO discord_oauth_states(state_hash,expires_at) VALUES(?,?)").bind(await digest(state),future(600000)).run();
+  }catch(err){
+   console.error("Discord OAuth state could not be saved; verify D1 migration 0004 and PLAYER_DB binding",err);
+   return new Response("Discord sign-in is not ready: please apply the Discord database migration (0004) to the Cloudflare D1 database and try again.",{status:503,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
+  }
   const url=new URL("https://discord.com/oauth2/authorize");
   url.searchParams.set("client_id",e.DISCORD_CLIENT_ID!);
   url.searchParams.set("redirect_uri",REDIRECT);
