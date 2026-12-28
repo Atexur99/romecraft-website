@@ -1,4 +1,85 @@
 ---
 const links = [{href:"/join",label:"How to Join"},{href:"/whitelist",label:"Whitelist"},{href:"/rules",label:"Rules"},{href:"/media",label:"Media"},{href:"/community",label:"Discord"},{href:"/requests",label:"Requests"},{href:"/support",label:"Help"}];
 ---
-<header class="site-header"><nav class="nav-shell" aria-label="Main navigation"><a class="wordmark" href="/" aria-label="RomeCraft II homepage"><span class="crest">SPQR</span><span>ROME<span class="gold">CRAFT</span> <span class="gold">II</span><small>THE MEDITERRANEAN AWAITS</small></span></a><div class="nav-links">{links.map(link=><a class={Astro.url.pathname===link.href?"active":""} href={link.href}>{link.label}</a>)}<a href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer" class="nav-apply">Join Discord ↗</a></div><details class="mobile-menu"><summary>Menu ☰</summary><div class="mobile-menu-list">{links.map(link=><a href={link.href}>{link.label}</a>)}<a href="/about">About</a><a href="/blog">Updates</a></div></details></nav></header>
+<header class="site-header"><nav class="nav-shell" aria-label="Main navigation"><a class="wordmark" href="/" aria-label="RomeCraft II homepage"><span class="crest">SPQR</span><span>ROME<span class="gold">CRAFT</span> <span class="gold">II</span><small>THE MEDITERRANEAN AWAITS</small></span></a><div class="nav-links">{links.map(link=><a class={Astro.url.pathname===link.href?"active":""} href={link.href}>{link.label}</a>)}<a href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer" class="nav-apply">Join Discord ↗</a></div>
+<details class="site-account-menu" id="site-account-menu">
+  <summary class="site-account-trigger"><span class="site-account-glyph" aria-hidden="true">♜</span><span class="site-account-trigger-copy"><strong id="site-account-name">Account</strong><small id="site-account-state">Checking sign-in…</small></span><span class="site-account-chevron" aria-hidden="true">▾</span></summary>
+  <div class="site-account-dropdown">
+    <p class="site-account-eyebrow">ROMECRAFT II · CIVIS</p>
+    <div id="site-account-profile" class="site-account-profile" role="status" aria-live="polite">Checking your Discord account…</div>
+    <a href="/account" class="site-account-entry">⚙ Account settings</a>
+    <a href="/whitelist" class="site-account-entry">✦ Whitelist application</a>
+    <a href="https://api.romecraft2.com/api/public/discord/start" id="site-account-login" class="site-account-entry site-account-login" hidden>↗ Log in with Discord</a>
+    <button type="button" id="site-account-logout" class="site-account-entry site-account-logout" hidden>↪ Log out</button>
+    <p id="site-account-error" class="site-account-error" role="alert" hidden></p>
+  </div>
+</details><details class="mobile-menu"><summary>Menu ☰</summary><div class="mobile-menu-list">{links.map(link=><a href={link.href}>{link.label}</a>)}<a href="/about">About</a><a href="/blog">Updates</a></div></details></nav></header>
+<style>
+.site-account-menu{position:relative;flex-shrink:0;z-index:30}
+.site-account-trigger{display:flex;gap:9px;align-items:center;min-height:47px;padding:7px 11px;border:1px solid #ab804a;border-radius:7px;background:linear-gradient(130deg,#38231d,#231a17);color:#f2dcb2;list-style:none;cursor:pointer;box-shadow:inset 0 1px 0 #ecc59133}
+.site-account-trigger::-webkit-details-marker{display:none}
+.site-account-trigger:focus-visible,.site-account-entry:focus-visible{outline:2px solid #f4d48b;outline-offset:3px}
+.site-account-glyph{font:25px Georgia,serif;color:#e6b870;line-height:1}
+.site-account-trigger-copy{display:flex;flex-direction:column;gap:1px;line-height:1.2;text-align:left}
+.site-account-trigger-copy strong{font:700 14px Georgia,serif;color:#f8e7c9;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.site-account-trigger-copy small{font-size:10px;letter-spacing:.04em;color:#d9bf93;white-space:nowrap}
+.site-account-state-connected{color:#bce4b0!important}
+.site-account-chevron{font-size:17px;transition:transform .18s;line-height:1;color:#edcf98}
+.site-account-menu[open] .site-account-chevron{transform:rotate(180deg)}
+.site-account-dropdown{position:absolute;right:0;top:calc(100% + 10px);width:min(300px,calc(100vw - 30px));padding:13px;background:linear-gradient(155deg,#34251f,#201714);border:1px solid #b9925e;border-radius:9px;box-shadow:0 20px 45px #000a;z-index:40}
+.site-account-eyebrow{margin:0 0 8px;font-size:10px;letter-spacing:.17em;color:#d9b16f;font-weight:700}
+.site-account-profile{font-size:13px;color:#eadcc2;line-height:1.5;padding:8px 8px 13px;border-bottom:1px solid #a4804b4d;margin-bottom:7px;overflow-wrap:anywhere}
+.site-account-profile strong{display:block;color:#fff0d1;font-size:15px}
+.site-account-entry{width:100%;display:block;border:0;border-radius:5px;padding:10px 9px;font:600 13px/1.4 Atkinson,system-ui,sans-serif;text-align:left;color:#e9d4ac;background:transparent;cursor:pointer;text-decoration:none}
+.site-account-entry:hover{background:#68402b;color:#fff4d9}
+.site-account-login{background:#70402c;color:#fff1d3;margin-top:5px}
+.site-account-logout{border-top:1px solid #a4804b4d;margin-top:5px;color:#f0b4a1;border-radius:0}
+.site-account-error{font-size:12px;margin:7px;color:#f0aaaa}
+@media(max-width:700px){.site-account-trigger-copy strong{max-width:90px}.site-account-trigger{padding:7px}.site-account-glyph{font-size:21px}}
+</style>
+<script is:inline>
+(function(){
+ const api="https://api.romecraft2.com";
+ const get=id=>document.getElementById(id);
+ const menu=get("site-account-menu"),name=get("site-account-name"),state=get("site-account-state"),profile=get("site-account-profile"),login=get("site-account-login"),logout=get("site-account-logout"),error=get("site-account-error");
+ if(!menu)return;
+ function render(discord){
+  const connected=!!discord;
+  name.textContent=connected?"@"+discord.username:"Account";
+  state.textContent=connected?"Discord connected":"Not signed in";
+  state.classList.toggle("site-account-state-connected",connected);
+  profile.replaceChildren();
+  if(connected){
+   const heading=document.createElement("strong");heading.textContent="@"+discord.username;
+   const id=document.createElement("span");id.textContent="Discord ID: "+discord.id;
+   profile.append(heading,id);
+  }else profile.textContent="Sign in with Discord to verify your RomeCraft II account and apply for whitelist access.";
+  login.hidden=connected;logout.hidden=!connected;
+  window.dispatchEvent(new CustomEvent("romecraft:account-changed",{detail:{discord:discord||null}}));
+ }
+ async function refresh(){
+  try{
+   const response=await fetch(api+"/api/public/discord/me",{credentials:"include",cache:"no-store"});
+   const data=await response.json();
+   if(!response.ok||!data.ok)throw new Error("Unable to check sign-in");
+   render(data.connected?data.discord:null);error.hidden=true;
+  }catch{
+   name.textContent="Account";state.textContent="Connection unavailable";
+   profile.textContent="Unable to check your account. Please try refreshing.";
+   login.hidden=true;logout.hidden=true;
+  }
+ }
+ logout.addEventListener("click",async()=>{
+  logout.disabled=true;error.hidden=true;
+  try{
+   const response=await fetch(api+"/api/public/discord/logout",{method:"POST",credentials:"include"});
+   const data=await response.json();
+   if(!response.ok||!data.ok)throw new Error(data.error||"Unable to log out");
+   render(null);menu.open=false;
+  }catch(e){error.hidden=false;error.textContent=e.message||"Unable to log out";}finally{logout.disabled=false;}
+ });
+ document.addEventListener("click",event=>{if(!menu.contains(event.target))menu.open=false;});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape")menu.open=false;});
+ window.addEventListener("pageshow",()=>refresh());
+})();
+</script>
