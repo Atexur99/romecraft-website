@@ -3,7 +3,19 @@ import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 ---
-<!doctype html><html lang="en"><head><BaseHead title="Whitelist Applications | RomeCraft II" description="Create a RomeCraft II whitelist application and submit it for staff review when online submissions are enabled." /></head><body><Header/><main><section class="section page-hero"><span class="eyebrow">YOUR FIRST STEP</span><h1>WHITELIST<br/><span class='gradient-type'>APPLICATIONS.</span></h1><p class="lead">Tell us what brings you to RomeCraft II and what kind of story you'd like to build.</p><div class="notice"><strong>CURRENT STATUS</strong><p>Whitelist applications are open. To submit, sign in, verify Discord, complete the form, and accept the Terms &amp; Conditions.</p></div></section><section class="section compact-section application-layout"><div class="application-aside"><span class="eyebrow">BEFORE YOU BEGIN</span><h2>Make your mark.</h2><p>Thoughtful, honest answers are more important than perfect writing. We're interested in players who want to build a welcoming community.</p><ul><li>Read the <a href="/rules">community guidelines</a> first.</li><li>Provide your Minecraft Java username, never your password.</li><li>Share your interests and what you hope to contribute.</li><li>Don't include personal contact information.</li></ul></div><form id="application-form" class="application-form"><span class="eyebrow">WHITELIST APPLICATION</span><h2>Introduce yourself.</h2><p>Prepare your responses now. Submit your application directly to the private staff inbox after completing the requirements.</p><div class="discord-verify" id="discord-account-section" aria-live="polite">
+<!doctype html><html lang="en"><head><BaseHead title="Whitelist Applications | RomeCraft II" description="Create a RomeCraft II whitelist application and submit it for staff review when online submissions are enabled." /></head><body><Header/><main><section class="section page-hero"><span class="eyebrow">YOUR FIRST STEP</span><h1>WHITELIST<br/><span class='gradient-type'>APPLICATIONS.</span></h1><p class="lead">Tell us what brings you to RomeCraft II and what kind of story you'd like to build.</p><div class="notice" aria-live="polite"><strong>CURRENT STATUS</strong><p id="whitelist-current-status">Checking your account and whitelist application status…</p></div></section><section class="section compact-section application-layout"><div class="application-aside"><span class="eyebrow">BEFORE YOU BEGIN</span><h2>Make your mark.</h2><p>Thoughtful, honest answers are more important than perfect writing. We're interested in players who want to build a welcoming community.</p><ul><li>Read the <a href="/rules">community guidelines</a> first.</li><li>Provide your Minecraft Java username, never your password.</li><li>Share your interests and what you hope to contribute.</li><li>Don't include personal contact information.</li></ul></div><section id="whitelist-application-result" class="application-form whitelist-result" hidden aria-live="polite">
+<span class="eyebrow">YOUR WHITELIST APPLICATION</span>
+<h2 id="whitelist-result-title">Application status</h2>
+<p id="whitelist-result-message"></p>
+<p id="whitelist-result-details" class="whitelist-result-detail"></p>
+<a class="button secondary" href="/settings">View account settings ↗</a>
+</section>
+<section id="whitelist-application-guest" class="application-form whitelist-result" hidden>
+<span class="eyebrow">ACCOUNT REQUIRED</span><h2 id="whitelist-guest-heading">Sign in to apply.</h2>
+<p id="whitelist-guest-message">Please log into your RomeCraft II account to access your whitelist application.</p>
+<a class="button primary" href="/account">Log in / Register ↗</a>
+</section>
+<form id="application-form" class="application-form" hidden><span class="eyebrow">WHITELIST APPLICATION</span><h2>Introduce yourself.</h2><p>Prepare your responses now. Submit your application directly to the private staff inbox after completing the requirements.</p><div class="discord-verify" id="discord-account-section" aria-live="polite">
 <div class="discord-verify-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="35" height="35" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495a18.276 18.276 0 0 0-5.487 0 12.64 12.64 0 0 0-.6177-1.2495.077.077 0 0 0-.0785-.0371A19.7363 19.7363 0 0 0 3.677 4.3698a.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.3208 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561 19.9 19.9 0 0 0 5.9939 3.0293.0786.0786 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057 13.1074 13.1074 0 0 1-1.872- .8907.077.077 0 0 1-.0076-.1277c.1258-.0943.2516-.1923.3717-.2911a.0749.0749 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1201.0988.2459.1978.3727.2921a.077.077 0 0 1-.0066.1277 12.299 12.299 0 0 1-1.873.8897.0766.0766 0 0 0-.0407.1067c.3605.698.772 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286 19.963 19.963 0 0 0 6.0034-3.0293.077.077 0 0 0 .0312-.0552c.5024-5.177-.8423-9.6739-3.548-13.6604a.061.061 0 0 0-.0312-.0286ZM8.02 15.3303c-1.1825 0-2.1569-1.0857-2.1569-2.4195 0-1.3338.9554-2.4195 2.1569-2.4195 1.2109 0 2.1758 1.0953 2.1568 2.4195 0 1.3338-.9553 2.4195-2.1568 2.4195Zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.4195 0-1.3338.9554-2.4195 2.1569-2.4195 1.2109 0 2.1758 1.0953 2.1568 2.4195 0 1.3338-.946 2.4195-2.1568 2.4195Z"/></svg></div>
 <div class="discord-verify-body">
 <span class="discord-verify-eyebrow" id="discord-verify-label">STEP 1 · DISCORD ACCOUNT</span>
@@ -14,6 +26,9 @@ import Footer from "../components/Footer.astro";
 <a id="website-login-link" href="/account" class="button secondary hidden" style="margin-top:12px">Log in / Register at RomeCraft II ↗</a><p class="discord-verify-note">Approved applicants receive the <strong>Whitelisted</strong> Discord role. DiscordSRV separately verifies your Minecraft account before entry.</p>
 </div></div><label for="mc-name">Minecraft Java username *</label><input id="mc-name" name="username" required maxlength="16" minlength="3" pattern="[A-Za-z0-9_]{3,16}" placeholder="YourMinecraftName" /><label for="playstyle">Your favorite playstyle *</label><select id="playstyle" name="playstyle" required><option value="">Choose one</option><option>Roleplay & storytelling</option><option>Building & architecture</option><option>Exploration & adventure</option><option>Community events</option><option>A little of everything</option></select><label for="motivation">Why do you want to join? *</label><textarea id="motivation" name="motivation" maxlength="1500" required rows="4" placeholder="What interests you about RomeCraft II?"></textarea><label for="contribution">What would you contribute? *</label><textarea id="contribution" name="contribution" maxlength="1500" required rows="4" placeholder="Stories, community ideas, teamwork, builds..."></textarea><label for="extra">Anything else? (optional)</label><textarea id="extra" name="extra" maxlength="1500" rows="3"></textarea><label class="checkbox-line terms-checkbox"><input id="accept-terms" type="checkbox" required name="rules" aria-describedby="terms-help" /><span>I have read and agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a> and <a href="/rules" target="_blank" rel="noopener noreferrer">Community Rules</a>. <strong>(Required)</strong></span></label><p id="terms-help" class="terms-help">You must check this box before submitting an application. The rules and terms open in a new tab.</p><label for="website" class="hidden" aria-hidden="true">Leave blank</label><input class="hidden" aria-hidden="true" tabindex="-1" id="website" name="website" autocomplete="off" /><div class="hero-actions"><button class="button primary" id="send-application" type="submit" disabled>Online submission unavailable</button><button class="button secondary" id="copy-application" type="button">Copy draft</button></div><p id="application-status" class="form-feedback" role="status" aria-live="polite">Checking application availability and your verification…</p></form></section><section class="section closing"><h2>What comes next?</h2><p>Join Discord for community updates. Submitting here sends your answers to the RomeCraft II staff inbox. Copying a draft does not submit it.</p><a class="button primary" href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer">Join Discord for updates ↗</a></section><style>
 .terms-checkbox{padding:14px;border:1px solid #b68b55;border-radius:7px;background:#34251e;color:#f5dfb5;align-items:flex-start}.terms-checkbox input{flex:none;width:20px;height:20px;accent-color:#d5a861;margin-top:3px}.terms-checkbox a{color:#f7d18b;text-decoration:underline}.terms-help{margin:0 0 18px;color:#cfbea4;font-size:13px}.discord-verify .hidden{display:none!important}
+.application-form[hidden],.whitelist-result[hidden]{display:none!important}
+.whitelist-result{border:1px solid #ad895b;border-radius:12px;background:linear-gradient(135deg,#30211b,#211816);padding:clamp(22px,4vw,36px);display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.whitelist-result h2{color:#ffdf9b;margin:0}.whitelist-result p{line-height:1.7;margin:0}.whitelist-result-detail{color:#d0b895;font-size:14px}
 .discord-verify{display:flex;gap:18px;align-items:flex-start;padding:24px;margin:12px 0 28px;border:1px solid rgba(203,154,89,.54);border-radius:14px;background:linear-gradient(130deg,rgba(90,57,35,.25),rgba(28,23,22,.9));box-shadow:inset 0 1px 0 rgba(255,226,178,.08)}
 .discord-verify.is-connected{border-color:rgba(142,183,126,.65);background:linear-gradient(120deg,rgba(53,79,54,.28),rgba(35,25,22,.85))}
 .discord-verify-icon{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:68px;height:68px;border-radius:50%;color:#f7e6c4;background:radial-gradient(circle at 30% 20%,#c69a61 0%,#8d5734 42%,#542b25 78%,#341b1a 100%);border:3px double #e5bc79;box-shadow:inset 0 0 0 3px #4d281c,inset 0 0 0 5px #c69b60,0 7px 22px rgba(17,8,3,.34);transition:box-shadow .2s ease,transform .2s ease}
@@ -41,87 +56,135 @@ import Footer from "../components/Footer.astro";
 </style><script is:inline>
 (function(){
  const base="https://api.romecraft2.com";
- const f=document.getElementById("application-form"),terms=document.getElementById("accept-terms"),status=document.getElementById("application-status"),submit=document.getElementById("send-application"),copyButton=document.getElementById("copy-application");
+ const el=id=>document.getElementById(id);
+ const f=el("application-form"),terms=el("accept-terms"),status=el("application-status"),submit=el("send-application"),copyButton=el("copy-application");
+ const resultPanel=el("whitelist-application-result"),guestPanel=el("whitelist-application-guest"),topStatus=el("whitelist-current-status");
+ const accountStatus=el("discord-account-status"),connect=el("discord-connect"),panel=el("discord-account-section"),heading=el("discord-verify-heading"),label=el("discord-verify-label"),accountId=el("discord-account-id");
+ let enabled=false,discordConnected=false,discordConfigured=false,websiteLoggedIn=false,activeApplication=null,loading=true,requestVersion=0;
  const payload=()=>{
   const d=new FormData(f),v=k=>String(d.get(k)||"").trim();
   return {type:"whitelist",username:v("username"),playstyle:v("playstyle"),message:v("motivation"),contribution:v("contribution"),extra:v("extra"),website:v("website"),rulesAccepted:terms.checked,termsAccepted:terms.checked};
  };
- let enabled=false,discordConnected=false,discordConfigured=false,websiteLoggedIn=false;
- const accountStatus=document.getElementById("discord-account-status"),connect=document.getElementById("discord-connect"),panel=document.getElementById("discord-account-section"),heading=document.getElementById("discord-verify-heading"),label=document.getElementById("discord-verify-label"),accountId=document.getElementById("discord-account-id");
+ function displayDate(value){
+  if(!value)return "";
+  const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+ }
+ function displayApplication(a){
+  activeApplication=a;
+  loading=false;
+  const locked=!!a&&a.status!=="denied";
+  resultPanel.hidden=!locked;
+  guestPanel.hidden=true;
+  f.hidden=locked||!websiteLoggedIn;
+  if(!a){
+   topStatus.textContent=enabled?"Not yet submitted — applications are open.":"Online submissions are unavailable.";
+  }else if(a.status==="denied"){
+   topStatus.textContent="Rejected — you may submit a new application.";
+  }else{
+   const state={
+    pending:["Submitted","Your application has been sent to the RomeCraft II staff inbox. You cannot submit another while it is pending."],
+    in_review:["Under Review","Staff are reviewing your application. You cannot submit another until a decision is made."],
+    approved:["Accepted","Congratulations! Your whitelist application was accepted. The connected Discord account should have the Whitelisted role."],
+    closed:["Closed","Your application has been closed by staff. Contact support if you need assistance."]
+   }[a.status]||["Submitted","Your application is already on file with staff."];
+   el("whitelist-result-title").textContent=state[0];
+   el("whitelist-result-message").textContent=state[1];
+   el("whitelist-result-details").textContent="Application #"+a.id+(a.created_at?" · Submitted "+displayDate(a.created_at):"")+(a.username?" · Minecraft: "+a.username:"");
+   topStatus.textContent=state[0]+" — "+(a.status==="approved"?"your application has been accepted.":"your application is on file.");
+  }
+  if(a&&a.status==="denied")status.textContent="Your earlier application was rejected. You may complete a new application below.";
+  syncButton();
+ }
  function syncButton(){
-  submit.disabled=!(enabled&&websiteLoggedIn&&discordConnected&&terms.checked);
+  submit.disabled=loading||!!(activeApplication&&activeApplication.status!=="denied")||!(enabled&&websiteLoggedIn&&discordConnected&&terms.checked);
   submit.textContent=!enabled?"Online submissions unavailable":!websiteLoggedIn?"Log in to your website account first":!discordConnected?"Verify Discord before submitting":!terms.checked?"Agree to terms to submit":"Submit verified application ↗";
  }
- async function checkDiscord(){
+ async function api(path,options={}){
+  const r=await fetch(base+path,{credentials:"include",cache:"no-store",...options});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok)throw Error(d.error||"Request failed");
+  return d;
+ }
+ async function refreshAccount(){
+  const version=++requestVersion;
+  loading=true;f.hidden=true;resultPanel.hidden=true;guestPanel.hidden=true;
+  topStatus.textContent="Checking your account and whitelist application status…";
+  syncButton();
   try{
-   const r=await fetch(base+"/api/public/account/me",{credentials:"include",cache:"no-store"});
-   const d=await r.json();
-   if(!r.ok||!d.ok)throw Error(d.error||"Account unavailable");
+   const d=await api("/api/public/account/me");
+   if(version!==requestVersion)return;
    const a=d.account;
    websiteLoggedIn=!!a;
-   discordConnected=!!(a&&a.discord);
+   discordConnected=!!a?.discord;
    panel.classList.toggle("is-connected",discordConnected);
+   if(!a){
+    loading=false;activeApplication=null;resultPanel.hidden=true;guestPanel.hidden=false;f.hidden=true;
+    el("whitelist-guest-heading").textContent="Sign in to apply.";
+    el("whitelist-guest-message").textContent="Log into your RomeCraft II account to apply or check the status of an existing whitelist application.";
+    topStatus.textContent="Sign in to view your application status.";
+    syncButton();return;
+   }
    if(discordConnected){
     label.textContent="✓ DISCORD ACCOUNT VERIFIED";
     heading.textContent="Verified for RomeCraft II";
     accountStatus.textContent="@"+a.discord.username+" · Linked to "+a.username;
     accountId.textContent="Discord ID: "+a.discord.id+" · Verified once, saved to your account";
-    accountId.classList.remove("hidden");
-    connect.classList.add("hidden");
+    accountId.classList.remove("hidden");connect.classList.add("hidden");
    }else{
-    label.textContent=websiteLoggedIn?"STEP 2 · VERIFY DISCORD":"STEP 1 · WEBSITE ACCOUNT";
-    heading.textContent=websiteLoggedIn?"Connect Discord one time":"Log in to RomeCraft II";
-    accountStatus.textContent=websiteLoggedIn?"Link your Discord identity to your website account. You won't need to repeat this on later logins.":"Create a website account or log in with your RomeCraft II username and password first.";
-    accountId.classList.add("hidden");
-    connect.classList.toggle("hidden",!websiteLoggedIn||!discordConfigured);
-    const login=document.getElementById("website-login-link");
-    if(login)login.classList.toggle("hidden",websiteLoggedIn);
+    label.textContent="STEP 2 · VERIFY DISCORD";
+    heading.textContent="Connect Discord one time";
+    accountStatus.textContent="Connect your Discord identity before submitting a whitelist application.";
+    accountId.classList.add("hidden");connect.classList.toggle("hidden",!discordConfigured);
    }
-   const login=document.getElementById("website-login-link");
-   if(login)login.classList.toggle("hidden",websiteLoggedIn);
-  }catch{
-   websiteLoggedIn=false;discordConnected=false;
-   document.getElementById("website-login-link").classList.add("hidden");
-   panel.classList.remove("is-connected");
-   label.textContent="STEP 1 · WEBSITE ACCOUNT";
-   heading.textContent="Account status unavailable";
-   accountStatus.textContent="Could not verify your website session. Please refresh this page.";
-   accountId.classList.add("hidden");connect.classList.add("hidden");
+   el("website-login-link").classList.add("hidden");
+   const applicationData=await api("/api/public/whitelist/me");
+   if(version!==requestVersion)return;
+   displayApplication(applicationData.application||null);
+  }catch(err){
+   if(version!==requestVersion)return;
+   loading=true;f.hidden=true;resultPanel.hidden=true;guestPanel.hidden=false;
+   el("whitelist-guest-heading").textContent="Application status unavailable";
+   el("whitelist-guest-message").textContent=err.message||"Please refresh the page to check your application.";
+   topStatus.textContent="Could not verify your existing application. Submission is temporarily locked to prevent duplicates.";
+   syncButton();
   }
-  syncButton();
  }
- window.addEventListener("romecraft:account-changed",()=>checkDiscord());
- window.addEventListener("romecraft:website-auth-updated",()=>checkDiscord());
- window.addEventListener("pageshow",()=>checkDiscord());
+ async function refreshAvailability(){
+  try{
+   const d=await api("/api/public/status");
+   enabled=!!d.acceptingRequests;discordConfigured=!!d.discordConfigured;
+  }catch{enabled=false;}
+  await refreshAccount();
+ }
+ window.addEventListener("romecraft:account-changed",refreshAccount);
+ window.addEventListener("romecraft:website-auth-updated",refreshAccount);
+ window.addEventListener("pageshow",refreshAccount);
  terms.addEventListener("change",syncButton);
- fetch(base+"/api/public/status").then(r=>r.json()).then(async d=>{
-  enabled=!!(d.ok&&d.acceptingRequests);discordConfigured=!!(d.ok&&d.discordConfigured);
-  status.textContent=enabled?"Applications are open. Verify Discord before submitting.":"Applications aren't open yet. You can still copy a draft.";
-  await checkDiscord();
- }).catch(()=>{status.textContent="Submission status unavailable. You can still copy a draft.";submit.disabled=true;});
+ refreshAvailability();
  copyButton.addEventListener("click",async()=>{
   if(!f.reportValidity())return;
   const d=payload();
-  const copy=["ROMECRAFT II WHITELIST APPLICATION — DRAFT, NOT SUBMITTED","Username: "+d.username,"Playstyle: "+d.playstyle,"Why join: "+d.message,"Contribution: "+d.contribution,"Additional information: "+(d.extra||"None"),"Rules read: Yes"].join("\n\n");
-  try{await navigator.clipboard.writeText(copy);status.textContent="Draft copied. It has NOT been submitted to staff."}
+  const copy=["ROMECRAFT II WHITELIST APPLICATION — DRAFT, NOT SUBMITTED","Username: "+d.username,"Playstyle: "+d.playstyle,"Why join: "+d.message,"Contribution: "+d.contribution,"Additional information: "+(d.extra||"None"),"Rules read: "+(terms.checked?"Yes":"No")].join("\n\n");
+  try{await navigator.clipboard.writeText(copy);status.textContent="Draft copied. It has NOT been submitted to staff.";}
   catch{
-   let t=document.getElementById("application-copy-fallback");
-   if(!t){t=document.createElement("textarea");t.id="application-copy-fallback";t.className="copy-fallback";f.append(t)}
+   let t=el("application-copy-fallback");
+   if(!t){t=document.createElement("textarea");t.id="application-copy-fallback";t.className="copy-fallback";f.append(t);}
    t.value=copy;t.focus();t.select();status.textContent="Copy the selected draft manually. It has NOT been submitted.";
   }
  });
- f.addEventListener("submit",async e=>{
-  e.preventDefault();
-  if(!enabled||!websiteLoggedIn||!discordConnected||!terms.checked||!f.reportValidity())return;
-  submit.disabled=true;status.textContent="Sending application...";
+ f.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(loading||!!(activeApplication&&activeApplication.status!=="denied")||!enabled||!websiteLoggedIn||!discordConnected||!terms.checked||!f.reportValidity())return;
+  submit.disabled=true;status.textContent="Submitting your whitelist application…";
   try{
-   const r=await fetch(base+"/api/public/requests",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload())});
-   const d=await r.json();
-   if(!r.ok||!d.ok)throw Error(d.error||"Submission failed");
-   status.textContent="Application received by the RomeCraft II staff inbox. You may also keep a copy for your records.";
-   f.reset();syncButton();
-  }catch(err){status.textContent="Could not submit: "+err.message+". You can still copy a draft."}
-  finally{syncButton()}
+   const d=await api("/api/public/requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload())});
+   if(!d.received)throw Error("Submission was not confirmed.");
+   f.reset();
+   displayApplication(d.application||{id:"",status:"pending",username:el("mc-name").value,created_at:new Date().toISOString()});
+  }catch(err){
+   status.textContent="Could not submit: "+err.message;
+   await refreshAccount();
+  }finally{syncButton();}
  });
 })();
 </script></main><Footer/></body></html>
