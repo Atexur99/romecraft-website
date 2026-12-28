@@ -4,6 +4,14 @@ api:
   timeout-seconds: 7
 sync:
   on-join: true
+  interval-seconds: 300
+  placeholders:
+    enabled: true
+    values:
+      town_name: "%townyadvanced_town%"
+      nation_name: "%townyadvanced_nation%"
+      town_ranks: "%townyadvanced_town_ranks%"
+      nation_ranks: "%townyadvanced_nation_ranks%"
 
 gui:
   enabled: true
