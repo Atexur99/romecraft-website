@@ -16,6 +16,68 @@ async function hash(s:string){const bytes=new Uint8Array(await crypto.subtle.dig
 function compare(a:string,b:string){const x=new TextEncoder().encode(a),y=new TextEncoder().encode(b);let diff=x.length^y.length;for(let i=0;i<Math.max(x.length,y.length);i++)diff|=(x[i]||0)^(y[i]||0);return diff===0}
 function token(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("")}
 async function admin(r:Request,e:Env){const t=getCookie(r);if(!t)return false;return !!await e.PLAYER_DB.prepare("SELECT token_hash FROM admin_sessions WHERE token_hash=? AND expires_at>?").bind(await hash(t),now()).first()}
+
+type Role="owner"|"admin"|"moderator"|"helper";
+type Staff={role:Role;username:string;id:number|null};
+const canPlayers=(role:Role)=>role!=="helper";
+const canEditPlayers=(role:Role)=>role==="owner"||role==="admin";
+const canReview=(role:Role,type:string)=>role!=="helper"||type==="support";
+async function staffIdentity(r:Request,e:Env):Promise<Staff|null>{
+ if(await admin(r,e))return {username:"Owner",role:"owner",id:null};
+ const t=getCookie(r);if(!t)return null;
+ try{
+  const row=await e.PLAYER_DB.prepare("SELECT a.id,a.username,a.role FROM staff_sessions s JOIN staff_accounts a ON a.id=s.staff_id WHERE s.token_hash=? AND s.expires_at>? AND a.active=1").bind(await hash(t),now()).first<{id:number,username:string,role:Role}>();
+  return row?{id:row.id,username:row.username,role:row.role}:null;
+ }catch{return null}
+}
+const pwIterations=210000;
+const hex=(bytes:Uint8Array)=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+function unhex(s:string){return Uint8Array.from({length:s.length/2},(_,i)=>parseInt(s.slice(i*2,i*2+2),16))}
+async function derivePassword(password:string,salt:string,iterations:number=pwIterations){
+ const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+ return hex(new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:unhex(salt),iterations,hash:"SHA-256"},key,256)));
+}
+async function staffAccountsRoute(r:Request,e:Env,path:string,method:string,actor:Staff):Promise<Response>{
+ if(actor.role!=="owner")return error("Only the owner can manage staff accounts",403);
+ if(path==="/api/admin/staff"&&method==="GET"){
+  const rows=await e.PLAYER_DB.prepare("SELECT id,username,role,active,created_at,updated_at FROM staff_accounts ORDER BY username COLLATE NOCASE").all();
+  return success({staff:rows.results||[]});
+ }
+ if(path==="/api/admin/staff"&&method==="POST"){
+  const d=await parse(r),username=cleanText(d?.username,32),password=asString(d?.password,256),role=d?.role;
+  if(!/^[A-Za-z0-9_.-]{3,32}$/.test(username))return error("Invalid staff username");
+  if(!password||password.length<14)return error("Staff password must have at least 14 characters");
+  if(!["admin","moderator","helper"].includes(role))return error("Invalid role");
+  const salt=hex(crypto.getRandomValues(new Uint8Array(16))),digest=await derivePassword(password,salt);
+  try{
+   const result=await e.PLAYER_DB.prepare("INSERT INTO staff_accounts(username,password_hash,salt,iterations,role) VALUES(?,?,?,?,?)").bind(username,digest,salt,pwIterations,role).run();
+   await e.PLAYER_DB.prepare("INSERT INTO staff_account_audit(actor,action,target_id,details) VALUES(?,?,?,?)").bind(actor.username,"staff.create",result.meta.last_row_id,JSON.stringify({username,role})).run();
+   return success({created:true});
+  }catch{return error("Username already in use or accounts not initialized",409)}
+ }
+ const match=path.match(/^\/api\/admin\/staff\/(\d+)$/);
+ if(!match||method!=="PATCH")return error("Not found",404);
+ const id=Number(match[1]);
+ const prior=await e.PLAYER_DB.prepare("SELECT id,username,role,active FROM staff_accounts WHERE id=?").bind(id).first<{id:number,username:string,role:string,active:number}>();
+ if(!prior)return error("Staff member not found",404);
+ const d=await parse(r);
+ if(!d)return error("Invalid request");
+ const role=d.role===undefined?prior.role:d.role;
+ const active=d.active===undefined?prior.active:(d.active===true?1:d.active===false?0:-1);
+ if(!["admin","moderator","helper"].includes(role)||active<0)return error("Invalid role or status");
+ if(d.password!==undefined){
+  const password=asString(d.password,256);
+  if(!password||password.length<14)return error("Password must have at least 14 characters");
+  const salt=hex(crypto.getRandomValues(new Uint8Array(16))),digest=await derivePassword(password,salt);
+  await e.PLAYER_DB.prepare("UPDATE staff_accounts SET role=?,active=?,password_hash=?,salt=?,iterations=?,updated_at=? WHERE id=?").bind(role,active,digest,salt,pwIterations,now(),id).run();
+ }else{
+  await e.PLAYER_DB.prepare("UPDATE staff_accounts SET role=?,active=?,updated_at=? WHERE id=?").bind(role,active,now(),id).run();
+ }
+ if(active!==prior.active||role!==prior.role||d.password!==undefined)await e.PLAYER_DB.prepare("DELETE FROM staff_sessions WHERE staff_id=?").bind(id).run();
+ await e.PLAYER_DB.prepare("INSERT INTO staff_account_audit(actor,action,target_id,details) VALUES(?,?,?,?)").bind(actor.username,"staff.update",id,JSON.stringify({role,active,passwordReset:d.password!==undefined})).run();
+ return success({updated:true});
+}
+
 function gameServer(r:Request,e:Env){const s=r.headers.get("Authorization")||"";return !!e.GAME_SERVER_TOKEN&&compare(s,"Bearer "+e.GAME_SERVER_TOKEN)}
 function validUuid(s:string){return uuidPattern.test(s)}
 function validKey(s:string){return keyPattern.test(s)}
