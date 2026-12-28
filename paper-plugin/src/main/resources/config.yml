@@ -4,3 +4,7 @@ api:
   timeout-seconds: 7
 sync:
   on-join: true
+
+gui:
+  enabled: true
+  cache-seconds: 60
