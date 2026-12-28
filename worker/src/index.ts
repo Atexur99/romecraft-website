@@ -119,12 +119,14 @@ function withPublicCors(response:Response,r:Request){
  for(const [key,value] of Object.entries(publicCors(r)))headers.set(key,value);
  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }
-function submissionEnabled(e:Env){return e.PUBLIC_REQUESTS_ENABLED==="true"}
+// Whitelist applications are deliberately open. Other request categories retain
+// their existing Cloudflare configuration gate. This avoids stale deployment
+// variables silently closing the whitelist.
+function submissionEnabled(e:Env,type:string="whitelist"){return type==="whitelist"||e.PUBLIC_REQUESTS_ENABLED==="true"}
 function cleanText(value:unknown,max:number){return typeof value==="string"?value.trim().slice(0,max+1):""}
 async function publicRoute(r:Request,e:Env,path:string,method:string):Promise<Response>{
  if(path==="/api/public/status"&&method==="GET")return success({acceptingRequests:submissionEnabled(e),discordConfigured:oauthReady(e),roleGrantsEnabled:roleReady(e),allowedTypes:["whitelist","ban_appeal","support","report"]});
  if(path!=="/api/public/requests"||method!=="POST")return error("Not found",404);
- if(!submissionEnabled(e))return error("Online submissions are not open yet",503);
  const origin=r.headers.get("Origin");
  if(!origin||!publicOrigins.has(origin))return error("Use the official RomeCraft website to submit a request",403);
  const contentLength=Number(r.headers.get("Content-Length")||0);
@@ -134,6 +136,7 @@ async function publicRoute(r:Request,e:Env,path:string,method:string):Promise<Re
  if(data.website)return success({received:true}); // harmless honeypot
  const requestType=cleanText(data.type,24);
  if(!["whitelist","ban_appeal","support","report"].includes(requestType))return error("Invalid request type");
+ if(!submissionEnabled(e,requestType))return error("Online submissions are not open yet",503);
  const username=cleanText(data.username,16);
  if(!/^[A-Za-z0-9_]{3,16}$/.test(username))return error("Enter a valid Minecraft Java username");
  const subject=cleanText(data.subject,120);
@@ -142,7 +145,7 @@ async function publicRoute(r:Request,e:Env,path:string,method:string):Promise<Re
  const extra=cleanText(data.extra,1500);
  const playstyle=cleanText(data.playstyle,80);
  if(!message||message.length>2000||contribution.length>1500||extra.length>1500||playstyle.length>80||subject.length>120)return error("Please complete the required fields within their limits");
- if(requestType==="whitelist"&&(!contribution||!playstyle||data.rulesAccepted!==true))return error("Whitelist applications require playstyle, contribution, and rules agreement");
+ if(requestType==="whitelist"&&(!contribution||!playstyle||data.rulesAccepted!==true||data.termsAccepted!==true))return error("Whitelist applications require playstyle, contribution, and agreement to the Terms & Conditions and Community Rules");
  const websiteAccount=requestType==="whitelist"?await currentAccount(r,e):null;
  if(requestType==="whitelist"&&!websiteAccount)return error("Sign in to your RomeCraft II website account before submitting",401);
  const verified=websiteAccount?.discordUserId?{id:websiteAccount.discordUserId,username:websiteAccount.discordUsername||"Verified"}:null;
