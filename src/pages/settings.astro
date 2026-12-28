@@ -19,7 +19,7 @@ import Footer from "../components/Footer.astro";
 <div id="owner-access" hidden class="owner-access-panel"><span class="eyebrow">IMPERATOR · OWNER ACCESS</span><h3>RomeCraft II owner</h3><p>Your website account is reserved for Atexur. Manage staff, whitelist requests, and player data through the separate secure Staff Portal. Owner authorization is checked there independently.</p><a class="button primary" href="https://panel.romecraft2.com/" target="_blank" rel="noopener noreferrer">Open Staff Portal ↗</a></div>
 <div class="account-field"><span>Discord verification</span><strong id="discord-state"></strong></div>
 <div id="discord-linked" hidden><div class="account-field"><span>Verified Discord account</span><strong id="discord-name"></strong></div><div class="account-field"><span>Discord ID</span><strong id="discord-id"></strong></div><p class="account-note">Your Discord identity stays associated with this website account even when you log out. You do not need to authorize it again on future logins.</p></div>
-<div id="discord-unlinked" hidden><p class="account-note">Connect your existing Discord identity once using Mercurius. This verifies which Discord account will receive the Whitelisted role after application approval.</p><a class="account-discord-link" href="https://api.romecraft2.com/api/public/discord/start">✦ Verify Discord with Mercurius ↗</a></div>
+<div id="discord-unlinked" hidden><p class="account-note">Connect your existing Discord identity once using Mercurius. This verifies which Discord account will receive the Whitelisted role after application approval.</p><p id="discord-availability" class="account-note" role="status" aria-live="polite">Checking Discord verification availability…</p><a id="discord-verify-link" class="account-discord-link" href="https://api.romecraft2.com/api/public/discord/start" hidden>✦ Verify Discord with Mercurius ↗</a></div>
 <hr/>
 <h3>Security settings</h3>
 
@@ -76,8 +76,24 @@ import Footer from "../components/Footer.astro";
    el("discord-id").textContent=account.discord.id;
   }
  }
+ async function refreshDiscordStatus(account){
+  const message=el("discord-availability"),link=el("discord-verify-link");
+  if(!account||account.discord){link.hidden=true;return;}
+  message.hidden=false;message.textContent="Checking Discord verification availability…";link.hidden=true;
+  try{
+   const r=await fetch(base+"/api/public/status",{cache:"no-store"});
+   const status=await r.json();
+   if(!r.ok||!status.ok)throw Error("Discord connection status is unavailable.");
+   if(status.discordConfigured){
+    message.textContent="Discord verification is ready. Continue to Discord to authorize Mercurius.";
+    link.hidden=false;
+   }else{
+    message.textContent="Discord verification is not configured on the server yet. The Owner must add the Mercurius Discord Client Secret to the Cloudflare Worker secrets; the Discord redirect URL must also be registered.";
+   }
+  }catch{message.textContent="Couldn't check Discord verification availability. Please retry after refreshing the page.";link.hidden=false;}
+ }
  async function refresh(){
-  try{render((await api("/api/public/account/me")).account||null);}
+  try{const account=(await api("/api/public/account/me")).account||null;render(account);await refreshDiscordStatus(account);}
   catch(err){state("settings-unavailable");el("settings-error").textContent=err.message==="Failed to fetch"?"Could not reach the account service. Your settings have not been changed.":err.message;}
  }
  el("settings-retry").onclick=refresh;
