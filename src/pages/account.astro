@@ -3,88 +3,91 @@ import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 ---
-<!doctype html><html lang="en"><head><BaseHead title="Account Settings | RomeCraft II" description="View your RomeCraft II Discord sign-in, manage your connected account and log out securely." /></head><body><Header/><main>
-<section class="section page-hero"><span class="eyebrow">CIVIS · YOUR IDENTITY</span><h1>ACCOUNT<br/><span class="gradient-type">SETTINGS.</span></h1><p class="lead">Your RomeCraft II account uses your verified Discord identity. Stay signed in while you apply for whitelist access or return to the community.</p></section>
-<section class="section compact-section account-settings-layout">
-<article class="account-settings-card">
-<span class="eyebrow">DISCORD · MERCURIUS</span>
-<div class="account-profile-heading"><span class="account-profile-medallion" aria-hidden="true">♜</span><div><h2 id="account-heading">Checking your account…</h2><p id="account-description">Verifying your current sign-in.</p></div></div>
-<div id="account-connected" hidden>
-<div class="account-info-line"><span>Discord username</span><strong id="account-username">—</strong></div>
-<div class="account-info-line"><span>Verified Discord ID</span><strong id="account-discord-id">—</strong></div>
-<div class="account-info-line"><span>Account status</span><strong class="account-confirmed">✓ Signed in and verified</strong></div>
-<p class="account-explainer">This is the Discord identity used for your whitelist application. You don't need to authorize it again while your website session remains active.</p>
-<button id="account-logout" type="button" class="account-logout-button">Log out of RomeCraft II</button>
+<!doctype html><html lang="en"><head><BaseHead title="Account | RomeCraft II" description="Register, sign in, manage your RomeCraft II website account and verify Discord once." /></head><body><Header/><main>
+<section class="section page-hero"><span class="eyebrow">CIVIS · YOUR IDENTITY</span><h1>YOUR<br/><span class="gradient-type">ACCOUNT.</span></h1><p class="lead">Use your own RomeCraft II username and password. Connect Discord once to verify your identity for whitelist applications.</p></section>
+<section class="section compact-section account-layout">
+<article class="account-card">
+<div id="account-loading"><h2>Checking account…</h2></div>
+<div id="account-guest" hidden>
+<span class="eyebrow">CIVIS · MEMBER ACCESS</span><h2 id="auth-title">Log in to RomeCraft II</h2>
+<p>Your website account is separate from Discord. You only need Discord when linking it for the first time.</p>
+<form id="auth-form" class="account-form">
+<label for="auth-name">Website username</label><input id="auth-name" required pattern="[A-Za-z0-9_.-]{3,24}" minlength="3" maxlength="24" autocomplete="username" placeholder="Choose your RomeCraft II username"/>
+<label for="auth-password">Password</label><input id="auth-password" type="password" required minlength="14" maxlength="256" autocomplete="current-password" placeholder="14 or more characters"/>
+<button type="submit" class="account-action" id="auth-submit">Log in</button>
+</form>
+<button type="button" id="auth-switch" class="account-text-button">New here? Create an account</button>
+<p id="auth-feedback" class="account-feedback" role="status" aria-live="polite"></p>
 </div>
-<div id="account-logged-out" hidden>
-<p class="account-explainer">You are not signed in. Connect your Discord account to submit a verified whitelist application.</p>
-<a class="discord-account-signin" href="https://api.romecraft2.com/api/public/discord/start">✦ &nbsp; Log in with Discord <span aria-hidden="true">↗</span></a>
+<div id="account-member" hidden>
+<span class="eyebrow">CIVIS · ACCOUNT DASHBOARD</span>
+<h2 id="member-heading">Welcome back</h2>
+<div class="account-field"><span>Website username</span><strong id="member-name"></strong></div>
+<div class="account-field"><span>Discord verification</span><strong id="discord-state"></strong></div>
+<div id="discord-linked" hidden><div class="account-field"><span>Verified Discord account</span><strong id="discord-name"></strong></div><div class="account-field"><span>Discord ID</span><strong id="discord-id"></strong></div><p class="account-note">Your Discord identity stays associated with this website account even when you log out. You do not need to authorize it again on future logins.</p></div>
+<div id="discord-unlinked" hidden><p class="account-note">Connect your existing Discord identity once using Mercurius. This verifies which Discord account will receive the Whitelisted role after application approval.</p><a class="account-discord-link" href="https://api.romecraft2.com/api/public/discord/start">✦ Verify Discord with Mercurius ↗</a></div>
+<hr/>
+<h3>Security settings</h3>
+<form id="password-form" class="account-form">
+<label for="current-password">Current website password</label><input id="current-password" type="password" required autocomplete="current-password"/>
+<label for="new-password">New website password</label><input id="new-password" type="password" minlength="14" maxlength="256" required autocomplete="new-password"/>
+<button type="submit" class="account-action secondary-action">Change password</button>
+</form>
+<p id="password-feedback" class="account-feedback" role="status" aria-live="polite"></p>
+<hr/><button type="button" id="member-logout" class="account-logout">Log out of RomeCraft II</button>
 </div>
-<p id="account-feedback" role="status" aria-live="polite"></p>
+<p id="account-error" class="account-feedback" role="alert"></p>
 </article>
 <aside class="account-side">
-<div class="account-settings-card"><span class="eyebrow">ACCESS & APPLICATIONS</span><h3>Whitelist applications</h3><p>Your website account is linked to the Discord identity staff will approve. Minecraft account verification still happens through DiscordSRV when you join the server.</p><a class="button secondary" href="/whitelist">Open whitelist application ↗</a></div>
-<div class="account-settings-card"><span class="eyebrow">SESSION & PRIVACY</span><h3>Remembered sign-in</h3><p>Your verification session lasts up to 30 days on this browser. No Microsoft or Discord password is stored by RomeCraft II. Logging out immediately invalidates the website session, but does not unlink DiscordSRV or revoke an existing Whitelisted role.</p></div>
+<div class="account-card"><span class="eyebrow">WHITELIST · ACCESS</span><h3>Your verification path</h3><p>Register a RomeCraft II website account, link Discord once, then submit your whitelist application. Staff approval grants the verified Discord account its Whitelisted role through Mercurius when enabled.</p><a class="button secondary" href="/whitelist">Whitelist application ↗</a></div>
+<div class="account-card"><span class="eyebrow">PRIVACY · SECURITY</span><h3>Separate credentials</h3><p>Your website password is stored as a salted password hash. We do not request Discord or Microsoft passwords. Website sign-in is remembered for up to 30 days per browser. Logging out ends your website session without disconnecting Discord.</p><p>Account recovery and email verification are not yet available. Keep your password safe and contact staff if you lose access.</p></div>
 </aside>
-</section>
-</main><Footer/>
+</section></main><Footer/>
 <style>
-.account-settings-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(290px,.75fr);gap:22px;align-items:start}
-.account-settings-card{border:1px solid #a17a49;border-radius:13px;padding:29px;background:linear-gradient(145deg,#34251e,#1e1a19);box-shadow:inset 0 1px 0 #f6dc9d18,0 12px 28px #0003}
-.account-settings-card h2{font:700 clamp(1.5rem,2.6vw,2.15rem)/1.16 Georgia,serif;margin:0 0 7px;color:#f7e8c6}
-.account-settings-card h3{font:700 1.4rem Georgia,serif;color:#f1dab0;margin:12px 0}
-.account-profile-heading{display:flex;align-items:center;gap:17px;margin:18px 0 24px}
-.account-profile-heading p,.account-side p{font-size:15px;line-height:1.6}
-.account-profile-medallion{display:grid;place-items:center;flex:none;width:66px;height:66px;border:3px double #e9be7b;border-radius:50%;font:37px Georgia,serif;color:#f5d69d;background:radial-gradient(circle at 25% 20%,#b78a4d,#673c28 70%,#3b231c);box-shadow:inset 0 0 0 4px #5a3027,0 6px 17px #0006}
-.account-info-line{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:16px 0;border-bottom:1px solid #a17a493d;font-size:14px}
-.account-info-line span{color:#c5af92}.account-info-line strong{color:#fbeaca;text-align:right;overflow-wrap:anywhere}.account-info-line .account-confirmed{color:#b9dda3}
-.account-explainer{margin:20px 0;color:#d6c6b0;font-size:14px;line-height:1.65}
-.account-logout-button,.discord-account-signin{display:inline-flex;justify-content:center;align-items:center;gap:10px;padding:13px 21px;border:1px solid #c49b67;border-radius:5px;cursor:pointer;font:700 15px Georgia,serif;transition:background .16s ease,color .16s ease}
-.account-logout-button{background:#572b2b;color:#f9d7c2}.account-logout-button:hover{background:#773a37}
-.discord-account-signin{background:linear-gradient(135deg,#6e3628,#3d241e);color:#f5e3c2;box-shadow:inset 0 1px 0 #efd6a94d}.discord-account-signin:hover{background:#7c432b;color:#fff0d3}
-.account-side{display:grid;gap:22px}.account-side .button{margin-top:6px}
-#account-feedback{font-size:13px;margin-top:12px;color:#f0bcad}
-.account-settings-card [hidden]{display:none!important}
-@media(max-width:850px){.account-settings-layout{grid-template-columns:1fr}.account-settings-card{padding:22px}}
-@media(max-width:490px){.account-profile-heading{gap:10px}.account-profile-medallion{width:48px;height:48px;font-size:27px}.account-info-line{display:block}.account-info-line strong{display:block;text-align:left;margin-top:5px}}
+.account-layout{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(280px,.82fr);gap:22px;align-items:start}
+.account-card{padding:30px;border:1px solid #a98757;border-radius:12px;background:linear-gradient(145deg,#35261e,#201816);box-shadow:0 12px 30px #0004}
+.account-card h2,.account-card h3{font-family:Georgia,serif;color:#f6ddaf;margin:15px 0}.account-card h2{font-size:clamp(1.5rem,2.6vw,2.2rem)}
+.account-card p{font-size:15px;line-height:1.6;color:#d1bfaa}.account-side{display:grid;gap:20px}
+.account-form{display:grid;gap:9px;margin-top:18px}.account-form label{color:#ead7b5;font-size:14px;font-weight:700}.account-form input{width:100%;border-radius:5px;border:1px solid #a48155;background:#221915;color:#fff1d8;padding:13px;font:inherit;margin-bottom:10px}
+.account-form input:focus-visible,.account-card button:focus-visible,.account-card a:focus-visible{outline:3px solid #ecc780;outline-offset:3px}
+.account-action,.account-discord-link{display:inline-flex;align-items:center;justify-content:center;border:1px solid #e6bb7a;border-radius:5px;padding:13px 18px;background:linear-gradient(135deg,#8d442f,#4d2521);font:700 16px Georgia,serif;color:#ffedd1;cursor:pointer}
+.account-action:hover,.account-discord-link:hover{background:#a15233;color:#fff0d3}.account-text-button{display:block;margin-top:14px;padding:8px 0;background:none;border:0;color:#e9c686;font:700 14px Atkinson,system-ui,sans-serif;cursor:pointer}
+.account-field{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #b18b5640;font-size:14px}.account-field span{color:#cdb89b}.account-field strong{overflow-wrap:anywhere;text-align:right;color:#f4e3bf}
+.account-note{margin:18px 0}.account-feedback{color:#f5bdac!important;white-space:pre-wrap}.account-logout{border:1px solid #b78168;background:#512b2b;color:#f5c6b3;border-radius:5px;padding:12px 18px;cursor:pointer;font:700 15px Georgia,serif}
+.account-card hr{border:0;border-top:1px solid #a987574a;margin:25px 0}.account-card [hidden]{display:none!important}
+@media(max-width:880px){.account-layout{grid-template-columns:1fr}}@media(max-width:560px){.account-card{padding:20px}.account-field{display:block}.account-field strong{display:block;text-align:left;margin-top:3px}}
 </style>
 <script is:inline>
 (function(){
- const base="https://api.romecraft2.com";
- const el=id=>document.getElementById(id);
- const connected=el("account-connected"),loggedOut=el("account-logged-out"),heading=el("account-heading"),description=el("account-description"),feedback=el("account-feedback"),logout=el("account-logout");
- function render(discord){
-  const signedIn=!!discord;
-  connected.hidden=!signedIn;
-  loggedOut.hidden=signedIn;
-  if(signedIn){
-   heading.textContent="Discord account verified";
-   description.textContent="You're signed into RomeCraft II.";
-   el("account-username").textContent="@"+discord.username;
-   el("account-discord-id").textContent=discord.id;
-  }else{
-   heading.textContent="Not signed in";
-   description.textContent="Connect your Discord identity to continue.";
-  }
+ const base="https://api.romecraft2.com",el=id=>document.getElementById(id);
+ let create=false;
+ async function api(path,body){
+  const r=await fetch(base+path,{method:body?"POST":"GET",credentials:"include",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw Error(d.error||"Request failed");return d;
  }
- async function refresh(){
-  try{
-   const r=await fetch(base+"/api/public/discord/me",{credentials:"include",cache:"no-store"});
-   const d=await r.json();
-   if(!r.ok||!d.ok)throw Error(d.error||"Unable to check account");
-   render(d.connected?d.discord:null);feedback.textContent="";
-  }catch(e){heading.textContent="Account status unavailable";description.textContent="Please try refreshing this page.";feedback.textContent=e.message;}
+ function render(account){
+  el("account-loading").hidden=true;el("account-guest").hidden=!!account;el("account-member").hidden=!account;
+  if(!account)return;
+  el("member-heading").textContent="Salve, "+account.username;
+  el("member-name").textContent=account.username;
+  el("discord-state").textContent=account.discord?"✓ Verified":"Not yet linked";
+  el("discord-linked").hidden=!account.discord;el("discord-unlinked").hidden=!!account.discord;
+  if(account.discord){el("discord-name").textContent="@"+account.discord.username;el("discord-id").textContent=account.discord.id;}
  }
- logout.addEventListener("click",async()=>{
-  logout.disabled=true;feedback.textContent="";
-  try{
-   const r=await fetch(base+"/api/public/discord/logout",{method:"POST",credentials:"include"});
-   const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||"Sign-out failed");
-   render(null);
-   window.dispatchEvent(new CustomEvent("romecraft:account-changed",{detail:{discord:null}}));
-  }catch(e){feedback.textContent=e.message;}finally{logout.disabled=false;}
- });
- window.addEventListener("romecraft:account-changed",event=>render(event.detail?.discord||null));
+ async function refresh(){try{const d=await api("/api/public/account/me");render(d.account||null);el("account-error").textContent="";}catch(err){el("account-error").textContent=err.message;el("account-loading").hidden=true;}}
+ function switchMode(){create=!create;el("auth-title").textContent=create?"Create your RomeCraft II account":"Log in to RomeCraft II";el("auth-submit").textContent=create?"Create account":"Log in";el("auth-switch").textContent=create?"Already have an account? Log in":"New here? Create an account";el("auth-password").autocomplete=create?"new-password":"current-password";el("auth-feedback").textContent="";}
+ el("auth-switch").onclick=switchMode;
+ el("auth-form").onsubmit=async e=>{
+  e.preventDefault();el("auth-feedback").textContent="";
+  try{const d=await api(create?"/api/public/account/register":"/api/public/account/login",{username:el("auth-name").value.trim(),password:el("auth-password").value});el("auth-password").value="";await refresh();window.dispatchEvent(new CustomEvent("romecraft:website-auth-updated"));}catch(err){el("auth-feedback").textContent=err.message;}
+ };
+ el("password-form").onsubmit=async e=>{
+  e.preventDefault();el("password-feedback").textContent="";
+  try{await api("/api/public/account/password",{currentPassword:el("current-password").value,newPassword:el("new-password").value});el("password-form").reset();el("password-feedback").textContent="Password changed. Other website sessions are now logged out.";}catch(err){el("password-feedback").textContent=err.message;}
+ };
+ el("member-logout").onclick=async()=>{
+  try{await api("/api/public/account/logout",{});render(null);window.dispatchEvent(new CustomEvent("romecraft:website-auth-updated"));}catch(err){el("account-error").textContent=err.message;}
+ };
  window.addEventListener("pageshow",refresh);
 })();
 </script></body></html>
