@@ -16,3 +16,10 @@ sync:
 gui:
   enabled: true
   cache-seconds: 60
+  nexo:
+    enabled: true
+    # Set false only if your pack is applied before Paper reports the status.
+    require-loaded-pack: true
+    directory-glyph: rc_player_directory
+    profile-glyph: rc_player_profile
+    horizontal-shift: -8

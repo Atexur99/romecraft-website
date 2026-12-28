@@ -1,8 +1,8 @@
 name: RomeCraftPlayerData
-version: 1.3.0
+version: 1.3.1
 main: com.romecraft.playerdata.RomeCraftPlayerData
 api-version: '1.21'
-softdepend: [LuckPerms, Towny, Vault, AuraSkills, DiscordSRV, PlaceholderAPI]
+softdepend: [LuckPerms, Towny, Vault, AuraSkills, DiscordSRV, PlaceholderAPI, Nexo]
 commands:
   rcdata:
     description: Sync RomeCraft data
