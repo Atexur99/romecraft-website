@@ -1,5 +1,5 @@
 ---
-const links = [{href:"/factions",label:"Factions"},{href:"/join",label:"How to Join"},{href:"/whitelist",label:"Whitelist"},{href:"/rules",label:"Rules"},{href:"/media",label:"Media"},{href:"/history",label:"History"},{href:"/requests",label:"Requests"},{href:"/support",label:"Help"}];
+const links = [{href:"/factions",label:"Factions"},{href:"/join",label:"How to Join"},{href:"/rules",label:"Rules"},{href:"/whitelist",label:"Whitelist"},{href:"/history",label:"History"},{href:"/media",label:"Media"},{href:"/support",label:"Contact"},{href:"/faq",label:"FAQ"}];
 ---
 <header class="site-header"><nav class="nav-shell" aria-label="Main navigation"><a class="wordmark" href="/" aria-label="RomeCraft II homepage"><img class="official-logo" src="/romecraft-ii-logo.svg" alt="" width="58" height="58" decoding="async"/><span class="wordmark-caption">ROME<span class="gold">CRAFT</span> <span class="gold">II</span><small>THE MEDITERRANEAN AWAITS</small></span></a><div class="nav-links">{links.map(link=><a class={(Astro.url.pathname.replace(/\/$/,"")===link.href || (link.href==="/factions" && Astro.url.pathname.startsWith("/factions/")))?"active":""} href={link.href}>{link.label}</a>)}<a href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer" class="nav-apply">Join Discord ↗</a></div>
 <button type="button" id="site-music-toggle" class="site-music-toggle" aria-label="Play optional RomeCraft II ambient music" aria-pressed="false" title="Play an original ambient RomeCraft II melody">♫ <span id="site-music-label">Music off</span></button>
@@ -14,7 +14,7 @@ const links = [{href:"/factions",label:"Factions"},{href:"/join",label:"How to J
     <button type="button" id="site-account-logout" class="site-account-entry site-account-logout" hidden>↪ Log out</button>
     <p id="site-account-error" class="site-account-error" role="alert" hidden></p>
   </div>
-</details><details class="mobile-menu"><summary>Menu ☰</summary><div class="mobile-menu-list">{links.map(link=><a href={link.href}>{link.label}</a>)}<a href="/about">About</a><a href="/blog">Updates</a></div></details></nav></header>
+</details><details class="mobile-menu"><summary>Menu ☰</summary><div class="mobile-menu-list">{links.map(link=><a href={link.href}>{link.label}</a>)}<a href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer">Join Discord ↗</a></div></details></nav></header>
 <style>
 .official-logo{display:block;width:58px;height:58px;object-fit:cover;border:2px solid #d3a45c;border-radius:10px;box-shadow:0 2px 17px #bf7c3359;image-rendering:auto}
 .wordmark-caption{display:block}
