@@ -5,6 +5,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.configuration.ConfigurationSection;
+import me.clip.placeholderapi.PlaceholderAPI;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -37,9 +39,30 @@ final class PlayerIntegrations {
   JsonObject all=new JsonObject();
   collect(all,"Towny","integration.towny",()->towny(p));
   collect(all,"DiscordSRV","integration.discord",()->discordSrv(p));
+  if(owner.getConfig().getBoolean("sync.placeholders.enabled",true))
+   collect(all,"PlaceholderAPI","integration.placeholders",()->placeholders(p));
   collect(all,"Vault","integration.economy",()->economy(p));
   collect(all,"AuraSkills","integration.skills",()->skills(p));
   return all;
+ }
+ private JsonObject placeholders(Player p){
+  ConfigurationSection section=owner.getConfig().getConfigurationSection("sync.placeholders.values");
+  if(section==null)return null;
+  JsonObject out=new JsonObject();
+  int count=0;
+  for(String key:section.getKeys(false)){
+   if(++count>32)break;
+   if(!key.matches("[a-zA-Z0-9_.-]{1,48}"))continue;
+   String template=section.getString(key,"");
+   if(template==null||template.isBlank()||template.length()>256)continue;
+   String value=PlaceholderAPI.setPlaceholders(p,template);
+   if(value==null||value.equals(template))continue;
+   // PAPI values are display-only and never authorize permission changes.
+   String clean=value.replaceAll("(?i)§[0-9a-fk-orx]","").trim();
+   if(clean.length()>256)clean=clean.substring(0,256);
+   out.addProperty(key,clean);
+  }
+  return out;
  }
  private JsonObject discordSrv(Player p) throws ReflectiveOperationException {
   Class<?> discord=type("DiscordSRV","github.scarsz.discordsrv.DiscordSRV");
