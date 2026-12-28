@@ -250,15 +250,27 @@ function authRoute(r:Request,e:Env,path:string,method:string){
  // Owner website account setup is limited to the original ADMIN_PASSWORD
  // owner session. Staff usernames (including any staff role) cannot use it.
  if(path==="/api/admin/owner-website-account"){
-  if(method!=="POST")return error("Method not allowed",405);
+  if(method!=="GET"&&method!=="POST")return error("Method not allowed",405);
   if(!await admin(r,e))return error("Only the authenticated primary owner can configure Atexur.",403);
-  if(r.headers.get("Origin")!==new URL(r.url).origin)return error("Origin not allowed",403);
-  if(Number(r.headers.get("Content-Length")||0)>4000)return error("Request too large",413);
-  const payload=await parse(r);
-  const password=payload?.password;
-  if(typeof password!=="string"||password.length<14||password.length>256)return error("Website password must be 14–256 characters.",400);
-  await configureOwnerWebsiteAccount(e,password);
-  return success({username:"Atexur",configured:true});
+  if(method==="POST"&&r.headers.get("Origin")!==new URL(r.url).origin)return error("Origin not allowed",403);
+  try{
+   const tables=await e.PLAYER_DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('website_accounts','website_account_sessions')").all<{name:string}>();
+   const present=new Set((tables.results||[]).map(row=>row.name));
+   const missing=["website_accounts","website_account_sessions"].filter(name=>!present.has(name));
+   if(missing.length)return error("Website account database setup is incomplete (missing "+missing.join(", ")+"). Check D1 migration 0005 on the production database.",503);
+   if(method==="GET")return success({ready:true});
+   if(Number(r.headers.get("Content-Length")||0)>4000)return error("Request too large",413);
+   const payload=await parse(r),password=payload?.password;
+   if(typeof password!=="string"||password.length<14||password.length>256)return error("Website password must be 14–256 characters.",400);
+   await configureOwnerWebsiteAccount(e,password);
+   return success({username:"Atexur",configured:true});
+  }catch(cause){
+   console.error("Owner website account setup failed",cause);
+   const detail=cause instanceof Error?cause.message:"";
+   if(/no such table|no such column|has no column|SQLITE_ERROR|D1_ERROR/i.test(detail))
+    return error("The production D1 account schema rejected this operation. Confirm migration 0005 was applied to minecraft-player-data. No password was exposed.",503);
+   return error("Unable to set Atexur website credentials. Check the latest minecraft-data-api Worker logs for the owner account setup failure.",503);
+  }
  }
  const actor=await staffIdentity(r,e);
  if(!actor)return error("Unauthorized",401);
