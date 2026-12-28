@@ -7,9 +7,9 @@ import { factions } from "../../data/factions";
 <!doctype html>
 <html lang="en"><head><BaseHead title="Factions | RomeCraft II" description="Discover the five faction choices of RomeCraft II and find your place in ancient Anatolia." /></head>
 <body><Header/><main>
-<section class="media-masthead"><div class="section"><span class="eyebrow">THE PEOPLES OF ANATOLIA · ROMECRAFT II</span><h1>CHOOSE YOUR<br/><em>ALLEGIANCE.</em></h1><p class="lead">Five paths through the ancient world. Discover the cultures, communities and stories that shape our Mediterranean.</p><a class="button primary" href="#faction-list">Explore factions ↓</a></div></section>
+<section class="media-masthead"><div class="section"><span class="eyebrow">THE PEOPLES OF ANATOLIA · ROMECRAFT II</span><h1>CHOOSE YOUR<br/><em>ALLEGIANCE</em></h1><p class="lead">Five paths through the ancient world. Discover the cultures, communities and stories that shape our Mediterranean.</p><a class="button primary" href="#faction-list">Explore factions ↓</a></div></section>
 <div class="roman-divider" aria-hidden="true"><span>◆</span> NATIONS &amp; PEOPLES <span>◆</span></div>
-<section class="section" id="faction-list"><div class="section-heading"><span class="eyebrow">FACTION HANDBOOK</span><h2>Find your <em>people.</em></h2><p>Select a faction to discover its identity, roleplay opportunities and player guidance.</p></div>
+<section class="section" id="faction-list"><div class="section-heading"><span class="eyebrow">FACTION HANDBOOK</span><h2>Find your <em>people</em></h2><p>Select a faction to discover its identity, roleplay opportunities and player guidance.</p></div>
 <div class="faction-grid">{factions.map((f,i)=><a class="faction-card" href={`/factions/${f.slug}`} style={`--faction-color:${f.color}`}><div class="faction-banner"><span class="number">0{i+1} / FACTION</span><span class="emblem" aria-hidden="true">{f.mark}</span></div><div class="card-copy"><span class="eyebrow">{f.subtitle}</span><h3>{f.name}</h3><p>{f.desc}</p><span class="text-link">Explore faction ↗</span></div></a>)}</div>
 <div class="notice"><strong>New to RomeCraft II?</strong><p>Read the <a href="/rules">server rules</a> and <a href="/join">joining guide</a> before creating your character. Some faction guides are still being developed.</p></div></section>
 </main><Footer/></body></html>
