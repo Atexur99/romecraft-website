@@ -1,0 +1,11 @@
+# RomeCraft II direct player sync v1.2.0
+
+Deploy the worker/ app (minecraft-data-api) and install the new Paper JAR. No D1 migration is needed; existing player_fields rows are reused. The authenticated staff portal at https://panel.romecraft2.com displays snapshots; the public website is unchanged intentionally to avoid exposing balances or other player data without an access policy.
+
+The plugin uses direct optional APIs (reflection for Towny, Vault and AuraSkills to avoid hard version dependencies; LuckPerms is typed). No PAPI expansion remains in RomeCraftPlayerData. Other plugins' PAPI features are unaffected. Old RomeCraft placeholders no longer resolve.
+
+Snapshots: integration.towny (town, nation, town_ranks, nation_ranks), integration.economy (balance, currency), integration.skills (power, enabled skill levels and XP), integration.luckperms (prefix/suffix), permissions.primary_group. Failed or unavailable providers do not overwrite previous data. Explicit Towny no-town/no-nation is stored as null. AuraSkills must have loaded the user; unloaded data is not recorded.
+
+Sync on join, delayed join, quit, manual /rcdata sync, and interval (sync.interval-seconds defaults to 300; minimum 60). Only changed snapshots are patched. HTTP is async; provider reads occur on server thread. Per-player requests are serialized. Failed online sync is retried at the next interval; there is no durable offline retry queue or guaranteed shutdown flush. LuckPerms changes are captured on interval, not immediate events.
+
+Deployment: first merge after CI review, deploy the existing worker project using its current Cloudflare bindings, download Paper CI artifact, stop HeavyNode, back up old JAR and config, replace JAR (do not run both), keep api.server-token and base-url, restart. Run /rcdata sync <online player> as admin. Check logs and profile in staff portal. Compare balance, town, nation, skill levels to actual game data. Test leaving a town, zero balance, no provider, offline display, and a failed API request. Verify custom fields and authentication remain intact. Roll back JAR/worker if necessary. The exact installed Towny/Vault versions and live provider compatibility must be tested. No public player directory or dashboard account linkage is added.
