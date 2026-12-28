@@ -3,15 +3,16 @@
 ## Confirmed Discord integration details (provided by the RomeCraft owner)
 
 - Existing application-management bot: **Appy**. Appy currently grants the role on its own approvals.
+- Existing Discord app/bot to reuse for the website integration: **Mercurius**; Client ID `1493469152797524018`.
 - Guild ID: `922340724370997278`
 - Required `Whitelisted` role ID: `1173026294775152701`
 - DiscordSRV is **already configured and enforcing** the Whitelisted role before gameplay; do not alter or reinitialize its linking configuration.
 - A publicly documented external Appy approval API has **not been verified**. Don't assume the Cloudflare website can trigger Appy's proprietary approval workflow.
-- Recommended approach: keep Appy working for existing Discord-side applications; create a **separate least-privilege Discord application** to enable website Discord OAuth identity verification and a bot that only grants/removes the existing role on explicit approved website applications.
-- Discord application Client ID, Client Secret, and bot token are **not yet provided or configured**. They must be created and stored as Cloudflare Worker secrets, never committed here or posted in chat.
+- Recommended approach: keep Appy working for existing Discord-side applications; reuse **Mercurius** for Discord OAuth identity verification and explicit website-approved role grants, provided it has Manage Roles and its role is higher than Whitelisted.
+- Discord Application/Client ID is confirmed: `1493469152797524018`. Mercurius's Client Secret and bot token are **not configured in Cloudflare yet** and must be entered directly as Worker secrets, never committed or posted in chat.
 - The Cloudflare website must bind applications to verified Discord user IDs before granting the role; typed usernames are not sufficient.
 - Prevent double-handling of applicants approved in Appy and the website by distinguishing submission source and checking existing role membership.
-- Current stage: **staff account access is implemented; automated website-to-Discord role grants are not implemented or activated yet**.
+- Current stage: website OAuth and role-assignment code is committed but **not activated**; migration 0004, Cloudflare secrets, and a controlled test remain outstanding.
 
 ## Goals
 - An approved whitelist application becomes a Discord permission **only after the applicant's Discord identity has been verified**.
