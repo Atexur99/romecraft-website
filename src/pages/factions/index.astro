@@ -1,0 +1,18 @@
+---
+import BaseHead from "../../components/BaseHead.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import { factions } from "../../data/factions";
+---
+<!doctype html>
+<html lang="en"><head><BaseHead title="Factions | RomeCraft II" description="Discover the five faction choices of RomeCraft II and find your place in ancient Anatolia." /></head>
+<body><Header/><main>
+<section class="media-masthead"><div class="section"><span class="eyebrow">THE PEOPLES OF ANATOLIA · ROMECRAFT II</span><h1>CHOOSE YOUR<br/><em>ALLEGIANCE.</em></h1><p class="lead">Five paths through the ancient world. Discover the cultures, communities and stories that shape our Mediterranean.</p><a class="button primary" href="#faction-list">Explore factions ↓</a></div></section>
+<div class="roman-divider" aria-hidden="true"><span>◆</span> NATIONS &amp; PEOPLES <span>◆</span></div>
+<section class="section" id="faction-list"><div class="section-heading"><span class="eyebrow">FACTION HANDBOOK</span><h2>Find your <em>people.</em></h2><p>Select a faction to discover its identity, roleplay opportunities and player guidance.</p></div>
+<div class="faction-grid">{factions.map((f,i)=><a class="faction-card" href={`/factions/${f.slug}`} style={`--faction-color:${f.color}`}><div class="faction-banner"><span class="number">0{i+1} / FACTION</span><span class="emblem" aria-hidden="true">{f.mark}</span></div><div class="card-copy"><span class="eyebrow">{f.subtitle}</span><h3>{f.name}</h3><p>{f.desc}</p><span class="text-link">Explore faction ↗</span></div></a>)}</div>
+<div class="notice"><strong>New to RomeCraft II?</strong><p>Read the <a href="/rules">server rules</a> and <a href="/join">joining guide</a> before creating your character. Some faction guides are still being developed.</p></div></section>
+</main><Footer/></body></html>
+<style>
+#faction-list{scroll-margin-top:100px}.faction-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}.faction-card{grid-column:span 2;display:flex;flex-direction:column;min-width:0;background:linear-gradient(145deg,#312119,#1c1511);border:1px solid #795c3d;transition:border-color .2s}.faction-card:nth-child(-n+2){grid-column:span 3}.faction-card:hover{border-color:var(--gold-light)}.faction-banner{min-height:155px;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at top,var(--faction-color),#1b120f);border-bottom:1px solid #a5804c}.faction-banner:after{content:"";position:absolute;inset:9px;border:1px solid #d4ac6555;pointer-events:none}.number{position:absolute;top:17px;left:20px;color:#e8c894;font-size:11px;letter-spacing:.13em}.emblem{font:78px Georgia,serif;color:#e8c58a;text-shadow:0 3px 8px #0008}.card-copy{padding:25px;display:flex;flex-direction:column;flex:1}.card-copy .eyebrow{font-size:10px;letter-spacing:.12em}.card-copy h3{font-size:30px;margin:10px 0}.card-copy p{font-size:16px}.card-copy .text-link{margin-top:auto}.notice a{text-decoration:underline;color:var(--gold-light)}@media(max-width:900px){.faction-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.faction-card,.faction-card:nth-child(-n+2){grid-column:auto}}@media(max-width:620px){.faction-grid{grid-template-columns:1fr}}
+</style>
