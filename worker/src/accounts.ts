@@ -3,7 +3,8 @@ export interface AccountEnv {PLAYER_DB:D1Database;GAME_SERVER_TOKEN:string;ADMIN
 export type AccountIdentity={id:number,username:string,discordUserId:string|null,discordUsername:string|null,discordVerifiedAt:string|null};
 const COOKIE="rc_player";
 const lifetime=30*86400;
-const iterations=210000;
+// Cloudflare hosted Workers WebCrypto PBKDF2 is capped at 100,000 iterations.
+const iterations=100000;
 const date=()=>new Date().toISOString();
 const expiry=(seconds:number)=>new Date(Date.now()+seconds*1000).toISOString();
 const hex=(b:Uint8Array)=>Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");
