@@ -3,7 +3,7 @@
 ## What was added
 
 - The public website footer has a **Staff Login** link pointing to `https://panel.romecraft2.com/`.
-- The Staff Portal has tabs for **Applications & requests** and **Player directory**.
+- The Staff Portal has tabs for **Applications & requests**, **Player directory** (role-dependent), and **Manage Staff** (Owner only).
 - Staff can search, filter, view and review incoming whitelist applications, ban appeals, reports and support requests.
 - Review status options are **pending**, **in review**, **approved**, **denied**, and **closed**.
 - Staff-only notes and review history are stored in D1. There are no automatic public status checks or messages yet.
@@ -11,7 +11,7 @@
 
 ## Required one-time D1 migration
 
-**Do not replace or rerun the old initial database setup**. Keep all existing player data.
+**Do not replace or rerun the old initial database setup**. Keep all existing player data. After migration 0002, also execute [worker/migrations/0003_staff_accounts.sql](worker/migrations/0003_staff_accounts.sql) to enable individual staff accounts, sessions and owner management.
 
 1. Open Cloudflare dashboard → Storage & Databases → D1 → `minecraft-player-data` → Console.
 2. Open [worker/migrations/0002_staff_requests.sql](worker/migrations/0002_staff_requests.sql) in GitHub.
@@ -20,10 +20,10 @@
    - `staff_request_history`
    - `public_request_limits`
 4. Confirm the existing player tables remain intact.
-5. Open `https://panel.romecraft2.com/` → **Staff Login**. Use the existing `ADMIN_PASSWORD`.
+5. Open `https://panel.romecraft2.com/` → **Staff Login**. Leave the staff username **blank** and use the existing `ADMIN_PASSWORD` for Owner login.
 6. In the portal, choose **Applications & requests** and check that the default Pending inbox loads without an error.
 
-The API can deploy before the migration, but the request inbox will return an error until those tables exist.
+The API can deploy before the migration, but the request inbox will return an error until 0002 has been run, and individual staff login / owner staff management will be unavailable until 0003 has been run.
 
 ## Enabling public website submissions
 
@@ -60,4 +60,6 @@ To stop accepting new public requests at any time, set `PUBLIC_REQUESTS_ENABLED`
 - [ ] Filtering by whitelist / ban appeal works.
 - [ ] Reviewing a request updates status and preserves an audit history entry.
 - [ ] Staff notes are visible only in the authenticated portal.
+- [ ] Owner can create, disable and change roles of staff accounts after migration 0003.
+- [ ] Helper is restricted to support requests and Moderator cannot edit player fields.
 - [ ] Approving a request does not claim to automatically change Minecraft access.
