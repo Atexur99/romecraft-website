@@ -35,7 +35,6 @@ public final class RomeCraftPlayerData extends JavaPlugin implements Listener, C
   gui=new PlayerDataGui(this);
   Bukkit.getPluginManager().registerEvents(gui,this);
   Objects.requireNonNull(getCommand("playerdata")).setExecutor(gui);
-  if(Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI"))new RomePlaceholder(this).register();
   if(Bukkit.getPluginManager().isPluginEnabled("LuckPerms")){
    try{luckPerms=LuckPermsProvider.get();}
    catch(IllegalStateException ex){getLogger().warning("LuckPerms API not ready.");}
