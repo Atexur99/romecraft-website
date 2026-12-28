@@ -1,0 +1,92 @@
+// RomeCraft II player accounts: independent username/password sign-in.
+export interface AccountEnv {PLAYER_DB:D1Database;GAME_SERVER_TOKEN:string}
+export type AccountIdentity={id:number,username:string,discordUserId:string|null,discordUsername:string|null,discordVerifiedAt:string|null};
+const COOKIE="rc_player";
+const lifetime=30*86400;
+const iterations=210000;
+const date=()=>new Date().toISOString();
+const expiry=(seconds:number)=>new Date(Date.now()+seconds*1000).toISOString();
+const hex=(b:Uint8Array)=>Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");
+const unhex=(s:string)=>Uint8Array.from({length:s.length/2},(_,i)=>parseInt(s.slice(i*2,i*2+2),16));
+const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
+const cookie=(value:string,maxAge:number)=>COOKIE+"="+value+"; Path=/api/public/; Max-Age="+maxAge+"; HttpOnly; Secure; SameSite=Lax";
+const json=(data:Record<string,unknown>,status=200,headers:HeadersInit={})=>new Response(JSON.stringify({ok:status<400,...data}),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...headers}});
+const fail=(error:string,status=400)=>json({error},status);
+async function sha(text:string){return hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text))))}
+async function passwordHash(password:string,salt:string,rounds=iterations){
+ const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+ return hex(new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:unhex(salt),iterations:rounds},key,256)));
+}
+function compare(a:string,b:string){const x=new TextEncoder().encode(a),y=new TextEncoder().encode(b);let diff=x.length^y.length;for(let i=0;i<Math.max(x.length,y.length);i++)diff|=(x[i]||0)^(y[i]||0);return diff===0}
+function tokenFrom(r:Request){return (r.headers.get("cookie")||"").match(/(?:^|;\s*)rc_player=([a-f0-9]{64})(?:;|$)/)?.[1]||null}
+async function data(r:Request){try{return await r.json() as Record<string,unknown>}catch{return null}}
+const usernamePattern=/^[A-Za-z0-9_.-]{3,24}$/;
+function passwordValid(p:unknown){return typeof p==="string"&&p.length>=14&&p.length<=256}
+function nameValid(n:unknown){return typeof n==="string"&&usernamePattern.test(n)}
+function accountView(a:AccountIdentity){return {id:a.id,username:a.username,discord:a.discordUserId?{id:a.discordUserId,username:a.discordUsername,verifiedAt:a.discordVerifiedAt}:null}}
+export async function currentAccount(r:Request,e:AccountEnv):Promise<AccountIdentity|null>{
+ const token=tokenFrom(r);if(!token)return null;
+ const row=await e.PLAYER_DB.prepare("SELECT a.id,a.username,a.discord_user_id AS discordUserId,a.discord_username AS discordUsername,a.discord_verified_at AS discordVerifiedAt FROM website_account_sessions s JOIN website_accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>?").bind(await sha(token),date()).first<AccountIdentity>();
+ return row||null;
+}
+async function signIn(e:AccountEnv,id:number){
+ const t=random();
+ await e.PLAYER_DB.prepare("INSERT INTO website_account_sessions(token_hash,account_id,expires_at) VALUES(?,?,?)").bind(await sha(t),id,expiry(lifetime)).run();
+ return cookie(t,lifetime);
+}
+async function throttle(r:Request,e:AccountEnv){
+ const ip=r.headers.get("CF-Connecting-IP")||"unknown";
+ const key=await sha(ip+"|"+e.GAME_SERVER_TOKEN);
+ const row=await e.PLAYER_DB.prepare("SELECT failures,reset_at FROM website_login_limits WHERE ip_hash=?").bind(key).first<{failures:number,reset_at:string}>();
+ return {key,blocked:!!row&&row.failures>=8&&row.reset_at>date(),row};
+}
+async function failLogin(e:AccountEnv,t:{key:string,row:{failures:number,reset_at:string}|null}){
+ const count=t.row&&t.row.reset_at>date()?t.row.failures+1:1;
+ await e.PLAYER_DB.prepare("INSERT INTO website_login_limits(ip_hash,failures,reset_at) VALUES(?,?,?) ON CONFLICT(ip_hash) DO UPDATE SET failures=excluded.failures,reset_at=excluded.reset_at").bind(t.key,count,expiry(900)).run();
+}
+export async function accountRoute(r:Request,e:AccountEnv,path:string,method:string):Promise<Response>{
+ if(path==="/api/public/account/me"&&method==="GET"){
+  return json({account:(await currentAccount(r,e))?accountView((await currentAccount(r,e))!):null});
+ }
+ if(path==="/api/public/account/register"&&method==="POST"){
+  const t=await throttle(r,e);if(t.blocked)return fail("Too many attempts. Try later.",429);
+  const body=await data(r),username=body?.username,password=body?.password;
+  if(!nameValid(username))return fail("Username must be 3–24 characters (letters, numbers, underscore, dash, or dot).");
+  if(!passwordValid(password))return fail("Password must contain 14–256 characters.");
+  const exists=await e.PLAYER_DB.prepare("SELECT id FROM website_accounts WHERE username=? COLLATE NOCASE").bind(username).first();
+  if(exists){await failLogin(e,t);return fail("Username is unavailable.",409)}
+  const salt=hex(crypto.getRandomValues(new Uint8Array(16))),pwd=await passwordHash(password as string,salt);
+  try{
+   const result=await e.PLAYER_DB.prepare("INSERT INTO website_accounts(username,password_hash,salt,iterations) VALUES(?,?,?,?)").bind(username,pwd,salt,iterations).run();
+   return json({account:{id:result.meta.last_row_id,username,discord:null}},200,{"set-cookie":await signIn(e,Number(result.meta.last_row_id))});
+  }catch{return fail("Could not register this username.",409)}
+ }
+ if(path==="/api/public/account/login"&&method==="POST"){
+  const t=await throttle(r,e);if(t.blocked)return fail("Too many attempts. Try later.",429);
+  const body=await data(r),username=body?.username,password=body?.password;
+  if(!nameValid(username)||typeof password!=="string"||password.length>256)return fail("Invalid username or password.",401);
+  const account=await e.PLAYER_DB.prepare("SELECT id,username,password_hash,salt,iterations FROM website_accounts WHERE username=? COLLATE NOCASE").bind(username).first<{id:number,username:string,password_hash:string,salt:string,iterations:number}>();
+  const salt=account?.salt||"00000000000000000000000000000000";
+  const candidate=await passwordHash(password,salt,account?.iterations||iterations);
+  if(!account||!compare(candidate,account.password_hash)){await failLogin(e,t);return fail("Invalid username or password.",401)}
+  await e.PLAYER_DB.prepare("DELETE FROM website_login_limits WHERE ip_hash=?").bind(t.key).run();
+  return json({account:{id:account.id,username:account.username}},200,{"set-cookie":await signIn(e,account.id)});
+ }
+ if(path==="/api/public/account/logout"&&method==="POST"){
+  const t=tokenFrom(r);if(t)await e.PLAYER_DB.prepare("DELETE FROM website_account_sessions WHERE token_hash=?").bind(await sha(t)).run();
+  return json({account:null},200,{"set-cookie":cookie("",0)});
+ }
+ const account=await currentAccount(r,e);
+ if(!account)return fail("Sign in to your RomeCraft II account first.",401);
+ if(path==="/api/public/account/password"&&method==="POST"){
+  const body=await data(r),oldPassword=body?.currentPassword,newPassword=body?.newPassword;
+  if(typeof oldPassword!=="string"||!passwordValid(newPassword))return fail("Enter your current password and a new password of at least 14 characters.");
+  const row=await e.PLAYER_DB.prepare("SELECT password_hash,salt,iterations FROM website_accounts WHERE id=?").bind(account.id).first<{password_hash:string,salt:string,iterations:number}>();
+  if(!row||!compare(await passwordHash(oldPassword,row.salt,row.iterations),row.password_hash))return fail("Current password is incorrect.",403);
+  const salt=hex(crypto.getRandomValues(new Uint8Array(16))),pwd=await passwordHash(newPassword as string,salt);
+  await e.PLAYER_DB.prepare("UPDATE website_accounts SET password_hash=?,salt=?,iterations=?,updated_at=? WHERE id=?").bind(pwd,salt,iterations,date(),account.id).run();
+  await e.PLAYER_DB.prepare("DELETE FROM website_account_sessions WHERE account_id=?").bind(account.id).run();
+  return json({passwordChanged:true},200,{"set-cookie":await signIn(e,account.id)});
+ }
+ return fail("Not found",404);
+}
