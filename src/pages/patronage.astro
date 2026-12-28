@@ -1,0 +1,56 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+const patreon = "https://www.patreon.com/c/RomeCraftII#no_universal_links";
+const uses = [
+ {symbol:"♜",title:"Worldbuilding",description:"Settlements, quests and the ancient Mediterranean."},
+ {symbol:"⚒",title:"Development",description:"Custom plugins, gameplay systems and tools."},
+ {symbol:"✦",title:"Art & design",description:"Historical textures, models and environments."},
+ {symbol:"◈",title:"Infrastructure",description:"Hosting, maintenance and a sustainable community."}
+];
+---
+<!doctype html>
+<html lang="en">
+<head><BaseHead title="Patronage & The Emporium | RomeCraft II" description="Support the development of RomeCraft II on Patreon and discover our planned cosmetic emporium." /></head>
+<body>
+<Header/>
+<main>
+<section class="section page-hero patron-hero">
+ <span class="eyebrow">PATRONAGE · ROMECRAFT II</span>
+ <h1>BUILD A WORLD<br/><span class="gradient-type">WORTH REMEMBERING</span></h1>
+ <p class="lead">From the first stone of a settlement to the stories told by its people, RomeCraft II is built by a community. Your support helps us keep creating.</p>
+ <div class="hero-actions"><a class="button primary" href={patreon} target="_blank" rel="noopener noreferrer">Become a Patron ↗</a><a class="button secondary" href="#emporium">Explore the Emporium plans ↓</a></div>
+</section>
+<section class="section compact-section patron-paths" aria-labelledby="paths-title">
+ <div class="section-heading"><span class="eyebrow">TWO PATHS · ONE COMMUNITY</span><h2 id="paths-title">The future of <em>RomeCraft II</em></h2><p>Support the project through patronage today, or personalize your character through our planned cosmetic store in the future.</p></div>
+ <div class="patron-root"><span aria-hidden="true">❦</span><strong>ROMECRAFT II</strong><small>Development · Creativity · Community</small></div>
+ <div class="patron-branches" aria-hidden="true"></div>
+ <div class="patron-grid">
+  <article class="info-card patron-card" id="patronage"><span class="eyebrow">PATRONAGE · AVAILABLE NOW</span><span class="patron-symbol" aria-hidden="true">❦</span><h2>Become a Patron</h2><p>Voluntary recurring support helps sustain development, infrastructure and the creation of our world. Follow the work behind the scenes and help shape a lasting community.</p><a class="button primary" href={patreon} target="_blank" rel="noopener noreferrer">Visit our Patreon ↗</a></article>
+  <article class="info-card patron-card" id="emporium"><span class="eyebrow">THE EMPORIUM · IN DEVELOPMENT</span><span class="patron-symbol" aria-hidden="true">⚖</span><h2>The Emporium</h2><p>A future marketplace for optional cosmetics, decorative collectibles and character customization. Cosmetic purchases will be separate from Patreon and may generate revenue for the project.</p><span class="emporium-status">PLANNED · NOT YET OPEN</span></article>
+ </div>
+</section>
+<section class="section compact-section"><div class="section-heading"><span class="eyebrow">WHERE SUPPORT MAKES A DIFFERENCE</span><h2>Help bring antiquity to life</h2></div><div class="patron-uses">{uses.map(use=><article class="info-card"><span class="patron-symbol" aria-hidden="true">{use.symbol}</span><h3>{use.title}</h3><p>{use.description}</p></article>)}</div></section>
+<section class="section closing"><h2>Every player has a place in our story</h2><p>Financial support is entirely optional and does not determine whitelist eligibility, political authority or competitive strength. The Emporium is a planned feature; no products, prices or release date have been announced.</p><a class="button primary" href={patreon} target="_blank" rel="noopener noreferrer">Support RomeCraft II on Patreon ↗</a></section>
+</main>
+<Footer/>
+</body></html>
+<style>
+.patron-hero{position:relative;background:radial-gradient(ellipse at 80% 20%,rgba(181,122,54,.12),transparent 65%);}
+.patron-root{width:fit-content;max-width:100%;margin:2rem auto 0;padding:1.2rem 2rem;text-align:center;display:flex;flex-direction:column;gap:.3rem;border:1px solid #a78352;border-radius:8px;background:linear-gradient(145deg,#39271e,#211714);color:#f3d4a0}
+.patron-root>span,.patron-symbol{color:#d5ac70;font-size:1.9rem;line-height:1.2}
+.patron-root small{color:#cfbea4}
+.patron-branches{height:42px;width:50%;margin:auto;position:relative;border-bottom:1px solid #a78352}
+.patron-branches:before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px solid #a78352}
+.patron-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;padding-top:22px}
+.patron-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:.8rem;padding:clamp(1.25rem,3vw,2.5rem);scroll-margin-top:100px}
+.patron-card:before{content:"";position:absolute;left:50%;top:-23px;height:22px;border-left:1px solid #a78352}
+.patron-card h2,.patron-card p{margin:0}
+.patron-card .button,.emporium-status{margin-top:auto}
+.emporium-status{display:inline-block;color:#d3bc98;border:1px solid #806c53;border-radius:4px;padding:.7rem 1rem;font-size:.75rem;letter-spacing:.1em}
+.patron-uses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+.patron-uses article{padding:1.25rem}
+@media(max-width:800px){.patron-uses{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.patron-grid,.patron-uses{grid-template-columns:1fr}.patron-branches{width:1px;border:0;height:24px;background:#a78352}.patron-grid{padding-top:0}.patron-card:before{display:none}.patron-root{padding:1rem}.patron-card .button{max-width:100%;white-space:normal}}
+</style>
