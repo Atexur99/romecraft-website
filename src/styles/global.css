@@ -42,3 +42,66 @@ h1,h2{text-wrap:balance}h2 em,h1 em{font-style:normal;color:var(--gold-light)}p,
    and use the identical ordered menu on narrower screens. */
 @media(min-width:1451px){.nav-shell{max-width:1720px;gap:15px}.nav-links{gap:14px;white-space:nowrap}.nav-links a{font-size:13px}}
 @media(min-width:1161px) and (max-width:1450px){.nav-links{display:none}.mobile-menu{display:block}.nav-shell{position:relative}}
+
+/* Phone-first reading and touch controls; desktop typography is unchanged. */
+@media(max-width:760px){
+ body{font-size:16px;line-height:1.6;background-attachment:scroll}
+ html{scroll-padding-top:80px}
+ main{min-width:0}
+ main h1{font-size:clamp(1.85rem,6.7vw,2.65rem);line-height:1.15;overflow-wrap:break-word}
+ main h2{font-size:clamp(1.45rem,5vw,1.95rem);line-height:1.23}
+ main h3{font-size:1.2rem;line-height:1.3}
+ main .section{padding:34px 18px}
+ main .compact-section{padding-top:12px}
+ main .page-hero{padding-top:34px;padding-bottom:24px}
+ main .page-hero h1,main .new-hero h1,main .rome-hero-content h1,main .media-masthead h1,main .history-intro h1,main .faction-hero h1{font-size:clamp(1.9rem,6.8vw,2.65rem);line-height:1.12;margin:14px 0 18px}
+ main .section-heading h2,main .roman-banner h2,main .history-finale h2,main .closing h2{font-size:clamp(1.5rem,5.4vw,2rem);line-height:1.2}
+ main .section-heading{margin-bottom:22px}
+ main .page-hero .lead,main .hero-copy,main .roman-intro .section-heading p,main .history-intro p,main .media-masthead .lead{font-size:16px;line-height:1.65}
+ main .hero-actions{margin-top:20px;gap:10px}
+ main .button{min-height:44px;max-width:100%;white-space:normal;justify-content:center;padding:10px 15px;line-height:1.4}
+ main .rome-hero{min-height:0}
+ main .rome-hero-content{padding:46px 20px}
+ main .hero-source{margin-top:24px;line-height:1.6}
+ main .roman-divider{padding:10px 12px;gap:12px;font-size:11px;letter-spacing:.35em}
+ main .roman-pillars{margin-top:20px;gap:12px}
+ main .roman-pillars article,main .info-card,main .feature-card,main .discord-feature{padding:20px}
+ main .roman-pillars p{min-height:0}
+ main .roman-pillars h3,main .gallery-card-text h3,main .faction-card .card-copy h3{font-size:1.35rem}
+ main .pillar-icon{font-size:28px;margin-bottom:10px}
+ main .roman-banner{min-height:0}
+ main .roman-banner-content{padding:38px 20px}
+ main .media-masthead .section{padding-top:42px;padding-bottom:38px}
+ main .story-card{height:220px}
+ main .story-overlay{padding:42px 16px 16px}
+ main .story-overlay strong{font-size:19px}
+ main .final-link-grid a{padding:18px;gap:5px}
+ main .final-link-grid strong{font-size:20px}
+ main .final-links h2{margin-bottom:22px}
+ main .notice{margin-top:18px;padding:14px 16px}
+ main .application-layout,main .rules-layout,main .community-layout{gap:22px}
+ main .application-form{padding:18px;min-width:0}
+ main .application-form h2,main .application-aside h2,main .discord-feature h2,main .info-card h2,main .rule-block h2,main .support-cards h2{font-size:clamp(1.35rem,4.8vw,1.8rem)}
+ main .faq-accordion summary{font-size:16px;min-height:44px;gap:12px;align-items:center}
+ main .rule-block{padding-bottom:22px;margin-bottom:24px;scroll-margin-top:80px}
+ main .rule-index{padding:16px;gap:5px}
+ main .rule-index a{padding:8px 0}
+ main .history-hero{min-height:0}
+ main .history-intro{padding:38px 0}
+ main .faction-hero .hero-inner{padding:22px 10px 30px}
+ main .faction-hero .emblem{font-size:54px}
+ main .archive-nav a,main .chapter-nav a{display:inline-flex;align-items:center;min-height:44px}
+ main .chapter-body h3{font-size:1.3rem}
+ main .closing{margin-top:0}
+ main img,main video{max-width:100%}
+ main input:not([type=checkbox]):not([type=radio]),main select,main textarea{font-size:16px;max-width:100%}
+ .footer-shell{padding:28px 18px;gap:18px}
+ .footer-column{gap:3px}
+ .footer-column a{display:block;padding:8px 0;line-height:1.5}
+ .footer-bottom{padding:14px 18px;font-size:12px}
+}
+@media(max-width:400px){
+ main .section{padding-inline:14px}
+ main .hero-actions .button{width:100%}
+ main .gallery-attribution{padding:14px}
+}
