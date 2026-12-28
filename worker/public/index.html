@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title>RomeCraft | Staff Portal</title>
 <style>
+.staff-form{display:flex;flex-direction:column;gap:11px}.staff-member{padding:16px 0;border-bottom:1px solid var(--stroke);display:flex;flex-direction:column;align-items:start;gap:10px}.staff-member h3{margin:0}.staff-member select,.staff-member input[type=password]{width:100%}.staff-member label{display:flex;gap:10px;align-items:center}.staff-member input[type=checkbox]{width:auto}.staff-tabs .hidden{display:none}
 :root{--bg:#160f0d;--surface:#251a16;--panel:#34251e;--stroke:#74543b;--ink:#f8edda;--muted:#cfbda8;--gold:#e3b673;--red:#ffc0ba}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#57301f 0%,transparent 35%),var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
 a{color:var(--gold)}h1,h2,h3,p{margin-top:0}h1{font-size:24px}h2{font-size:20px}h3{font-size:16px}label{font-weight:650;font-size:13px;color:#cbd6e7}
@@ -33,10 +34,20 @@ input{width:100%;min-width:0}button{cursor:pointer}button:hover:not(:disabled){b
 <main>
 <section id="login" class="card login">
 <h1>Staff Login</h1><p class="muted">Review applications, appeals and player requests, or browse synced game data. Administrator access is required.</p>
-<form id="login-form"><label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required><p><button type="submit" class="primary">Sign in</button></p><p id="login-error" class="error" role="alert"></p></form>
+<form id="login-form"><label for="staff-username">Staff username (leave blank for owner login)</label><input id="staff-username" type="text" maxlength="32" autocomplete="username" placeholder="Staff username or blank for Owner"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><p><button type="submit" class="primary">Sign in</button></p><p id="login-error" class="error" role="alert"></p></form>
 </section>
 <section id="app" class="hidden">
-<div class="staff-tabs" role="tablist" aria-label="Staff sections"><button type="button" id="tab-requests" role="tab" aria-selected="true" class="selected">Applications & requests <span id="pending-badge"></span></button><button type="button" id="tab-players" role="tab" aria-selected="false">Player directory</button></div>
+<div class="staff-tabs" role="tablist" aria-label="Staff sections"><button type="button" id="tab-requests" role="tab" aria-selected="true" class="selected">Applications & requests <span id="pending-badge"></span></button><button type="button" id="tab-players" role="tab" aria-selected="false">Player directory</button><button type="button" id="tab-staff" role="tab" aria-selected="false" class="hidden">Manage Staff</button></div>
+<section id="staff-view" class="hidden"><div class="topbar"><div><h1>Staff accounts</h1><p class="muted">Owner-only tools. Create staff access with individual passwords and assign each account a role.</p></div><button id="reload-staff" type="button">↻ Refresh accounts</button></div>
+<div class="workspace"><aside class="card"><h2>Create staff account</h2>
+<form id="create-staff-form" class="staff-form">
+<label for="new-staff-name">Staff username</label><input id="new-staff-name" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" autocomplete="off" placeholder="ModeratorName">
+<label for="new-staff-password">Temporary password (14+ characters)</label><input id="new-staff-password" type="password" required minlength="14" autocomplete="new-password">
+<label for="new-staff-role">Permission level</label><select id="new-staff-role"><option value="helper">Helper</option><option value="moderator">Moderator</option><option value="admin">Administrator</option></select>
+<p class="fine muted">Share the temporary password privately. The current owner account is controlled by the Cloudflare ADMIN_PASSWORD secret.</p>
+<button class="primary" type="submit">Create staff login</button>
+<p id="staff-create-status" role="status" class="fine muted"></p></form></aside>
+<article class="card"><h2>Existing staff</h2><p id="staff-list-status" class="muted fine"></p><div id="staff-list"></div><p class="help fine">Disabling an account or changing its role ends existing sessions. No staff account can create another staff account or grant itself Owner access.</p></article></div></section>
 <section id="requests-view"><div class="topbar"><div><h1>Staff inbox</h1><p class="muted">Review whitelist submissions, ban appeals and support requests. Decisions are recorded here; server enforcement remains manual.</p></div><button type="button" id="refresh-requests">↻ Refresh inbox</button></div><div class="workspace"><aside class="card"><div class="between"><h2>Incoming requests</h2><span id="request-total" class="tag empty">—</span></div><div class="filter search-control"><label for="request-search">Minecraft username or subject</label><input id="request-search" placeholder="Find a request" autocomplete="off"/></div><div class="filters"><div class="filter"><label for="request-type">Request type</label><select id="request-type"><option value="">All types</option><option value="whitelist">Whitelist</option><option value="ban_appeal">Ban appeal</option><option value="support">Help / support</option><option value="report">Player report</option></select></div><div class="filter"><label for="request-status">Review status</label><select id="request-status"><option value="">All statuses</option><option value="pending" selected>Pending</option><option value="in_review">In review</option><option value="approved">Approved</option><option value="denied">Denied</option><option value="closed">Closed</option></select></div></div><p id="request-message" class="muted fine" role="status" aria-live="polite"></p><div id="request-list" class="player-list"></div><div class="pagination"><button type="button" id="request-prev">← Previous</button><span id="request-page-label">Page 1</span><button type="button" id="request-next">Next →</button></div></aside><article class="card"><h2 id="request-title">Request details</h2><div id="request-detail" class="muted">Select an application or appeal to review.</div></article></div></section>
 <section id="players-view" class="hidden"><div class="topbar"><div><h1>Player directory</h1><p class="muted">Browse your registered players. Group data is read from LuckPerms.</p></div><button id="refresh" type="button">↻ Refresh players</button></div>
 <div class="workspace">
@@ -60,6 +71,7 @@ input{width:100%;min-width:0}button{cursor:pointer}button:hover:not(:disabled){b
 const E=id=>document.getElementById(id);
 let chosen="",page=1,lastPage=1,requestNumber=0;
 const GROUP_FIELD="permissions.primary_group";
+let currentPermissions=null,currentRole="owner";
 async function api(path,options={}){
  const response=await fetch(path,{credentials:"same-origin",headers:{"content-type":"application/json"},...options});
  const data=await response.json().catch(()=>({}));
@@ -83,7 +95,12 @@ function fieldGroup(fields){
 }
 function pill(value){return make("span",value||"Not synced",value?"tag":"tag empty");}
 function line(parent,...nodes){const div=make("div",undefined,"line");div.append(...nodes);parent.append(div);}
-async function show(){
+async function show(identity){
+ currentPermissions=identity.permissions||{};
+ currentRole=identity.role||"owner";
+ E("tab-staff").classList.toggle("hidden",!currentPermissions.manageStaff);
+ E("tab-players").classList.toggle("hidden",!currentPermissions.viewPlayers);
+ if(!currentPermissions.reviewAll){E("request-type").value="support";E("request-type").disabled=true;}
  E("login").classList.add("hidden");
  E("app").classList.remove("hidden");
  E("logout").classList.remove("hidden");
@@ -92,8 +109,8 @@ async function show(){
 E("login-form").onsubmit=async event=>{
  event.preventDefault();E("login-error").textContent="";
  try{
-  await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:E("password").value})});
-  E("password").value="";await show();
+  await api("/api/admin/login",{method:"POST",body:JSON.stringify({username:E("staff-username").value.trim(),password:E("password").value})});
+  E("password").value="";await show(await api("/api/admin/me"));
  }catch(err){E("login-error").textContent=err.message;}
 };
 E("logout").onclick=async()=>{
@@ -198,6 +215,13 @@ function setField(id,key,raw){
 
 let requestPage=1,requestLastPage=1,selectedRequest=0,requestCounter=0;
 function toggleSection(which){
+ if(which==="staff"&&!currentPermissions.manageStaff)return;
+ if(which==="players"&&!currentPermissions.viewPlayers)return;
+ const staff=which==="staff";
+ E("staff-view").classList.toggle("hidden",!staff);
+ E("tab-staff").classList.toggle("selected",staff);
+ E("tab-staff").setAttribute("aria-selected",String(staff));
+ if(staff){E("requests-view").classList.add("hidden");E("players-view").classList.add("hidden");E("tab-requests").classList.remove("selected");E("tab-players").classList.remove("selected");staffList();return;}
  const inbox=which==="requests";
  E("requests-view").classList.toggle("hidden",!inbox);
  E("players-view").classList.toggle("hidden",inbox);
@@ -209,6 +233,7 @@ function toggleSection(which){
 }
 E("tab-requests").onclick=()=>toggleSection("requests");
 E("tab-players").onclick=()=>toggleSection("players");
+E("tab-staff").onclick=()=>toggleSection("staff");
 async function requestList(){
  const version=++requestCounter;
  E("request-message").textContent="Loading requests...";
@@ -268,6 +293,7 @@ async function requestDetail(id){
   const note=make("textarea");note.id="staff-note";note.maxLength=2000;note.rows=4;note.value=r.staff_note||"";note.placeholder="Reason for decision or staff follow-up";
   const controls=make("div",undefined,"review-buttons");
   for(const [status,label] of [["in_review","Mark in review"],["approved","Approve"],["denied","Deny"],["closed","Close"],["pending","Return to pending"]]){
+   if(currentRole==="helper"&&["approved","denied"].includes(status))continue;
    const button=make("button",label,status==="approved"?"primary":"");
    button.type="button";
    button.onclick=async()=>{
@@ -294,6 +320,47 @@ E("request-type").onchange=E("request-status").onchange=()=>{requestPage=1;reque
 E("request-prev").onclick=()=>{if(requestPage>1){requestPage--;requestList()}};
 E("request-next").onclick=()=>{if(requestPage<requestLastPage){requestPage++;requestList()}};
 E("refresh-requests").onclick=()=>requestList();
+
+
+async function staffList(){
+ E("staff-list-status").textContent="Loading staff accounts...";
+ try{
+  const d=await api("/api/admin/staff");
+  E("staff-list-status").textContent=d.staff.length+" account(s)";
+  const area=E("staff-list");area.replaceChildren();
+  for(const member of d.staff){
+   const card=make("div",undefined,"staff-member");
+   const title=make("h3",member.username+" · "+(member.active?"Active":"Disabled"));
+   const role=make("select");for(const level of ["helper","moderator","admin"]){const opt=new Option(level[0].toUpperCase()+level.slice(1),level);role.add(opt)}
+   role.value=member.role;role.setAttribute("aria-label","Role for "+member.username);
+   const activeLabel=make("label","Active account");
+   const active=make("input");active.type="checkbox";active.checked=!!member.active;
+   activeLabel.prepend(active);
+   const password=make("input");password.type="password";password.minLength=14;password.placeholder="New password (optional)";password.setAttribute("aria-label","Reset password for "+member.username);
+   const save=make("button","Save changes");
+   save.onclick=async()=>{
+    if(!confirm("Update "+member.username+"? Their existing login sessions may be ended."))return;
+    const data={role:role.value,active:active.checked};
+    if(password.value)data.password=password.value;
+    try{await api("/api/admin/staff/"+member.id,{method:"PATCH",body:JSON.stringify(data)});await staffList();}
+    catch(err){alert(err.message)}
+   };
+   card.append(title,role,activeLabel,password,save);area.append(card);
+  }
+ }catch(err){E("staff-list-status").textContent=err.message+" — Install migration 0003 first."}
+}
+E("create-staff-form").onsubmit=async e=>{
+ e.preventDefault();
+ const status=E("staff-create-status");
+ const username=E("new-staff-name").value.trim(),password=E("new-staff-password").value,role=E("new-staff-role").value;
+ try{
+  await api("/api/admin/staff",{method:"POST",body:JSON.stringify({username,password,role})});
+  E("new-staff-password").value="";
+  status.textContent="Staff account created. Share its password privately.";
+  await staffList();
+ }catch(err){status.textContent=err.message}
+};
+E("reload-staff").onclick=()=>staffList();
 
 api("/api/admin/me").then(show).catch(()=>{});
 </script>
