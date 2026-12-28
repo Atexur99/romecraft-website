@@ -1,0 +1,79 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
+const root = "/assets/professions";
+const professions = [
+  { id: "agricultura", name: "Agricultura", role: "Farming", icons: [["farmer-sickle","Sickle"],["olives","Olives"],["flour","Flour"]], description: "Cultivate the land and help supply settlements with food. Agricultural estates, crops and milling are central to the planned profession." },
+  { id: "lignarius", name: "Lignarius", role: "Forestry", icons: [["iron-axe","Iron axe"],["oak-log-top","Timber"]], description: "Work with the forests and timber yards, providing the wood that supports construction and the daily life of settlements." },
+  { id: "metallarius", name: "Metallarius", role: "Mining", icons: [["iron-pickaxe","Iron pickaxe"],["iron-ore","Iron ore"],["coal","Coal"]], description: "Explore the role of mining in supplying settlements and artisans with raw materials." },
+  { id: "faber", name: "Faber", role: "Smithing", icons: [["iron-sword","Iron sword"],["iron-ingot","Iron ingot"],["flint-and-steel","Flint and steel"]], description: "The craft of working metal, from practical tools to equipment. Detailed production mechanics are still being developed." },
+  { id: "textor", name: "Textor", role: "Weaving", icons: [["linen-bundle","Linen bundle"],["white-wool","White wool"]], description: "A textile craft centered on fibers, cloth and clothing. Its detailed gameplay is still being designed." },
+  { id: "figulus", name: "Figulus", role: "Pottery", icons: [["pottery-vessel","Pottery vessel"],["clay","Clay"],["fired-brick","Fired brick"]], description: "The ceramic arts of the ancient world, from clay to everyday vessels and fired materials." },
+  { id: "coriarus", name: "Coriarus", role: "Leatherworking", icons: [["leather-bundle","Leather bundle"],["leather-hide","Animal hide"]], description: "The craft of preparing hides and working leather into useful goods." },
+  { id: "artes-generalis", name: "Artes Generalis", role: "Public crafting", icons: [["ancient-clay-tablet","Clay tablet"],["quill","Quill"]], description: "General crafts intended to be accessible to the wider community, without requiring a specialist profession." },
+];
+---
+<!doctype html>
+<html lang="en">
+<head><BaseHead title="Artes et Officia | RomeCraft II" description="Discover the professions and crafts envisioned for life in RomeCraft II." /></head>
+<body>
+<Header/>
+<main class="officia">
+  <section class="officia-hero" aria-labelledby="officia-title">
+    <img class="coin" src={root + "/decorations/denarius.png"} alt="" width="80" height="80" decoding="async"/>
+    <span class="eyebrow">ROMECRAFT II · CODEX ROMAE</span>
+    <h1 id="officia-title">Artes et Officia</h1>
+    <p>Discover your place in the ancient world.</p>
+  </section>
+  <div class="mosaic" aria-hidden="true"></div>
+  <section class="officia-content" aria-labelledby="profession-title">
+    <h2 id="profession-title">Professions</h2>
+    <p class="intro">From the fields to the workshops, the work of ordinary people gives life to the ancient world. Explore the professions envisioned for RomeCraft II.</p>
+    <div class="profession-grid">
+      {professions.map(p => (
+        <article class="profession-card" id={p.id}>
+          <div class="sprites">
+            {p.icons.map(([file,label]) => <img src={root + "/" + p.id + "/" + file + ".png"} alt={label} width="56" height="56" decoding="async"/>)}
+          </div>
+          <h3>{p.name}</h3>
+          <p class="role">{p.role}</p>
+          <p class="description">{p.description}</p>
+        </article>
+      ))}
+    </div>
+    <aside class="profession-note">
+      <strong>A world in development</strong>
+      <p>These professions represent the design direction for RomeCraft II. Availability, recipes and progression may change as development continues. The artwork illustrates each craft rather than confirming individual recipes or rewards.</p>
+    </aside>
+  </section>
+</main>
+<Footer/>
+</body>
+</html>
+<style>
+.officia{box-sizing:border-box;max-width:1048px;margin:0 auto;padding:32px 24px 52px;color:#ead9b8}
+.officia-hero{border:1px solid #89613a;background:linear-gradient(150deg,#39251b,#251a15);padding:32px 20px;text-align:center;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.officia-hero .coin{width:80px;height:80px;object-fit:contain;image-rendering:pixelated;display:block}
+.officia-hero .eyebrow{color:#c8a46f;font-size:11px;letter-spacing:2px}
+.officia h1,.officia h2,.officia h3{font-family:Georgia,"Times New Roman",serif;color:#efd19a;letter-spacing:normal;text-transform:none;line-height:1.16;margin:0}
+.officia h1{font-size:clamp(30px,5vw,52px);font-weight:400}
+.officia h2{font-size:clamp(23px,3vw,28px)}
+.officia-hero p{margin:2px 0;color:#d4c4ad;font-size:16px;line-height:1.5}
+.mosaic{height:12px;background-image:url("/assets/professions/decorations/mosaic.png");background-size:32px 32px;image-rendering:pixelated;border-radius:3px;margin:18px 0 26px}
+.officia-content .intro{color:#c8b9a5;max-width:780px;margin:10px 0 22px;line-height:1.6;font-size:15px}
+.profession-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.profession-card{min-width:0;border:1px solid #694b34;background:#2b201a;padding:16px;border-radius:8px;scroll-margin-top:110px}
+.sprites{display:flex;align-items:center;justify-content:flex-start;gap:5px;min-height:72px;flex-wrap:wrap;margin-bottom:8px}
+.sprites img{display:block;image-rendering:pixelated;object-fit:contain;width:clamp(38px,4.6vw,56px);height:clamp(38px,4.6vw,56px);max-width:none}
+.profession-card h3{font-size:21px}
+.profession-card .role{color:#d6ae70;font-size:13px;margin:6px 0 8px;line-height:1.4}
+.profession-card .description{font-size:14px;color:#c8b9a5;line-height:1.55;margin:0}
+.profession-note{border-left:2px solid #a9804b;margin-top:24px;padding:8px 14px;color:#d2bf9e}
+.profession-note strong{color:#efd19a;font-size:15px}
+.profession-note p{margin:6px 0;font-size:14px;line-height:1.5;color:#c8b9a5}
+@media(max-width:900px){.profession-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sprites img{width:56px;height:56px}}
+@media(max-width:480px){.officia{padding:20px 14px 36px}.officia-hero{padding:22px 12px}.officia-hero .coin{width:64px;height:64px}.profession-grid{gap:10px}.profession-card{padding:12px}.sprites{gap:3px;min-height:48px}.sprites img{width:36px;height:36px}.profession-card h3{font-size:18px;overflow-wrap:anywhere}.profession-card .description{font-size:13px}.officia-hero p{font-size:14px}}
+@media(max-width:340px){.profession-grid{grid-template-columns:1fr}.sprites img{width:48px;height:48px}}
+</style>
