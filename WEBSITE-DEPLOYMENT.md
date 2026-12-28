@@ -1,27 +1,27 @@
 # RomeCraft website deployment
 
-The website at the repository root is an Astro project; its Cloudflare Worker name is `romecraft-website` as configured in the root `wrangler.json`.
+The website lives in the repository root and uses the Astro framework. Its Cloudflare Worker is named `romecraft-website` in the root `wrangler.json`. This must be kept **separate** from `minecraft-data-api` in `worker/`.
 
-This is **distinct** from the player-data API Worker in `worker/` named `minecraft-data-api`.
+## Deploy the website in the Cloudflare browser
 
-## Deploy with Cloudflare Workers Builds (browser only)
-
-1. In Cloudflare, open the **romecraft-website** Worker (create it only if no such Worker exists).
+1. In Cloudflare Workers, select the existing `romecraft-website` Worker if it exists; otherwise create one with that name.
 2. Connect GitHub repository `Atexur99/romecraft-website`.
-3. Select the main branch after the changes have been reviewed and merged.
-4. Set root directory to the repository root (`/`).
-5. Set build command to `npm ci && npm run build`.
-6. Set deploy command to `npx wrangler deploy`.
-7. Attach `romecraft2.com` as a custom domain to **romecraft-website** (not to `minecraft-data-api`).
+3. Use `main` after the draft pull request has passed build checks and been merged.
+4. Root directory: repository root (`/`).
+5. Build command: `npm ci && npm run build`.
+6. Deploy command: `npx wrangler deploy`.
+7. Set the Worker custom domain to `romecraft2.com`.
 
-For the API Worker, use separate Cloudflare Builds settings (root directory `worker`, Worker name `minecraft-data-api`). Review `PLAYER-DATA-SETUP.md`.
+**API deployment is separate**: use the existing `minecraft-data-api` Worker, point its GitHub Builds root directory to `worker/`, and keep `api.romecraft2.com` and `panel.romecraft2.com` on that API Worker. See `PLAYER-DATA-SETUP.md`.
 
-The public site links to `panel.romecraft2.com`, which will only work after the admin Worker and its custom domain have been deployed and configured.
+Do not configure both Workers to claim the same domain. Neither deploying the website nor merging its GitHub changes initializes the D1 database.
 
 ## Editorial status
 
-The site intentionally presents RomeCraft as **in development**. It does not advertise a server IP, player count, Discord invitation, launch date, or online status until those have been confirmed.
+The public pages deliberately describe RomeCraft as **in development**. They do not advertise an unconfirmed IP address, opening date, Discord link, or online player counts.
 
-## Old blog template
+The old Astro blog content remains in `src/content/blog` as reference material but its individual template post route is removed. The `/blog` page is now a neutral Updates landing page.
 
-Existing blog template content is retained in `src/content/blog/` and the `src/pages/blog/` routes for now but removed from the main navigation. It can be replaced with actual server news later. Nothing here should be taken as a live deployment confirmation.
+## Verification
+
+The workflow `.github/workflows/check-website.yml` runs `npm ci`, builds Astro, and runs a Wrangler dry-run. It does not publish the website. A successful build still requires a correctly configured Cloudflare Worker and domain.
