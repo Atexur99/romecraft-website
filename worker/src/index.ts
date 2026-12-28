@@ -1,3 +1,4 @@
+// RomeCraft player-data API. Cloudflare Workers Builds deploys this source from the worker/ root directory.
 
 interface Env { PLAYER_DB:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string }
 const cookieName="rc_admin";
