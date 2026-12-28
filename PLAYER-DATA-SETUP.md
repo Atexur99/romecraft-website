@@ -1,0 +1,54 @@
+# RomeCraft Player Data — Browser-only deployment
+
+This repository also contains an Astro website at its root. **Do not change the root website's deployment configuration to deploy the player API.** The player API is a separate Cloudflare Worker in `worker/`; the Minecraft plugin is in `paper-plugin/`.
+
+## Existing Cloudflare resources
+- Worker: `minecraft-data-api`
+- D1 database: `minecraft-player-data`
+- Worker D1 binding: `PLAYER_DB`
+- Database ID: `54c5cd70-3d63-4920-b67c-850085ab20f1`
+- API: `api.romecraft2.com`
+- Desired second Worker domain: `panel.romecraft2.com`
+
+## Database (Cloudflare browser dashboard)
+In Cloudflare > Storage & databases > D1 > `minecraft-player-data` > Console, paste and run the SQL from `worker/migrations/0001_initial.sql` once. Back up any preexisting data before schema changes. The script creates tables if absent. It does not delete rows.
+
+## Worker secrets
+In Cloudflare > Workers & Pages > `minecraft-data-api` > Settings > Variables and Secrets, add **encrypted Secrets** named:
+- `ADMIN_PASSWORD`: unique strong login password.
+- `GAME_SERVER_TOKEN`: a separate long, random token for the Minecraft plugin.
+
+Do not commit tokens or passwords to GitHub. This repository is public.
+
+## Deploy from GitHub
+Connect this repository to the **existing** `minecraft-data-api` Worker through Cloudflare Workers Builds.
+- Root directory: `worker`
+- Build command: `npm install && npm run typecheck`
+- Deploy command: `npx wrangler deploy`
+
+Do not connect the repository root to this Worker; that would use the Astro website's `wrangler.json` instead.
+
+Attach `panel.romecraft2.com` as a second custom domain for the **same** Worker. The Worker serves its dashboard at `/` and API at `/api/*`. Open `https://panel.romecraft2.com/` to log in, or use the existing API domain as the dashboard URL until the panel domain is available.
+
+## Paper plugin (GitHub Actions)
+GitHub Actions automatically builds Java 21 plugin code when `paper-plugin/` changes. Open the repository > Actions > **Build Paper plugin** > most recent successful run > Artifacts > `RomeCraftPlayerData`. Download the artifact ZIP and extract `romecraft-player-data-1.0.0.jar` into your Paper server's `plugins/` directory.
+
+Start the Minecraft server once to create `plugins/RomeCraftPlayerData/config.yml`. Set `api.server-token` to the same secret value as `GAME_SERVER_TOKEN`, then restart. The game server makes outgoing HTTPS requests to Cloudflare; your laptop is not involved.
+
+## PlaceholderAPI
+If PlaceholderAPI is installed, use:
+- `%romecraft_name%`
+- `%romecraft_uuid%`
+- `%romecraft_field_class%` for custom key `class`.
+
+Placeholders are served from the in-memory cache after player join or `/rcdata sync` (they do not trigger per-placeholder network requests).
+
+## API contract
+Admin cookie routes: `POST /api/admin/login`, `GET /api/admin/me`, `POST /api/admin/logout`, `GET /api/admin/players?search=`, `GET /api/admin/players/:uuid`, `PUT /api/admin/players/:uuid/profile`, `PUT/DELETE /api/admin/players/:uuid/fields/:key`.
+
+Server bearer-token routes: `POST /api/v1/server/players/upsert`, `GET/PATCH /api/v1/server/players/:uuid`, `PUT/DELETE /api/v1/server/players/:uuid/fields/:key`.
+
+`GET /api/health` is public.
+
+## Caveats
+This is initial integration code, not yet production-verified on your Cloudflare account or your Paper server. Test authentication and backups before entering real player data. Admin writes are cloud-authoritative; the Paper plugin refreshes its cache on join or manual sync. This version does not yet include Nexo, MythicMobs, or Typewriter adapters.

@@ -1,50 +1,56 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
+const pillars = [
+  { number: "01", icon: "⌘", title: "Persistent player identity", body: "Profiles and custom data designed to follow you through the server experience." },
+  { number: "02", icon: "◇", title: "Custom progression", body: "A foundation for attributes, roles, and server-driven progression systems." },
+  { number: "03", icon: "⛨", title: "Connected systems", body: "A modular approach to bringing Minecraft gameplay plugins and custom tools together." },
+];
 ---
-
 <!doctype html>
 <html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to build
-				a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to <a href="https://docs.astro.build/"
-					>read the docs
-				</a> or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out <a
-					href="https://github.com/Charca/astro-blog-template"
-					>astro-blog-template
-				</a> by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
+  <head><BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} /></head>
+  <body>
+    <Header />
+    <main>
+      <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <span class="eyebrow"><span class="signal"></span> A NEW WORLD IS TAKING SHAPE</span>
+          <h1>Build your story.<br /><span class="gradient-type">Leave your legacy.</span></h1>
+          <p class="hero-copy">Welcome to <strong>RomeCraft</strong> — a Minecraft server project centered on player identity, custom progression, and a world that remembers the people who shape it.</p>
+          <div class="hero-actions"><a class="button primary" href="#systems">Explore the project <span aria-hidden="true">↗</span></a><a class="button secondary" href="/about">Learn about RomeCraft</a></div>
+          <p class="hero-note">We're building the foundation. Server access details will be published when they're ready.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="halo halo-1"></div><div class="halo halo-2"></div><div class="floating-frame"><div class="frame-core"><span>R</span></div></div>
+          <span class="float-chip chip-top">PLAYER DATA <span>●</span></span>
+          <span class="float-chip chip-bottom">WORLD SYSTEMS <span>◆</span></span>
+        </div>
+      </section>
+
+      <section id="systems" class="section systems">
+        <div class="section-heading"><span class="eyebrow">THE FOUNDATION</span><h2>One world. Many possibilities.</h2><p>Our focus is building a connected experience, starting with the systems that make each player's journey feel like their own.</p></div>
+        <div class="feature-grid">{pillars.map(p => <article class="feature-card"><div class="feature-head"><span>{p.number} / SYSTEM</span><span class="feature-symbol" aria-hidden="true">{p.icon}</span></div><h3>{p.title}</h3><p>{p.body}</p></article>)}</div>
+      </section>
+
+      <section class="section bridge">
+        <div class="bridge-copy"><span class="eyebrow">BEHIND THE SCENES</span><h2>The technology behind the world.</h2><p>RomeCraft is developing a centralized player-data platform built around a Cloudflare API, persistent database, and a Minecraft Paper integration. The goal is to make custom server features easier to build, manage, and connect.</p><a class="text-link" href="/about">More about the project <span aria-hidden="true">↗</span></a></div>
+        <div class="systems-map" aria-label="Project architecture">
+          <div class="system-node"><span class="node-icon">▣</span><div><strong>Minecraft</strong><small>Player experience</small></div></div>
+          <div class="link-line" aria-hidden="true"><span>↓</span></div>
+          <div class="system-node standout"><span class="node-icon">⌘</span><div><strong>RomeCraft API</strong><small>Connected services</small></div></div>
+          <div class="link-line" aria-hidden="true"><span>↓</span></div>
+          <div class="system-node"><span class="node-icon">▤</span><div><strong>Player database</strong><small>Persistent profiles</small></div></div>
+        </div>
+      </section>
+
+      <section class="section closing">
+        <span class="eyebrow">THE JOURNEY STARTS HERE</span><h2>A new chapter is being built.</h2><p>RomeCraft is a work in progress. Check back for updates as the server and its systems come together.</p><a class="button primary" href="/about">Discover RomeCraft ↗</a>
+      </section>
+    </main>
+    <Footer />
+  </body>
 </html>
