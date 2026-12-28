@@ -32,7 +32,6 @@ input{width:100%;min-width:0}button{cursor:pointer}button:hover:not(:disabled){b
 @media(max-width:540px){header{padding:16px}main{padding:20px 12px}.filters{grid-template-columns:1fr}.field{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr}.card{padding:16px}}
 .staff-tabs{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:22px;border-bottom:1px solid var(--stroke);padding-bottom:15px}.staff-tabs button{font-weight:700}.staff-tabs button.selected{border-color:var(--gold);background:#413125;color:#f5d9a6}
 .request-overview{display:flex;justify-content:space-between;gap:12px;align-items:center}.request-field{padding:13px 0;border-bottom:1px solid var(--stroke)}.request-field strong{display:block;color:#e9cead;font-size:13px;margin-bottom:5px}.request-field p{margin:0;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}.review-buttons{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}.review-buttons button{font-size:13px}.card textarea{display:block;width:100%;resize:vertical;background:#0e192a;border:1px solid #51637b;border-radius:7px;color:var(--ink);padding:10px;font:inherit;margin-top:6px}
-.owner-website-card{max-width:680px}.owner-website-card .staff-form{margin-top:18px;max-width:490px}.owner-website-card a{font-weight:700}.owner-website-card .fine{margin:8px 0}
 </style>
 </head>
 <body>
@@ -43,21 +42,7 @@ input{width:100%;min-width:0}button{cursor:pointer}button:hover:not(:disabled){b
 <form id="login-form"><label for="staff-username">Staff username (leave blank for owner login)</label><input id="staff-username" type="text" maxlength="32" autocomplete="username" placeholder="Staff username or blank for Owner"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><p><button type="submit" class="primary">Sign in</button></p><p id="login-error" class="error" role="alert"></p></form>
 </section>
 <section id="app" class="hidden">
-<div class="staff-tabs" role="tablist" aria-label="Staff sections"><button type="button" id="tab-requests" role="tab" aria-selected="true" class="selected">Applications & requests <span id="pending-badge"></span></button><button type="button" id="tab-players" role="tab" aria-selected="false">Player directory</button><button type="button" id="tab-staff" role="tab" aria-selected="false" class="hidden">Manage Staff</button><button type="button" id="tab-owner-website" role="tab" aria-selected="false" class="hidden">My Website Account</button></div>
-<section id="owner-website-view" class="hidden" aria-label="Owner website account setup">
-<article class="card owner-website-card"><h1>Atexur · Website account</h1>
-<p class="muted">You are signed in as the primary RomeCraft II owner. Set a separate password for your Atexur account on the main website. You will not need to register again or enter your Cloudflare owner password.</p>
-<form id="owner-website-form" class="staff-form">
-<label for="owner-website-password">New Atexur website password (14–256 characters)</label>
-<input id="owner-website-password" type="password" minlength="14" maxlength="256" autocomplete="new-password" required placeholder="Choose a unique website password">
-<label for="owner-website-confirm">Confirm website password</label>
-<input id="owner-website-confirm" type="password" minlength="14" maxlength="256" autocomplete="new-password" required placeholder="Repeat your new website password">
-<button class="primary" type="submit" id="owner-website-submit">Set Atexur website password</button>
-<p id="owner-website-status" role="status" aria-live="polite" class="fine muted"></p>
-</form>
-<p class="fine muted">This creates the account if needed, or resets its website password if it exists. Any existing verified Discord connection is preserved, and previous website sessions are signed out. Staff Portal credentials do not change.</p>
-<p><a href="https://romecraft2.com/account">↗ Go to RomeCraft II website login</a></p>
-</article></section>
+<div class="staff-tabs" role="tablist" aria-label="Staff sections"><button type="button" id="tab-requests" role="tab" aria-selected="true" class="selected">Applications & requests <span id="pending-badge"></span></button><button type="button" id="tab-players" role="tab" aria-selected="false">Player directory</button><button type="button" id="tab-staff" role="tab" aria-selected="false" class="hidden">Manage Staff</button></div>
 <section id="staff-view" class="hidden"><div class="topbar"><div><h1>Staff accounts</h1><p class="muted">Owner-only tools. Create staff access with individual passwords and assign each account a role.</p></div><button id="reload-staff" type="button">↻ Refresh accounts</button></div>
 <div class="workspace"><aside class="card"><h2>Create staff account</h2>
 <form id="create-staff-form" class="staff-form">
@@ -119,7 +104,6 @@ async function show(identity){
  currentPermissions=identity.permissions||{};
  currentRole=identity.role||"owner";
  E("tab-staff").classList.toggle("hidden",!currentPermissions.manageStaff);
- E("tab-owner-website").classList.toggle("hidden",!currentPermissions.configureWebsiteOwner);
  E("tab-players").classList.toggle("hidden",!currentPermissions.viewPlayers);
  if(!currentPermissions.reviewAll){E("request-type").value="support";E("request-type").disabled=true;}
  E("login").classList.add("hidden");
@@ -253,8 +237,7 @@ let requestPage=1,requestLastPage=1,selectedRequest=0,requestCounter=0;
 function toggleSection(which){
  if(which==="staff"&&!currentPermissions.manageStaff)return;
  if(which==="players"&&!currentPermissions.viewPlayers)return;
- if(which==="owner-website"&&!currentPermissions.configureWebsiteOwner)return;
- for(const [key,view] of [["requests","requests-view"],["players","players-view"],["staff","staff-view"],["owner-website","owner-website-view"]]){
+ for(const [key,view] of [["requests","requests-view"],["players","players-view"],["staff","staff-view"]]){
   const active=which===key;
   E(view).classList.toggle("hidden",!active);
   const tab=E("tab-"+key);
@@ -268,22 +251,6 @@ function toggleSection(which){
 E("tab-requests").onclick=()=>toggleSection("requests");
 E("tab-players").onclick=()=>toggleSection("players");
 E("tab-staff").onclick=()=>toggleSection("staff");
-E("tab-owner-website").onclick=()=>toggleSection("owner-website");
-E("owner-website-form").onsubmit=async event=>{
- event.preventDefault();
- const pass=E("owner-website-password"),confirm=E("owner-website-confirm");
- const status=E("owner-website-status"),submit=E("owner-website-submit");
- status.textContent="";
- if(pass.value!==confirm.value){status.textContent="Passwords do not match.";return;}
- if(pass.value.length<14||pass.value.length>256){status.textContent="Password must have 14–256 characters.";return;}
- submit.disabled=true;
- try{
-  await api("/api/admin/owner-website-account",{method:"POST",body:JSON.stringify({password:pass.value})});
-  E("owner-website-form").reset();
-  status.textContent="Atexur website account is ready! Go to romecraft2.com/account and log in as Atexur with this new website password.";
- }catch(err){status.textContent=err.message||"Could not set website credentials.";}
- finally{submit.disabled=false;}
-};
 async function requestList(){
  const version=++requestCounter;
  E("request-message").textContent="Loading requests...";
