@@ -240,7 +240,7 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
   if(path.startsWith("/api/")){
    if(method==="OPTIONS"&&path.startsWith("/api/public/"))return new Response(null,{status:204,headers:publicCors(request)});
    if(!["GET","POST","PUT","PATCH","DELETE"].includes(method))return error("Method not allowed",405);
-   if(!csrfSafe(request))return error("Origin not allowed",403);
+   if(!path.startsWith("/api/public/")&&!csrfSafe(request))return error("Origin not allowed",403);
    if(path==="/api/health"&&method==="GET")return success({service:"minecraft-data-api"});
    if(path.startsWith("/api/public/"))return withPublicCors(await publicRoute(request,env,path,method),request);
    if(path.startsWith("/api/admin/"))return await authRoute(request,env,path,method);
