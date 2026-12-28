@@ -10,10 +10,10 @@ import Footer from "../components/Footer.astro";
 <div id="account-loading" hidden><h2>Checking account…</h2></div>
 <div id="account-guest">
 <span class="eyebrow">CIVIS · MEMBER ACCESS</span><h2 id="auth-title">Log in to RomeCraft II</h2>
-<p>Your website account is separate from Discord. You only need Discord when linking it for the first time.</p>
+<p>Your website account is separate from Discord. You only need Discord when linking it for the first time. The reserved Atexur account signs in using the existing owner password; select Log in, not Create account.</p>
 <form id="auth-form" class="account-form">
 <label for="auth-name">Website username</label><input id="auth-name" required pattern="[A-Za-z0-9_.-]{3,24}" minlength="3" maxlength="24" autocomplete="username" placeholder="Choose your RomeCraft II username"/>
-<label for="auth-password">Password</label><input id="auth-password" type="password" required minlength="14" maxlength="256" autocomplete="current-password" placeholder="14 or more characters"/>
+<label for="auth-password">Password</label><input id="auth-password" type="password" required maxlength="256" autocomplete="current-password" placeholder="Your website password"/>
 <button type="submit" class="account-action" id="auth-submit">Log in</button>
 </form>
 <button type="button" id="auth-switch" class="account-text-button">New here? Create an account</button>
@@ -28,6 +28,7 @@ import Footer from "../components/Footer.astro";
 <div id="discord-unlinked" hidden><p class="account-note">Connect your existing Discord identity once using Mercurius. This verifies which Discord account will receive the Whitelisted role after application approval.</p><a class="account-discord-link" href="https://api.romecraft2.com/api/public/discord/start">✦ Verify Discord with Mercurius ↗</a></div>
 <hr/>
 <h3>Security settings</h3>
+<p id="password-owner-note" hidden class="account-note">The Atexur account uses the existing Cloudflare owner password. Change it through the Cloudflare Worker secret, not here.</p>
 <form id="password-form" class="account-form">
 <label for="current-password">Current website password</label><input id="current-password" type="password" required autocomplete="current-password"/>
 <label for="new-password">New website password</label><input id="new-password" type="password" minlength="14" maxlength="256" required autocomplete="new-password"/>
@@ -73,9 +74,11 @@ import Footer from "../components/Footer.astro";
   el("discord-state").textContent=account.discord?"✓ Verified":"Not yet linked";
   el("discord-linked").hidden=!account.discord;el("discord-unlinked").hidden=!!account.discord;
   if(account.discord){el("discord-name").textContent="@"+account.discord.username;el("discord-id").textContent=account.discord.id;}
+  const owner=account.username.toLowerCase()==="atexur";el("password-form").hidden=owner;
+  el("password-owner-note").hidden=!owner;
  }
  async function refresh(){try{const d=await api("/api/public/account/me");render(d.account||null);el("account-error").textContent="";}catch(err){render(null);el("account-error").textContent="Account service unavailable: "+err.message+". You can still view the login form; registration and sign-in require the updated Cloudflare Worker and migration 0005.";}}
- function switchMode(){create=!create;el("auth-title").textContent=create?"Create your RomeCraft II account":"Log in to RomeCraft II";el("auth-submit").textContent=create?"Create account":"Log in";el("auth-switch").textContent=create?"Already have an account? Log in":"New here? Create an account";el("auth-password").autocomplete=create?"new-password":"current-password";el("auth-feedback").textContent="";}
+ function switchMode(){create=!create;el("auth-password").minLength=create?14:0;el("auth-title").textContent=create?"Create your RomeCraft II account":"Log in to RomeCraft II";el("auth-submit").textContent=create?"Create account":"Log in";el("auth-switch").textContent=create?"Already have an account? Log in":"New here? Create an account";el("auth-password").autocomplete=create?"new-password":"current-password";el("auth-password").placeholder=create?"14 or more characters":"Your website password";el("auth-feedback").textContent="";}
  el("auth-switch").onclick=switchMode;
  el("auth-form").onsubmit=async e=>{
   e.preventDefault();el("auth-feedback").textContent="";
