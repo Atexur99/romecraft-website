@@ -8,14 +8,16 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: worker
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install
-      - run: npm run typecheck
-      - run: npx wrangler deploy --dry-run
+      - name: Install API dependencies
+        run: cd worker && npm install
+      - name: Typecheck player-data Worker
+        run: cd worker && npm run typecheck
+      - name: Validate API Worker deployment
+        run: cd worker && npx wrangler deploy --config ./wrangler.jsonc --dry-run
