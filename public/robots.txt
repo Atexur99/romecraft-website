@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://romecraft2.com/sitemap-index.xml
+Sitemap: https://romecraft2.com/image-sitemap.xml
