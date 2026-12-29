@@ -149,23 +149,107 @@ final class PlayerDataGui implements Listener, CommandExecutor {
    p.openInventory(m.inv);
   });
  }
+ private static JsonObject object(JsonObject parent,String key){
+  JsonElement value=parent==null?null:parent.get(key);
+  return value!=null&&value.isJsonObject()?value.getAsJsonObject():new JsonObject();
+ }
+ private static String label(String key){
+  String s=clean(key.substring(key.lastIndexOf(':')+1)).replace('_',' ').replace('-',' ');
+  if(s.isBlank())return "Unknown";
+  StringJoiner result=new StringJoiner(" ");
+  for(String word:s.split(" +"))if(!word.isEmpty())result.add(Character.toUpperCase(word.charAt(0))+word.substring(1));
+  return result.toString();
+ }
+ private static String display(JsonObject obj,String key,String empty){
+  JsonElement e=obj.get(key);
+  if(e==null)return "Not synced";
+  if(e.isJsonNull())return empty;
+  if(!e.isJsonPrimitive())return "Not available";
+  String s=clean(e.getAsString());return s.isBlank()?empty:s;
+ }
+ private static String number(JsonObject obj,String key){
+  JsonElement e=obj.get(key);
+  if(e==null||!e.isJsonPrimitive()||!e.getAsJsonPrimitive().isNumber())return "Not synced";
+  try{return new java.text.DecimalFormat("#,##0.##",java.text.DecimalFormatSymbols.getInstance(Locale.US)).format(e.getAsBigDecimal());}
+  catch(NumberFormatException ex){return "Not available";}
+ }
+ private static String ranks(JsonObject obj,String key){
+  JsonElement e=obj.get(key);if(e==null)return "Not synced";if(e.isJsonNull())return "None";
+  if(e.isJsonPrimitive())return label(e.getAsString());
+  if(!e.isJsonArray())return "Not available";
+  StringJoiner out=new StringJoiner(", ");for(JsonElement rank:e.getAsJsonArray())if(rank.isJsonPrimitive())out.add(label(rank.getAsString()));
+  return out.length()==0?"None":out.toString();
+ }
+ private static List<String> detail(String value,String description,boolean action){
+  List<String> lore=new ArrayList<>();lore.add("");
+  lore.addAll(lines(value));lore.add("");lore.add("§8"+description);
+  if(action)lore.add("§eClick to explore →");return lore;
+ }
+ private void dossierItem(Menu m,int slot,String id,Material material,String name,List<String> lore,Runnable action){
+  ItemStack stack=m.themed?nexoButton("rc_profile_"+id):null;
+  if(stack==null)stack=new ItemStack(material);stack.setAmount(1);
+  var meta=stack.getItemMeta();
+  meta.displayName(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(name).decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC,false));
+  meta.lore(lore.stream().map(s->net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(s).decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC,false)).toList());
+  meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES,ItemFlag.HIDE_ADDITIONAL_TOOLTIP);stack.setItemMeta(meta);
+  m.inv.setItem(slot,stack);if(action!=null)m.actions.put(slot,action);
+ }
+ private void profileFrame(Menu m,Player p){
+  if(!m.themed)for(int i=0;i<54;i++)if(i<9||i>=45||i%9==0||i%9==8)
+   item(m,i,(i==0||i==8||i==45||i==53)?Material.RED_STAINED_GLASS_PANE:Material.BROWN_STAINED_GLASS_PANE," ",List.of(),null);
+  button(m,49,"close",Material.BARRIER,"§cClose",List.of(),p::closeInventory);
+ }
  private void profile(Player p,String id,Query back,boolean force){
   load(p,"/api/v1/server/players/"+id,force,data->{
-   JsonObject row=data.getAsJsonObject("player"),fields=row.getAsJsonObject("fields");
-   Menu m=menu(p,"§6Profile: "+clean(val(row,"username")),true);frame(m,p);
-   item(m,13,Material.PLAYER_HEAD,"§6Identity",List.of("§7"+clean(val(row,"username")),"§7"+id,Bukkit.getPlayer(UUID.fromString(id))!=null?"§aOnline":"§7Offline"),null);
-   item(m,20,Material.SHIELD,"§6Permissions",lines(val(fields,"permissions.primary_group")),null);
-   item(m,22,Material.CLOCK,"§6Activity",List.of("§7First seen: "+val(row,"firstSeen"),"§7Last seen: "+val(row,"lastSeen")),null);
-   item(m,24,Material.WRITABLE_BOOK,"§6Custom fields ("+fields.size()+")",List.of("§7Click to browse"),()->fields(p,id,back,fields,0));
-   if(allowed(p,"history"))item(m,31,Material.BOOK,"§6History",List.of("§7Recent changes"),()->history(p,id,back));
+   JsonObject row=data.getAsJsonObject("player"),fields=object(row,"fields");
+   JsonObject town=object(fields,"integration.towny"),eco=object(fields,"integration.economy"),skills=object(fields,"integration.skills"),lp=object(fields,"integration.luckperms");
+   Menu m=menu(p,"§6Citizen Record §8| §7"+clean(val(row,"username")),true);profileFrame(m,p);
+   ItemStack skull=new ItemStack(Material.PLAYER_HEAD);SkullMeta meta=(SkullMeta)skull.getItemMeta();
+   meta.setOwningPlayer(Bukkit.getOfflinePlayer(UUID.fromString(id)));meta.setDisplayName("§6§l"+clean(val(row,"username")));
+   meta.setLore(List.of(Bukkit.getPlayer(UUID.fromString(id))!=null?"§a● Online":"§7● Offline","§8Citizen record"));skull.setItemMeta(meta);m.inv.setItem(4,skull);
+   dossierItem(m,10,"town",Material.BRICKS,"§6§l"+display(town,"town","No town"),detail("Town rank: "+ranks(town,"town_ranks"),"Residence • Towny",false),null);
+   dossierItem(m,12,"nation",Material.RED_BANNER,"§6§l"+display(town,"nation","No nation"),detail("Nation rank: "+ranks(town,"nation_ranks"),"Allegiance • Towny",false),null);
+   dossierItem(m,14,"treasury",Material.GOLD_INGOT,"§e§l"+number(eco,"balance"),detail(display(eco,"currency","Currency"),"Personal treasury • Vault",false),null);
+   dossierItem(m,16,"power",Material.NETHER_STAR,"§6§lSkill power: "+number(skills,"power"),detail(object(skills,"levels").size()+" recorded skills","Progression • AuraSkills",true),()->skillPage(p,id,back,skills,0));
+   dossierItem(m,20,"rank",Material.SHIELD,"§6§l"+label(display(fields,"permissions.primary_group","None")),List.of("","§7Prefix: "+display(lp,"prefix","None"),"§7Suffix: "+display(lp,"suffix","None"),"","§8Standing • LuckPerms"),null);
+   dossierItem(m,22,"skills",Material.IRON_SWORD,"§6§lProfessions & skills",detail("Browse individual levels and XP","AuraSkills",true),()->skillPage(p,id,back,skills,0));
+   dossierItem(m,24,"activity",Material.CLOCK,"§6§lActivity",List.of("","§7First seen: "+clean(val(row,"firstSeen")),"§7Last seen: "+clean(val(row,"lastSeen")),"","§8Recorded server activity"),null);
+   dossierItem(m,38,"records",Material.WRITABLE_BOOK,"§7Administrative records",detail("Raw synchronized and custom fields","Advanced data",true),()->fields(p,id,back,fields,0));
+   if(allowed(p,"history"))dossierItem(m,42,"history",Material.BOOK,"§7Audit history",detail("Browse recent changes","Staff records",true),()->history(p,id,back));
    button(m,45,"back",Material.ARROW,"§6Directory",List.of(),()->directory(p,back,false,false));
-   if(allowed(p,"refresh"))button(m,53,"refresh",Material.CLOCK,"§6Refresh",List.of(),()->profile(p,id,back,true));
+   if(allowed(p,"refresh"))button(m,53,"refresh",Material.CLOCK,"§6Refresh",List.of("§7Reload saved server data"),()->profile(p,id,back,true));
    p.openInventory(m.inv);
   });
  }
+ private static Material skillIcon(String key){
+  return switch(key.substring(key.lastIndexOf(':')+1).toLowerCase(Locale.ROOT)){
+   case "farming" -> Material.WHEAT;case "foraging" -> Material.IRON_AXE;
+   case "mining" -> Material.IRON_PICKAXE;case "fishing" -> Material.FISHING_ROD;
+   case "archery" -> Material.BOW;case "fighting" -> Material.IRON_SWORD;
+   case "defense" -> Material.SHIELD;case "alchemy" -> Material.BREWING_STAND;
+   case "enchanting" -> Material.ENCHANTED_BOOK;case "agility" -> Material.LEATHER_BOOTS;
+   case "excavation" -> Material.IRON_SHOVEL;case "forging" -> Material.ANVIL;
+   default -> Material.BOOK;
+  };
+ }
+ private void skillPage(Player p,String id,Query back,JsonObject skills,int page){
+  // Dedicated vanilla title: the profile glyph is not a skills-page background.
+  Menu m=new Menu("§6Professions & Skills");profileFrame(m,p);
+  JsonObject levels=object(skills,"levels");List<String> keys=new ArrayList<>(levels.keySet());keys.sort(String.CASE_INSENSITIVE_ORDER);
+  dossierItem(m,4,"power",Material.NETHER_STAR,"§6§lTotal power: "+number(skills,"power"),List.of("§7Page "+(page+1)+" / "+Math.max(1,(keys.size()+27)/28)),null);
+  for(int i=0;i<SLOTS.length&&page*28+i<keys.size();i++){
+   String key=keys.get(page*28+i);JsonObject entry=object(levels,key);
+   dossierItem(m,SLOTS[i],"skill",skillIcon(key),"§6§l"+label(key)+" §8• §eLv. "+number(entry,"level"),List.of("","§7Experience: §f"+number(entry,"xp")+" XP","§8AuraSkills"),null);
+  }
+  if(keys.isEmpty())dossierItem(m,22,"empty",Material.PAPER,"§7No skill data synchronized",List.of("§7Try refreshing the profile later."),null);
+  button(m,47,"back",Material.ARROW,"§6Back to citizen record",List.of(),()->profile(p,id,back,false));
+  if(page>0)button(m,45,"previous",Material.ARROW,"§6Previous",List.of(),()->skillPage(p,id,back,skills,page-1));
+  if((page+1)*28<keys.size())button(m,53,"next",Material.ARROW,"§6Next",List.of(),()->skillPage(p,id,back,skills,page+1));
+  p.openInventory(m.inv);
+ }
  private void fields(Player p,String id,Query back,JsonObject fields,int page){
   List<String> keys=new ArrayList<>(fields.keySet());Collections.sort(keys);
-  Menu m=menu(p,"§6Custom Fields",true);frame(m,p);
+  Menu m=new Menu("§6Administrative Records");profileFrame(m,p);
   for(int i=0;i<SLOTS.length&&page*28+i<keys.size();i++){String key=keys.get(page*28+i);item(m,SLOTS[i],Material.PAPER,"§6"+clean(key),lines(val(fields,key)),null);}
   button(m,4,"back",Material.BOOK,"§6Back to profile",List.of(),()->profile(p,id,back,false));
   if(page>0)button(m,45,"previous",Material.ARROW,"§6Previous",List.of(),()->fields(p,id,back,fields,page-1));
@@ -178,7 +262,7 @@ final class PlayerDataGui implements Listener, CommandExecutor {
  }
  private void historyPage(Player p,String id,Query back,JsonArray rows,int page){
   if(!allowed(p,"history")){p.closeInventory();return;}
-  Menu m=menu(p,"§6Player History",true);frame(m,p);
+  Menu m=new Menu("§6Player History");profileFrame(m,p);
   for(int i=0;i<SLOTS.length&&page*28+i<rows.size();i++){JsonObject row=rows.get(page*28+i).getAsJsonObject();item(m,SLOTS[i],Material.PAPER,"§6"+clean(val(row,"action")),List.of("§7Actor: "+clean(val(row,"actor")),"§7Field: "+clean(val(row,"field_key")),"§7"+clean(val(row,"created_at"))),null);}
   button(m,4,"back",Material.BOOK,"§6Back to profile",List.of(),()->profile(p,id,back,false));
   if(page>0)button(m,45,"previous",Material.ARROW,"§6Previous",List.of(),()->historyPage(p,id,back,rows,page-1));
