@@ -2,7 +2,7 @@ import {accountRoute,currentAccount,configureOwnerWebsiteAccount} from "./accoun
 import {oauthReady,roleReady,getDiscordIdentity,discordPublicRoute,grantRoleForRequest,grantWhitelistedRole} from "./discord";
 // RomeCraft player-data API; Cloudflare deploys the worker/ directory with a committed npm lockfile.
 
-interface Env { PLAYER_DB:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string; PUBLIC_REQUESTS_ENABLED?:string; DISCORD_CLIENT_ID?:string; DISCORD_CLIENT_SECRET?:string; DISCORD_BOT_TOKEN?:string; DISCORD_ROLE_ASSIGNMENT_ENABLED?:string }
+interface Env { PLAYER_DB:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string; CURATOR_READ_TOKEN?:string; PUBLIC_REQUESTS_ENABLED?:string; DISCORD_CLIENT_ID?:string; DISCORD_CLIENT_SECRET?:string; DISCORD_BOT_TOKEN?:string; DISCORD_ROLE_ASSIGNMENT_ENABLED?:string }
 const cookieName="rc_admin";
 const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const keyPattern=/^[A-Za-z0-9_.-]{1,64}$/;
@@ -403,6 +403,21 @@ function authRoute(r:Request,e:Env,path:string,method:string){
 }
 async function serverRoute(r:Request,e:Env,path:string,method:string){
  if(!gameServer(r,e))return error("Unauthorized",401);
+ if(path==="/api/v1/server/plugin-inventory"&&method==="POST"){
+  const raw=await r.text();
+  if(raw.length>160000)return error("Inventory too large",413);
+  let d:any;try{d=JSON.parse(raw)}catch{return error("Invalid JSON")}
+  const text=(v:unknown,max:number):v is string=>typeof v==="string"&&v.trim().length>0&&v.length<=max&&!/[\x00-\x1f\x7f]/.test(v);
+  if(!d||!text(d.minecraft,80)||!text(d.paper,200)||!Array.isArray(d.plugins)||d.plugins.length>300)return error("Invalid inventory");
+  const names=new Set<string>(),plugins=[];
+  for(const p of d.plugins){
+   if(!p||!text(p.name,80)||!text(p.version,120)||typeof p.enabled!=="boolean"||!Array.isArray(p.dependencies)||p.dependencies.length>100||p.dependencies.some((v:unknown)=>!text(v,80))||names.has(p.name.toLowerCase()))return error("Invalid plugin inventory entry");
+   names.add(p.name.toLowerCase());plugins.push({name:p.name,version:p.version,enabled:p.enabled,dependencies:p.dependencies});
+  }
+  const receivedAt=now();
+  await e.PLAYER_DB.prepare("INSERT INTO server_plugin_inventory(id,received_at,minecraft,paper,plugins_json) VALUES(1,?,?,?,?) ON CONFLICT(id) DO UPDATE SET received_at=excluded.received_at,minecraft=excluded.minecraft,paper=excluded.paper,plugins_json=excluded.plugins_json").bind(receivedAt,d.minecraft,d.paper,JSON.stringify(plugins)).run();
+  return success({receivedAt,pluginCount:plugins.length});
+ }
  if(path==="/api/v1/server/players"&&method==="GET"){
   const params=new URL(r.url).searchParams;
   const q=(params.get("search")||"").trim().slice(0,64);
@@ -476,6 +491,12 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
    if(method==="OPTIONS"&&path.startsWith("/api/public/"))return new Response(null,{status:204,headers:publicCors(request)});
    if(!["GET","POST","PUT","PATCH","DELETE"].includes(method))return error("Method not allowed",405);
    if(!path.startsWith("/api/public/")&&!csrfSafe(request))return error("Origin not allowed",403);
+   if(path==="/api/v1/curator/inventory"&&method==="GET"){
+    if(!env.CURATOR_READ_TOKEN||env.CURATOR_READ_TOKEN===env.GAME_SERVER_TOKEN||!compare(request.headers.get("Authorization")||"","Bearer "+env.CURATOR_READ_TOKEN))return error("Unauthorized",401);
+    const row=await env.PLAYER_DB.prepare("SELECT received_at,minecraft,paper,plugins_json FROM server_plugin_inventory WHERE id=1").first<{received_at:string; minecraft:string;paper:string;plugins_json:string}>();
+    if(!row)return error("No inventory received",404);
+    return success({receivedAt:row.received_at,minecraft:row.minecraft,paper:row.paper,plugins:JSON.parse(row.plugins_json)});
+   }
    if(path==="/api/health"&&method==="GET")return success({service:"minecraft-data-api"});
    if(path.startsWith("/api/public/account/"))return withPublicCors(await accountRoute(request,env,path,method),request);
    if(path.startsWith("/api/public/discord/"))return withPublicCors(await discordPublicRoute(request,env,path,method),request);
