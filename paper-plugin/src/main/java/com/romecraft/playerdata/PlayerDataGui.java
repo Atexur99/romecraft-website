@@ -203,7 +203,7 @@ final class PlayerDataGui implements Listener, CommandExecutor {
   load(p,"/api/v1/server/players/"+id,force,data->{
    JsonObject row=data.getAsJsonObject("player"),fields=object(row,"fields");
    JsonObject town=object(fields,"integration.towny"),eco=object(fields,"integration.economy"),skills=object(fields,"integration.skills"),lp=object(fields,"integration.luckperms");
-   Menu m=menu(p,"§6Citizen Record §8| §0"+clean(val(row,"username")),true);profileFrame(m,p);
+   Menu m=menu(p,"§6Citizen Record §8| §7"+clean(val(row,"username")),true);profileFrame(m,p);
    ItemStack skull=new ItemStack(Material.PLAYER_HEAD);SkullMeta meta=(SkullMeta)skull.getItemMeta();
    meta.setOwningPlayer(Bukkit.getOfflinePlayer(UUID.fromString(id)));meta.setDisplayName("§6§l"+clean(val(row,"username")));
    meta.setLore(List.of(Bukkit.getPlayer(UUID.fromString(id))!=null?"§a● Online":"§7● Offline","§8Citizen record"));skull.setItemMeta(meta);m.inv.setItem(4,skull);
