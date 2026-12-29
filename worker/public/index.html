@@ -58,6 +58,10 @@ input{width:100%;min-width:0}button{cursor:pointer}button:hover:not(:disabled){b
 <article class="card"><h2>Existing staff</h2><p id="staff-list-status" class="muted fine"></p><div id="staff-list"></div><p class="help fine">Disabling an account or changing its role ends existing sessions. No staff account can create another staff account or grant itself Owner access.</p></article></div></section>
 <section id="requests-view"><div class="topbar"><div><h1>Staff inbox</h1><p class="muted">Review whitelist submissions, ban appeals and support requests. Decisions are recorded here; server enforcement remains manual.</p></div><button type="button" id="refresh-requests">↻ Refresh inbox</button></div><div class="workspace"><aside class="card"><div class="between"><h2>Incoming requests</h2><span id="request-total" class="tag empty">—</span></div><div class="filter search-control"><label for="request-search">Minecraft username or subject</label><input id="request-search" placeholder="Find a request" autocomplete="off"/></div><div class="filters"><div class="filter"><label for="request-type">Request type</label><select id="request-type"><option value="">All types</option><option value="whitelist">Whitelist</option><option value="ban_appeal">Ban appeal</option><option value="support">Help / support</option><option value="report">Player report</option></select></div><div class="filter"><label for="request-status">Review status</label><select id="request-status"><option value="">All statuses</option><option value="pending" selected>Pending</option><option value="in_review">In review</option><option value="approved">Approved</option><option value="denied">Denied</option><option value="closed">Closed</option></select></div></div><p id="request-message" class="muted fine" role="status" aria-live="polite"></p><div id="request-list" class="player-list"></div><div class="pagination"><button type="button" id="request-prev">← Previous</button><span id="request-page-label">Page 1</span><button type="button" id="request-next">Next →</button></div></aside><article class="card"><h2 id="request-title">Request details</h2><div id="request-detail" class="muted">Select an application or appeal to review.</div></article></div></section>
 <section id="players-view" class="hidden"><div class="topbar"><div><h1>Player directory</h1><p class="muted">Browse your registered players. Group data is read from LuckPerms.</p></div><button id="refresh" type="button">↻ Refresh players</button></div>
+<details id="custos-import" class="card hidden"><summary>Owner tools · Import historical Custos records</summary>
+<p class="muted fine">Upload the private Custos history JSON prepared from Vulcan. Records are sent directly to Tabularium, not stored in GitHub. Repeating the same file will not duplicate detections. Historical usernames remain unverified. Use the production staff portal only after the database schema is installed.</p>
+<label for="custos-history-file">Private history JSON</label><input type="file" id="custos-history-file" accept=".json,application/json">
+<p><button type="button" id="custos-import-start">Import history</button></p><p id="custos-import-status" role="status" aria-live="polite" class="fine muted"></p></details>
 <div class="workspace">
 <aside class="card">
 <div class="between"><h2>Players</h2><span id="result-count" class="tag empty">—</span></div>
@@ -108,6 +112,7 @@ async function show(identity){
  currentRole=identity.role||"owner";
  E("tab-staff").classList.toggle("hidden",!currentPermissions.manageStaff);
  E("tab-players").classList.toggle("hidden",!currentPermissions.viewPlayers);
+ E("custos-import").classList.toggle("hidden",currentRole!=="owner"||!currentPermissions.configureWebsiteOwner);
  if(!currentPermissions.reviewAll){E("request-type").value="support";E("request-type").disabled=true;}
  E("login").classList.add("hidden");
  E("app").classList.remove("hidden");
@@ -169,7 +174,7 @@ function mountCustos(details,id,username){
  if(!currentPermissions?.viewCustos)return;
  const overview=make("div"),panel=make("section",undefined,"dossier");
  overview.append(...Array.from(details.childNodes));
- panel.hidden=true;
+ panel.classList.add("hidden");
  const tabs=make("div",undefined,"staff-tabs");
  tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Player record sections");
  const profile=make("button","Overview","selected"),custos=make("button","Custos");
@@ -179,7 +184,7 @@ function mountCustos(details,id,username){
  tabs.append(profile,custos);details.append(tabs,overview,panel);
  let version=0,page=1;
  function select(active){
-  overview.hidden=active;panel.hidden=!active;
+  overview.classList.toggle("hidden",active);panel.classList.toggle("hidden",!active);
   profile.classList.toggle("selected",!active);custos.classList.toggle("selected",active);
   profile.setAttribute("aria-selected",String(!active));custos.setAttribute("aria-selected",String(active));
   if(active)refresh();else version++;
@@ -213,6 +218,11 @@ function mountCustos(details,id,username){
     make("p","Website: "+(data.identity?.websiteLinked?"Verified link":"Not linked")+" · Discord: "+(data.identity?.discordVerified?"Verified link":"Not linked"),"fine"));
    if(data.identity?.verifiedAt)identity.append(make("p","Link verified: "+dateText(data.identity.verifiedAt),"fine muted"));
    if(!data.imports)identity.append(make("p","No historical import registered yet; empty counts do not establish a clean history.","help fine"));
+   else if(data.importCoverage){
+    const cv=data.importCoverage;
+    const complete=cv.imported_violations===cv.expected_violations&&cv.imported_punishments===cv.expected_punishments;
+    identity.append(make("p",complete?"Registered historical import counts match expected totals.":"Historical import is incomplete; some records may be missing.","help fine"));
+   }
    if(data.unverifiedNameMatches)identity.append(make("p",data.unverifiedNameMatches+" historical detection(s) share the current username but have no verified UUID. They are excluded from these totals and must not be treated as this player's record.","help fine"));
    panel.append(identity);
    function records(title,rows,format,empty){
@@ -496,6 +506,31 @@ E("create-staff-form").onsubmit=async e=>{
 };
 E("reload-staff").onclick=()=>staffList();
 
+E("custos-import-start").onclick=async()=>{
+ if(currentRole!=="owner"||!currentPermissions?.configureWebsiteOwner)return;
+ const file=E("custos-history-file").files?.[0],status=E("custos-import-status"),button=E("custos-import-start");
+ if(!file||file.size>8*1024*1024){status.textContent="Choose a private Custos JSON file (up to 8 MiB).";return}
+ button.disabled=true;
+ try{
+  const d=JSON.parse(await file.text());
+  if(d.format!=="romecraft-custos-history-v1"||!d.metadata||!Array.isArray(d.violations)||!Array.isArray(d.punishments)||d.violations.length!==d.metadata.expected_violations||d.punishments.length!==d.metadata.expected_punishments)throw Error("Invalid history file or record counts");
+  if(!confirm("Import "+d.violations.length+" detections and "+d.punishments.length+" enforcement records into the connected Tabularium? This writes private moderation data. Existing records are not overwritten."))return;
+  let submitted=0,inserted=0;
+  const total=d.violations.length+d.punishments.length;
+  for(const kind of ["violations","punishments"]){
+   for(let i=0;i<d[kind].length;i+=20){
+    const rows=d[kind].slice(i,i+20);
+    const result=await api("/api/admin/custos/import",{method:"POST",body:JSON.stringify({format:d.format,metadata:d.metadata,kind,rows})});
+    submitted+=rows.length;inserted+=Number(result.inserted)||0;
+    status.textContent="Processed "+submitted+" of "+total+" records ("+inserted+" newly inserted).";
+   }
+  }
+  const verification=await api("/api/admin/custos/import",{method:"POST",body:JSON.stringify({format:d.format,metadata:d.metadata,kind:"verify"})});
+  status.textContent=verification.complete?"Import verified: "+verification.counts.violations+" detections and "+verification.counts.punishments+" enforcement records. "+inserted+" new records.":"Import counts do not match; inspect the source and retry.";
+  if(chosen)await load(chosen);
+ }catch(err){status.textContent="Import stopped: "+err.message+". Previously accepted batches remain saved; choose the same file to retry safely."}
+ finally{button.disabled=false;}
+};
 api("/api/admin/me").then(show).catch(()=>{});
 </script>
 </body></html>
