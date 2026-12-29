@@ -85,7 +85,7 @@ export async function accountRoute(r:Request,e:AccountEnv,path:string,method:str
   const player=found[0];
   const rows=await e.PLAYER_DB.prepare(
    "SELECT field_key,value_json,updated_at FROM player_fields WHERE uuid=? "+
-   "AND field_key IN ('integration.towny','integration.luckperms','permissions.primary_group','integration.skills')"
+   "AND field_key IN ('integration.towny','integration.luckperms','permissions.primary_group','integration.skills','integration.economy')"
   ).bind(player.uuid).all<{field_key:string,value_json:string,updated_at:string}>();
   const values:Record<string,unknown>={};const updated:Record<string,string>={};
   for(const field of rows.results||[]){
@@ -98,6 +98,7 @@ export async function accountRoute(r:Request,e:AccountEnv,path:string,method:str
    primaryGroup:values["permissions.primary_group"]||null,
    luckperms:values["integration.luckperms"]||null,
    skills:values["integration.skills"]||null,
+   economy:values["integration.economy"]||null,
    townySyncedAt:updated["integration.towny"]||null
   }});
  }

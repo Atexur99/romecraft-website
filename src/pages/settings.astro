@@ -22,17 +22,19 @@ import Footer from "../components/Footer.astro";
 <div id="discord-unlinked" hidden><p class="account-note">Connect your existing Discord identity once using Mercurius. This verifies which Discord account will receive the Whitelisted role after application approval.</p><p id="discord-availability" class="account-note" role="status" aria-live="polite">Checking Discord verification availability…</p><a id="discord-verify-link" class="account-discord-link" href="https://api.romecraft2.com/api/public/discord/start" hidden>✦ Verify Discord with Mercurius ↗</a></div>
 <hr/>
 <section id="minecraft-profile" aria-live="polite">
-<span class="eyebrow">URBS · MINECRAFT PROFILE</span>
-<h3>My Minecraft &amp; Towny data</h3>
-<p id="minecraft-sync-message" class="account-note">Checking DiscordSRV and Towny synchronization…</p>
-<div id="minecraft-profile-details" hidden>
-<div class="account-field"><span>Minecraft username</span><strong id="minecraft-username">—</strong></div>
-<div class="account-field"><span>Town</span><strong id="minecraft-town">—</strong></div>
-<div class="account-field"><span>Nation</span><strong id="minecraft-nation">—</strong></div>
-<div class="account-field"><span>Town rank</span><strong id="minecraft-town-rank">—</strong></div>
-<div class="account-field"><span>Nation rank</span><strong id="minecraft-nation-rank">—</strong></div>
-<div class="account-field"><span>Server rank</span><strong id="minecraft-server-rank">—</strong></div>
-<p id="minecraft-sync-time" class="account-note"></p>
+<span class="eyebrow">TABULA CIVIUM · CITIZEN RECORD</span>
+<h3>My character</h3>
+<p id="minecraft-sync-message" class="account-note">Checking your Minecraft profile…</p>
+<div id="minecraft-profile-details" class="citizen-dossier" hidden>
+ <div class="citizen-banner"><div class="citizen-seal" aria-hidden="true">🏛</div><div><span class="eyebrow">REGISTERED CITIZEN</span><h4 id="minecraft-username">—</h4><span id="minecraft-server-rank" class="citizen-rank">Not synced</span></div></div>
+ <div class="citizen-grid">
+  <section class="citizen-tile"><span class="citizen-icon" aria-hidden="true">🏛</span><span class="citizen-label">Residence · Town</span><strong id="minecraft-town">—</strong><small id="minecraft-town-rank">—</small></section>
+  <section class="citizen-tile"><span class="citizen-icon" aria-hidden="true">⚑</span><span class="citizen-label">Allegiance · Nation</span><strong id="minecraft-nation">—</strong><small id="minecraft-nation-rank">—</small></section>
+  <section class="citizen-tile treasury"><span class="citizen-icon" aria-hidden="true">◈</span><span class="citizen-label">Personal treasury</span><strong id="minecraft-balance">—</strong><small id="minecraft-currency"></small></section>
+  <section class="citizen-tile"><span class="citizen-icon" aria-hidden="true">⚔</span><span class="citizen-label">Total skill power</span><strong id="minecraft-power">—</strong><small>Combined progression</small></section>
+ </div>
+ <section class="citizen-skills"><h4>Professions &amp; skills</h4><div id="minecraft-skills"></div></section>
+ <p id="minecraft-sync-time" class="account-note citizen-sync"></p>
 </div>
 <button id="minecraft-refresh" type="button" class="account-action secondary-action">Refresh game data</button>
 <p class="account-note">Information comes from RomeCraftPlayerData on the Minecraft server. Sync occurs when you join and periodically while you are online; changes may take a few minutes to appear.</p>
@@ -68,7 +70,12 @@ import Footer from "../components/Footer.astro";
 .owner-access-panel{margin:20px 0;padding:20px;border:1px solid #cfaa6e;border-radius:8px;background:linear-gradient(135deg,#503323,#2c211c)}.owner-access-panel h3{margin:6px 0 9px}.owner-access-panel .button{margin-top:8px}.account-note{margin:18px 0}.account-feedback{color:#f5bdac!important;white-space:pre-wrap}.account-logout{border:1px solid #b78168;background:#512b2b;color:#f5c6b3;border-radius:5px;padding:12px 18px;cursor:pointer;font:700 15px Georgia,serif}
 .account-card hr{border:0;border-top:1px solid #a987574a;margin:25px 0}.account-card [hidden]{display:none!important}
 @media(max-width:880px){.account-layout{grid-template-columns:1fr}}@media(max-width:560px){.account-card{padding:20px}.account-field{display:block}.account-field strong{display:block;text-align:left;margin-top:3px}}
-.account-card [hidden]{display:none!important}.account-action[disabled]{opacity:.65;cursor:wait}</style>
+.account-card [hidden]{display:none!important}.account-action[disabled]{opacity:.65;cursor:wait}
+.citizen-dossier{margin:18px 0 22px;min-width:0}.citizen-banner{display:flex;align-items:center;gap:16px;padding:22px 18px;border:1px solid #b78a50;border-radius:10px;background:radial-gradient(ellipse at 0% 0%,#79452b,transparent 75%),linear-gradient(135deg,#48251f,#2b1b17);box-shadow:inset 0 0 0 3px #2b1b17}
+.citizen-seal{display:grid;place-items:center;flex:0 0 64px;height:64px;border-radius:50%;border:2px solid #d7af6a;background:#38251b;font-size:28px}.citizen-banner h4{font:700 clamp(1.45rem,4vw,2rem) Georgia,serif;margin:3px 0 7px;color:#ffebc4;overflow-wrap:anywhere}.citizen-rank{display:inline-block;background:#6e392b;border:1px solid #b78a50;border-radius:4px;padding:2px 9px;color:#f8d99e;font-size:12px;overflow-wrap:anywhere}
+.citizen-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.citizen-tile{min-width:0;padding:16px 13px;background:linear-gradient(145deg,#493125,#2c211b);border:1px solid #8e6942;border-radius:8px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.citizen-icon{color:#e9bd78;font-size:20px}.citizen-label{color:#d6bd96;font-size:11px;text-transform:uppercase;letter-spacing:.07em}.citizen-tile strong{font:700 clamp(1.12rem,2.5vw,1.5rem) Georgia,serif;color:#fff0d3;overflow-wrap:anywhere}.citizen-tile small{color:#ceb99c;font-size:12px;overflow-wrap:anywhere}.treasury strong{color:#f2ce83;font-variant-numeric:tabular-nums}.citizen-skills{border:1px solid #8e6942;border-radius:8px;padding:14px;background:#251c17}.citizen-skills h4{font:700 18px Georgia,serif;color:#f0d5a5;margin:0 0 10px}.skill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.skill-tile{padding:10px;border:1px solid #705036;border-radius:6px;background:#38291f;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;min-width:0}.skill-tile b{color:#f2ddba;font-size:13px;overflow-wrap:anywhere}.skill-level{font:700 21px Georgia,serif;color:#efc77e;grid-column:2;grid-row:1/3}.skill-xp{color:#cdbca3;font-size:11px}.citizen-sync{font-size:12px!important;color:#cdb99b!important;overflow-wrap:anywhere}
+@media(max-width:420px){.citizen-grid,.skill-grid{grid-template-columns:1fr}.citizen-banner{padding:14px}.citizen-seal{flex-basis:48px;height:48px;font-size:22px}}
+</style>
 <script is:inline>
 (function(){
  const base="https://api.romecraft2.com",el=id=>document.getElementById(id);
@@ -132,13 +139,27 @@ import Footer from "../components/Footer.astro";
    }
    const m=data.minecraft,t=m.towny||{};
    el("minecraft-username").textContent=m.username||"—";
-   el("minecraft-town").textContent=t.town||"No town";
-   el("minecraft-nation").textContent=t.nation||"No nation";
-   el("minecraft-town-rank").textContent=humanRanks(t.town_ranks);
-   el("minecraft-nation-rank").textContent=humanRanks(t.nation_ranks);
+   el("minecraft-town").textContent=m.towny?(t.town||"No town"):"Not synced";
+   el("minecraft-nation").textContent=m.towny?(t.nation||"No nation"):"Not synced";
+   el("minecraft-town-rank").textContent=m.towny?humanRanks(t.town_ranks):"Awaiting Towny";
+   el("minecraft-nation-rank").textContent=m.towny?humanRanks(t.nation_ranks):"Awaiting Towny";
    el("minecraft-server-rank").textContent=m.primaryGroup||"Not synced";
+   const eco=m.economy,fmt=new Intl.NumberFormat(undefined,{maximumFractionDigits:2});
+   el("minecraft-balance").textContent=typeof eco?.balance==="number"?fmt.format(eco.balance):"Not synced";
+   el("minecraft-currency").textContent=eco?.currency||"";
+   el("minecraft-power").textContent=typeof m.skills?.power==="number"?fmt.format(m.skills.power):"Not synced";
+   const skills=el("minecraft-skills");skills.replaceChildren();skills.className="skill-grid";
+   const entries=Object.entries(m.skills?.levels||{}).filter(([,v])=>v&&typeof v.level==="number").sort((a,b)=>b[1].level-a[1].level||a[0].localeCompare(b[0]));
+   if(!entries.length){const empty=document.createElement("p");empty.textContent="No skill data synchronized yet.";skills.append(empty);}
+   for(const [key,value] of entries){
+    const tile=document.createElement("div");tile.className="skill-tile";
+    const label=document.createElement("b");label.textContent=key.split(":").pop().replace(/[_-]/g," ").replace(/\b\w/g,s=>s.toUpperCase());
+    const level=document.createElement("span");level.className="skill-level";level.textContent=fmt.format(value.level);level.setAttribute("aria-label","Level "+value.level);
+    const xp=document.createElement("span");xp.className="skill-xp";xp.textContent=typeof value.xp==="number"?fmt.format(value.xp)+" XP":"XP unavailable";
+    tile.append(label,level,xp);skills.append(tile);
+   }
    const sync=m.townySyncedAt||m.discordLinkSyncedAt;
-   el("minecraft-sync-time").textContent=sync?"Last game sync: "+new Date(sync).toLocaleString():"No sync time available.";
+   el("minecraft-sync-time").textContent=sync? "Towny / link updated: "+new Date(sync).toLocaleString():"No sync time available.";
    message.textContent=m.towny?"Minecraft and Towny profiles connected.":"Minecraft profile linked; Towny data has not been synced yet.";
    details.hidden=false;
   }catch(err){message.textContent="Could not load Minecraft profile: "+err.message;}
