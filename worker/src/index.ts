@@ -1,8 +1,9 @@
+import {playerCustos} from "./custos";
 import {accountRoute,currentAccount,configureOwnerWebsiteAccount} from "./accounts";
 import {oauthReady,roleReady,getDiscordIdentity,discordPublicRoute,grantRoleForRequest,grantWhitelistedRole} from "./discord";
 // RomeCraft player-data API; Cloudflare deploys the worker/ directory with a committed npm lockfile.
 
-interface Env { PLAYER_DB:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string; CURATOR_READ_TOKEN?:string; PUBLIC_REQUESTS_ENABLED?:string; DISCORD_CLIENT_ID?:string; DISCORD_CLIENT_SECRET?:string; DISCORD_BOT_TOKEN?:string; DISCORD_ROLE_ASSIGNMENT_ENABLED?:string }
+interface Env { PLAYER_DB:D1Database; TABULARIUM_DB?:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string; CURATOR_READ_TOKEN?:string; PUBLIC_REQUESTS_ENABLED?:string; DISCORD_CLIENT_ID?:string; DISCORD_CLIENT_SECRET?:string; DISCORD_BOT_TOKEN?:string; DISCORD_ROLE_ASSIGNMENT_ENABLED?:string }
 const cookieName="rc_admin";
 const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const keyPattern=/^[A-Za-z0-9_.-]{1,64}$/;
@@ -345,11 +346,24 @@ function authRoute(r:Request,e:Env,path:string,method:string){
  }
  const actor=await staffIdentity(r,e);
  if(!actor)return error("Unauthorized",401);
- if(path==="/api/admin/me"&&method==="GET")return success({authenticated:true,role:actor.role,username:actor.username,permissions:{manageStaff:actor.role==="owner",configureWebsiteOwner:actor.role==="owner"&&actor.id===null,viewPlayers:canPlayers(actor.role),editPlayers:canEditPlayers(actor.role),reviewAll:actor.role!=="helper"}});
+ if(path==="/api/admin/me"&&method==="GET")return success({authenticated:true,role:actor.role,username:actor.username,permissions:{manageStaff:actor.role==="owner",configureWebsiteOwner:actor.role==="owner"&&actor.id===null,viewPlayers:canPlayers(actor.role),viewCustos:["owner","admin","moderator"].includes(actor.role),editPlayers:canEditPlayers(actor.role),reviewAll:actor.role!=="helper"}});
  if(path==="/api/admin/staff"||path.startsWith("/api/admin/staff/"))return await staffAccountsRoute(r,e,path,method,actor);
  if(path.startsWith("/api/admin/requests")||path==="/api/admin/request-counts")return await staffRequestsRoute(r,e,path,method,actor);
  if(!canPlayers(actor.role))return error("Player access not permitted",403);
  if(method!=="GET"&&!canEditPlayers(actor.role))return error("Player editing requires administrator role",403);
+ const custosMatch=path.match(/^\/api\/admin\/players\/([a-f0-9-]+)\/custos$/i);
+ if(custosMatch){
+  if(!["owner","admin","moderator"].includes(actor.role))return error("Custos access not permitted",403);
+  if(method!=="GET")return error("Custos profile is read-only",405);
+  const id=custosMatch[1].toLowerCase();
+  if(!validUuid(id))return error("Invalid UUID");
+  const player=await e.PLAYER_DB.prepare("SELECT uuid,username FROM players WHERE uuid=?").bind(id).first<{uuid:string,username:string}>();
+  if(!player)return error("Player not found",404);
+  if(!e.TABULARIUM_DB)return error("Tabularium is not connected",503);
+  const page=Math.min(1000,Math.max(1,Number.parseInt(new URL(r.url).searchParams.get("page")||"1",10)||1));
+  try{return success(await playerCustos(e.TABULARIUM_DB,e.PLAYER_DB,player.uuid,player.username,page))}
+  catch{return error("Custos data is unavailable. Confirm the Tabularium schema has been installed.",503)}
+ }
  if(path==="/api/admin/players"&&method==="GET"){
   const params=new URL(r.url).searchParams;
   const q=(params.get("search")||"").trim().slice(0,64);
