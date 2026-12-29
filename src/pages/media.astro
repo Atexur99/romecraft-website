@@ -2,12 +2,212 @@
 import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-const gallery=[{"tag":"WORLD","title":"Welcome to RomeCraft II","description":"A first look at the historical multiplayer world.","image":"https://static.planetminecraft.com/files/image/minecraft/server/2025/754/19408333_xl.webp","alt":"Welcome to RomeCraft II","source":"https://www.planetminecraft.com/server/romecraft-2-mithridatvm/"},{"tag":"ROLEPLAY","title":"A living community","description":"Players interact and shape stories in a classical setting.","image":"https://static.planetminecraft.com/files/image/minecraft/server/2025/754/19408326_xl.webp","alt":"Players in ancient Rome","source":"https://www.planetminecraft.com/server/romecraft-2-mithridatvm/"},{"tag":"EVENTS","title":"Stories and characters","description":"Roleplay experiences enhanced by NPCs and community events.","image":"https://static.planetminecraft.com/files/image/minecraft/server/2025/754/19408324_xl.webp","alt":"RomeCraft events with NPCs","source":"https://www.planetminecraft.com/server/romecraft-2-mithridatvm/"},{"tag":"CIVIC LIFE","title":"Life in the ancient world","description":"Scenes of Roman civic life and the player-led economy.","image":"https://static.planetminecraft.com/files/image/minecraft/server/2025/754/19408310_xl.webp","alt":"RomeCraft community economy","source":"https://www.planetminecraft.com/server/romecraft-2-mithridatvm/"},{"tag":"RESOURCE PACK","title":"The art of Mithridatvm","description":"Custom textures and historically inspired details.","image":"https://static.planetminecraft.com/files/image/minecraft/texture-pack/2026/620/19976298_xl.webp","alt":"RomeCraft II resource pack","source":"https://www.planetminecraft.com/texture-pack/romecraft-ii-mithridatum/"},{"tag":"EXPLORATION","title":"Across the Mediterranean","description":"Landscapes and architecture from the RomeCraft resource pack.","image":"https://static.planetminecraft.com/files/image/minecraft/texture-pack/2026/620/19981277_xl.webp","alt":"Mediterranean world of RomeCraft","source":"https://www.planetminecraft.com/texture-pack/romecraft-ii-mithridatum/"},{"tag":"ARCHITECTURE","title":"Monuments and villas","description":"Classical forms and textured spaces to explore.","image":"https://static.planetminecraft.com/files/image/minecraft/texture-pack/2026/620/19981273_xl.webp","alt":"Roman villa in RomeCraft","source":"https://www.planetminecraft.com/texture-pack/romecraft-ii-mithridatum/"},{"tag":"CULTURE","title":"Sacred places","description":"Greek and Roman influences across the project.","image":"https://static.planetminecraft.com/files/image/minecraft/texture-pack/2024/620/18430815_xl.webp","alt":"Hellenic temples in RomeCraft","source":"https://www.planetminecraft.com/texture-pack/romecraft-ii-mithridatum/"}];
+const root = "/assets/screenshots/";
+const entries = [
+  [
+    "world",
+    "theater-and-mountain-landscape-03-053",
+    "Theater beneath the mountains",
+    "A classical theater set against a mountainous landscape."
+  ],
+  [
+    "world",
+    "turquoise-coastline-02-203",
+    "Along the Mediterranean",
+    "Turquoise coastal waters and the landscape beyond."
+  ],
+  [
+    "world",
+    "colonnaded-city-square-04-041",
+    "A place for civic life",
+    "A city square framed by classical colonnades."
+  ],
+  [
+    "world",
+    "garden-fountain-atrium-04-119",
+    "Gardens and fountains",
+    "An ornamental atrium with a fountain."
+  ],
+  [
+    "world",
+    "classical-bath-interior-03-115",
+    "Inside the baths",
+    "Classical architecture brought indoors."
+  ],
+  [
+    "world",
+    "patterned-sanctuary-interior-05-019",
+    "The art of the sanctuary",
+    "Patterns and custom textures in a decorated interior."
+  ],
+  [
+    "world",
+    "coastal-temple-03-130",
+    "Temple by the sea",
+    "A temple overlooking the coast."
+  ],
+  [
+    "world",
+    "roundhouse-settlement-05-078",
+    "Beyond the classical city",
+    "A settlement featuring roundhouse architecture."
+  ],
+  [
+    "events",
+    "shield-formation-at-sunset-01-126",
+    "Shields at sunset",
+    "A formation of armed characters in the evening light."
+  ],
+  [
+    "events",
+    "torchlit-mountain-procession-07-021",
+    "A procession by torchlight",
+    "A gathering on a mountain path after dark."
+  ],
+  [
+    "events",
+    "gathering-in-flowering-atrium-02-142",
+    "Life in the atrium",
+    "Characters gathered in a decorated, flowering atrium."
+  ],
+  [
+    "events",
+    "arena-combat-03-059",
+    "In the arena",
+    "An action scene in an arena."
+  ],
+  [
+    "events",
+    "crowded-assembly-01-041",
+    "Gathered together",
+    "A crowd assembled in the world."
+  ],
+  [
+    "events",
+    "conversation-by-firelight-06-035",
+    "Stories by firelight",
+    "Characters gathered around a fire."
+  ],
+  [
+    "professions",
+    "farmers-in-crop-rows-08-034",
+    "The work of the fields",
+    "Characters at work among rows of crops."
+  ],
+  [
+    "professions",
+    "sunset-over-crop-rows-08-075",
+    "A day's work",
+    "Cultivated fields in the evening light."
+  ],
+  [
+    "professions",
+    "cut-log-and-woodland-worksite-06-093",
+    "Timber and woodland",
+    "A cut log at a woodland worksite."
+  ],
+  [
+    "professions",
+    "workshop-interior-03-065",
+    "Inside the workshop",
+    "A furnished workspace illustrating the craft of daily life."
+  ],
+  [
+    "professions",
+    "masonry-oven-02-172",
+    "Clay and fire",
+    "A masonry oven in a work area."
+  ],
+  [
+    "professions",
+    "town-square-and-vendors-01-020",
+    "Trade and town life",
+    "A town square with vendor stalls."
+  ],
+  [
+    "factions",
+    "roman-standard-bearer-05-124",
+    "The Roman standard",
+    "A character carrying a Roman standard."
+  ],
+  [
+    "factions",
+    "blue-shielded-warrior-04-089",
+    "A shielded warrior",
+    "A character equipped with a blue shield."
+  ],
+  [
+    "factions",
+    "gold-armored-character-06-030",
+    "The detail of armor",
+    "A character in gold-colored armor."
+  ],
+  [
+    "factions",
+    "group-portrait-in-hall-01-084",
+    "A portrait of fellowship",
+    "Characters assembled in a hall."
+  ],
+  [
+    "development",
+    "fortified-camp-model-05-097",
+    "A fortified camp study",
+    "A development view of a camp build."
+  ],
+  [
+    "development",
+    "courtyard-building-study-06-107",
+    "Building the world",
+    "An architectural development study."
+  ],
+  [
+    "development",
+    "decorative-metal-and-terracotta-blocks-06-004",
+    "The building palette",
+    "A study of decorative metal and terracotta assets."
+  ],
+  [
+    "development",
+    "small-timber-workstation-build-07-041",
+    "A workstation study",
+    "A small timber workstation build in development."
+  ]
+];
+const groups = [
+  [
+    "world",
+    "Architecture & landscapes",
+    "Explore the built world, from coastal temples to mountain settlements."
+  ],
+  [
+    "events",
+    "People & roleplay",
+    "Assemblies, military formations, conversations and dramatic scenes."
+  ],
+  [
+    "professions",
+    "Work & everyday life",
+    "Farms, workshops and the craft of sustaining a settlement."
+  ],
+  [
+    "factions",
+    "Characters & equipment",
+    "A closer look at costumes, shields and standards; affiliations are not assigned unless confirmed."
+  ],
+  [
+    "development",
+    "Behind the scenes",
+    "Selected work-in-progress builds and resource-pack studies."
+  ]
+];
 ---
-<!doctype html><html lang="en"><head><BaseHead title="Gallery | RomeCraft II" description="Real RomeCraft II Minecraft screenshots, Mediterranean builds, historical roleplay scenes, and custom textures from official Planet Minecraft project pages." image={gallery[0].image}/></head><body><Header/><main>
-<section class="media-masthead"><div class="section"><span class="eyebrow">ARCHIVVM · THE ROMECRAFT CHRONICLES</span><h1>AN ANCIENT WORLD<br/><em>CAPTURED IN BLOCKS</em></h1><p class="lead">Real screenshots of the RomeCraft II project, its community, and its classical Mediterranean visual world.</p></div></section>
-<section class="section gallery-section">
- <div class="gallery-intro"><div><span class="eyebrow">THE OFFICIAL ARCHIVE</span><h2>Scenes from<br/><em>RomeCraft II</em></h2></div><p>These images are sourced from the official RomeCraft II server and resource-pack listings on Planet Minecraft. Some show earlier builds, previous project stages or resource-pack demonstrations rather than the current live server.</p></div>
- <div class="authentic-gallery">{gallery.map((item,i)=><article class:list={["authentic-gallery-card",i===0&&"gallery-large"]}><a href={item.source} target="_blank" rel="noopener noreferrer" aria-label={item.title+" — view original on Planet Minecraft"}><img src={item.image} alt={item.alt} loading={i===0?"eager":"lazy"}/><span class="gallery-hover">VIEW ORIGINAL ↗</span></a><div class="gallery-card-text"><span class="eyebrow">{String(i+1).padStart(2,"0")} / {item.tag}</span><h3>{item.title}</h3><p>{item.description}</p></div></article>)}</div>
- <div class="gallery-attribution"><span aria-hidden="true">❦</span><div><h3>From the RomeCraft archives</h3><p>Images are drawn from <a href="https://www.planetminecraft.com/server/romecraft-2-mithridatvm/" target="_blank" rel="noopener noreferrer">RomeCraft II's server listing</a> and the <a href="https://www.planetminecraft.com/texture-pack/romecraft-ii-mithridatum/" target="_blank" rel="noopener noreferrer">Mithridatvm resource-pack listing</a>. Captions describe their original listing context; images are not represented as current live-server screenshots.</p></div></div>
+<!doctype html><html lang="en"><head><BaseHead title="Minecraft Screenshots & Gallery | RomeCraft II" description="Explore authentic RomeCraft II Minecraft screenshots: ancient Mediterranean architecture, Roman roleplay, settlements, professions and development." image="/assets/screenshots/world/theater-and-mountain-landscape-03-053.webp"/></head><body><Header/><main>
+<section class="media-masthead"><div class="section"><span class="eyebrow">ARCHIVVM · THE ROMECRAFT CHRONICLES</span><h1>AN ANCIENT WORLD<br/><em>CAPTURED IN BLOCKS</em></h1><p class="lead">Explore RomeCraft II through its own photographic archive, from monumental architecture to the everyday lives of its characters.</p><div class="hero-actions"><a class="button primary" href="#world">Explore the gallery ↓</a><a class="button secondary" href="/join">How to join</a></div></div></section>
+<section class="section gallery-section"><div class="gallery-intro"><div><span class="eyebrow">THE OFFICIAL ARCHIVE</span><h2>Scenes from <em>RomeCraft II</em></h2></div><p>Original project screenshots, selected from multiple stages of development. They illustrate the world and its ambitions, not a guarantee of current live gameplay.</p></div>
+<nav class="gallery-jump" aria-label="Gallery categories">{groups.map(([id,title])=><a href={`#${id}`}>{title}</a>)}</nav>
+{groups.map(([id,title,description])=><section class="photo-category" id={id}><div class="photo-category-heading"><h2>{title}</h2><p>{description}</p></div><div class="authentic-gallery">{entries.filter(item=>item[0]===id).map(([category,file,name,caption],i)=>{const image=root+category+"/"+file+".webp";return <article class:list={["authentic-gallery-card",i===0&&"gallery-large"]}><a href={image} aria-label={name+" — open full-size screenshot"}><img src={image} alt={caption} loading="lazy" decoding="async"/><span class="gallery-hover">VIEW IMAGE ↗</span></a><div class="gallery-card-text"><h3>{name}</h3><p>{caption}</p></div></article>;})}</div></section>)}
+<div class="gallery-attribution"><span aria-hidden="true">❦</span><div><h3>Follow the project</h3><p>Discover the stories behind the screenshots in our <a href="/history">history</a>, explore <a href="/factions">factions</a> and <a href="/professions">professions</a>, or visit the official <a href="https://www.planetminecraft.com/server/romecraft-2-mithridatvm/" target="_blank" rel="noopener noreferrer">Planet Minecraft listing</a>.</p><div class="hero-actions"><a class="button primary" href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer">Join Discord ↗</a><a class="button secondary" href="/join">How to join</a></div></div></div>
 </section></main><Footer/></body></html>
+<style>
+.gallery-jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 34px}.gallery-jump a{padding:9px 13px;border:1px solid #9c7847;color:#efd19a;background:#2b201a;font-size:14px}.gallery-jump a:hover,.gallery-jump a:focus-visible{background:#533428}.photo-category{scroll-margin-top:100px;margin:0 0 54px}.photo-category-heading{margin-bottom:18px}.photo-category-heading h2{font-size:clamp(1.65rem,3vw,2.6rem);margin:0 0 8px}.photo-category-heading p{font-size:15px;margin:0}.gallery-card-text h3{font-size:clamp(1.15rem,2vw,1.45rem)}@media(max-width:620px){.gallery-card-text{padding:16px}.photo-category{margin-bottom:34px}.gallery-jump a{font-size:12px;padding:7px 10px}}
+</style>
