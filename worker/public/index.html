@@ -164,9 +164,79 @@ E("sort").onchange=()=>{page=1;list();};
 E("previous").onclick=()=>{if(page>1){page--;list();}};
 E("next").onclick=()=>{if(page<lastPage){page++;list();}};
 E("refresh").onclick=()=>list();
+// Custos is a separate, read-only moderation view inside the selected player dossier.
+function mountCustos(details,id,username){
+ if(!currentPermissions?.viewCustos)return;
+ const overview=make("div"),panel=make("section",undefined,"dossier");
+ overview.append(...Array.from(details.childNodes));
+ panel.hidden=true;
+ const tabs=make("div",undefined,"staff-tabs");
+ tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Player record sections");
+ const profile=make("button","Overview","selected"),custos=make("button","Custos");
+ profile.type=custos.type="button";
+ for(const tab of [profile,custos])tab.setAttribute("role","tab");
+ profile.setAttribute("aria-selected","true");custos.setAttribute("aria-selected","false");
+ tabs.append(profile,custos);details.append(tabs,overview,panel);
+ let version=0,page=1;
+ function select(active){
+  overview.hidden=active;panel.hidden=!active;
+  profile.classList.toggle("selected",!active);custos.classList.toggle("selected",active);
+  profile.setAttribute("aria-selected",String(!active));custos.setAttribute("aria-selected",String(active));
+  if(active)refresh();else version++;
+ }
+ const timestamp=row=>row.time_basis==="server_local_unknown"?String(row.occurred_at).replace("T"," ")+" (server time; zone unknown)":dateText(row.occurred_at);
+ const metric=v=>v===null||v===undefined?"Unknown":String(v);
+ async function refresh(){
+  const request=++version;
+  panel.replaceChildren(make("p","Loading Tabularium security records…","muted"));
+  try{
+   const data=await api("/api/admin/players/"+encodeURIComponent(id)+"/custos?page="+page);
+   if(request!==version||chosen!==id||!panel.isConnected)return;
+   panel.replaceChildren();
+   const banner=make("div",undefined,"dossier-banner"),title=make("div");
+   title.append(make("small","CUSTOS · PRIVATE MODERATION RECORD"),make("h3",username),make("p","Detections are not proof of cheating.","fine muted"));
+   banner.append(make("span","⚖","dossier-seal"),title);panel.append(banner);
+   const grid=make("div",undefined,"dossier-grid");
+   for(const [label,value,caption] of [
+    ["RECORDED DETECTIONS",data.summary?.total,"UUID-attributed detections"],
+    ["NETWORK / TPS REVIEW",data.summary?.network_review,"Context only, not an exemption"],
+    ["ENFORCEMENT EVENTS",data.punishments?.total,"Recorded actions, not confirmed cases"],
+    ["CONFIRMED CASES",data.cases?.confirmed,"Closed by staff as confirmed"],
+    ["FALSE POSITIVES",data.cases?.false_positive,"Closed by staff as false positive"],
+    ["OPEN INVESTIGATIONS",data.cases?.open,"Awaiting review"]
+   ]){
+    const tile=make("section",undefined,"dossier-tile");tile.append(make("small",label),make("strong",metric(value)),make("span",caption,"muted fine"));grid.append(tile);
+   }
+   panel.append(grid);
+   const identity=make("section",undefined,"dossier-section");
+   identity.append(make("h3","Identity & data coverage"),make("p","Minecraft UUID: "+id,"fine muted"),
+    make("p","Website: "+(data.identity?.websiteLinked?"Verified link":"Not linked")+" · Discord: "+(data.identity?.discordVerified?"Verified link":"Not linked"),"fine"));
+   if(data.identity?.verifiedAt)identity.append(make("p","Link verified: "+dateText(data.identity.verifiedAt),"fine muted"));
+   if(!data.imports)identity.append(make("p","No historical import registered yet; empty counts do not establish a clean history.","help fine"));
+   if(data.unverifiedNameMatches)identity.append(make("p",data.unverifiedNameMatches+" historical detection(s) share the current username but have no verified UUID. They are excluded from these totals and must not be treated as this player's record.","help fine"));
+   panel.append(identity);
+   function records(title,rows,format,empty){
+    const section=make("section",undefined,"dossier-section");section.append(make("h3",title));
+    if(!rows.length)section.append(make("p",empty,"muted fine"));
+    for(const row of rows){const entry=make("div",undefined,"field");const [heading,detail]=format(row);entry.append(make("strong",heading),make("span",detail,"fine muted"));section.append(entry)}
+    panel.append(section);
+   }
+   records("Detections",data.violations||[],r=>[r.check_name+" "+r.check_type+" · VL "+metric(r.violation_level),timestamp(r)+" · Ping "+metric(r.ping_ms)+" ms · TPS "+metric(r.tps)+" · "+String(r.network_context).replaceAll("_"," ")],"No attributed detections on this page.");
+   records("Enforcement history",data.punishmentRows||[],r=>[r.action+" · "+r.check_name+" "+r.check_type,timestamp(r)+" · Ping "+metric(r.ping_ms)+" ms · TPS "+metric(r.tps)],"No enforcement records on this page.");
+   records("Investigation history",data.caseRows||[],r=>[r.status+(r.outcome?" · "+r.outcome.replaceAll("_"," "):""),"Case "+r.id+" · Opened "+dateText(r.opened_at)],"No investigations on this page.");
+   const controls=make("div",undefined,"pagination"),prev=make("button","← Previous"),next=make("button","Next →"),reload=make("button","Refresh");
+   const pages=Math.max(1,Math.ceil(Math.max(data.summary?.total||0,data.punishments?.total||0,data.cases?.total||0)/data.limit));
+   prev.disabled=page<=1;next.disabled=page>=pages;
+   prev.onclick=()=>{page--;refresh()};next.onclick=()=>{page++;refresh()};reload.onclick=()=>refresh();
+   controls.append(prev,make("span","Page "+page+" of "+pages),next,reload);panel.append(controls);
+  }catch(err){if(request===version&&chosen===id&&panel.isConnected){panel.replaceChildren(make("p",err.message,"error"));const retry=make("button","Retry");retry.onclick=()=>refresh();panel.append(retry)}}
+ }
+ profile.onclick=()=>select(false);custos.onclick=()=>select(true);
+}
 async function load(id){
  chosen=id;
  E("player-title").textContent="Loading player...";
+ E("details").replaceChildren();
  try{
   const data=await api("/api/admin/players/"+encodeURIComponent(id));
   if(chosen!==id)return;
@@ -244,6 +314,7 @@ async function load(id){
   const history=data.history||[];
   if(!history.length)advanced.append(make("p","No changes recorded.","muted"));
   for(const h of history)advanced.append(make("p",h.action+" · "+(h.field_key||"profile")+" · "+dateText(h.created_at),"muted fine"));
+  mountCustos(details,id,player.username);
   for(const button of E("players").querySelectorAll(".player"))button.classList.remove("active");
  }catch(err){E("details").textContent=err.message;}
 }
