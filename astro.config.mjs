@@ -6,5 +6,5 @@ import sitemap from "@astrojs/sitemap";
 export default defineConfig({
   site: "https://romecraft2.com",
   output: "static",
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap({ filter: (page) => !/^\/(account|settings)(\/|$)/.test(new URL(page).pathname) })],
 });

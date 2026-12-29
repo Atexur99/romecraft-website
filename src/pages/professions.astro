@@ -4,6 +4,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 
 const root = "/assets/professions";
+const photoRoot = "/assets/screenshots/professions/";
 const professions = [
   { id: "agricultura", name: "Agricultura", role: "Farming", icons: [["farmer-sickle","Sickle"],["olives","Olives"],["flour","Flour"]], description: "Cultivate the land and help supply settlements with food. Agricultural estates, crops and milling are central to the planned profession." },
   { id: "lignarius", name: "Lignarius", role: "Forestry", icons: [["iron-axe","Iron axe"],["oak-log-top","Timber"]], description: "Work with the forests and timber yards, providing the wood that supports construction and the daily life of settlements." },
@@ -17,7 +18,7 @@ const professions = [
 ---
 <!doctype html>
 <html lang="en">
-<head><BaseHead title="Artes et Officia | RomeCraft II" description="Discover the professions and crafts envisioned for life in RomeCraft II." /></head>
+<head><BaseHead title="Professions & Crafting | Artes et Officia | RomeCraft II" description="Explore ancient farming, forestry, mining, smithing, weaving, pottery and leatherworking in RomeCraft II Minecraft roleplay." image={photoRoot+"farmers-in-crop-rows-08-034.webp"} /></head>
 <body>
 <Header/>
 <main class="officia">
@@ -28,6 +29,7 @@ const professions = [
     <p>Discover your place in the ancient world.</p>
   </section>
   <div class="mosaic" aria-hidden="true"></div>
+  <figure class="profession-feature"><img src={photoRoot+"farmers-in-crop-rows-08-034.webp"} alt="Characters working among crop rows in RomeCraft II" loading="lazy" decoding="async"/><figcaption><strong>Life beyond the battlefield</strong><span>Fields, workshops and the daily work of sustaining a settlement. Original project screenshot.</span><a class="text-link" href="/media#professions">Explore the profession gallery ↗</a></figcaption></figure>
   <section class="officia-content" aria-labelledby="profession-title">
     <h2 id="profession-title">Professions</h2>
     <p class="intro">From the fields to the workshops, the work of ordinary people gives life to the ancient world. Explore the professions envisioned for RomeCraft II.</p>
@@ -76,4 +78,5 @@ const professions = [
 @media(max-width:900px){.profession-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sprites img{width:56px;height:56px}}
 @media(max-width:480px){.officia{padding:20px 14px 36px}.officia-hero{padding:22px 12px}.officia-hero .coin{width:64px;height:64px}.profession-grid{gap:10px}.profession-card{padding:12px}.sprites{gap:3px;min-height:48px}.sprites img{width:36px;height:36px}.profession-card h3{font-size:18px;overflow-wrap:anywhere}.profession-card .description{font-size:13px}.officia-hero p{font-size:14px}}
 @media(max-width:340px){.profession-grid{grid-template-columns:1fr}.sprites img{width:48px;height:48px}}
+.profession-feature{margin:0 0 28px;display:grid;grid-template-columns:1.2fr 1fr;overflow:hidden;border:1px solid #89613a;background:#2b201a}.profession-feature img{display:block;width:100%;height:100%;min-height:200px;object-fit:cover}.profession-feature figcaption{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:22px;font-size:14px}.profession-feature strong{font:25px Georgia,serif;color:#efd19a}@media(max-width:620px){.profession-feature{grid-template-columns:1fr}.profession-feature img{aspect-ratio:16/9;min-height:0}.profession-feature figcaption{padding:16px}}
 </style>
