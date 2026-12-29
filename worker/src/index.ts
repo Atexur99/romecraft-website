@@ -1,4 +1,4 @@
-import {playerCustos} from "./custos";
+import {playerCustos,importCustos} from "./custos";
 import {accountRoute,currentAccount,configureOwnerWebsiteAccount} from "./accounts";
 import {oauthReady,roleReady,getDiscordIdentity,discordPublicRoute,grantRoleForRequest,grantWhitelistedRole} from "./discord";
 // RomeCraft player-data API; Cloudflare deploys the worker/ directory with a committed npm lockfile.
@@ -347,6 +347,19 @@ function authRoute(r:Request,e:Env,path:string,method:string){
  const actor=await staffIdentity(r,e);
  if(!actor)return error("Unauthorized",401);
  if(path==="/api/admin/me"&&method==="GET")return success({authenticated:true,role:actor.role,username:actor.username,permissions:{manageStaff:actor.role==="owner",configureWebsiteOwner:actor.role==="owner"&&actor.id===null,viewPlayers:canPlayers(actor.role),viewCustos:["owner","admin","moderator"].includes(actor.role),editPlayers:canEditPlayers(actor.role),reviewAll:actor.role!=="helper"}});
+ if(path==="/api/admin/custos/import"){
+  if(actor.role!=="owner"||actor.id!==null)return error("Owner access required",403);
+  if(method!=="POST")return error("Method not allowed",405);
+  if(r.headers.get("Origin")!==new URL(r.url).origin)return error("Same-origin request required",403);
+  if(!e.TABULARIUM_DB)return error("Tabularium is not connected",503);
+  const declared=Number(r.headers.get("Content-Length")||0);
+  if(declared>120000)return error("Import batch too large",413);
+  const raw=await r.text();
+  if(raw.length>120000)return error("Import batch too large",413);
+  let body:unknown;try{body=JSON.parse(raw)}catch{return error("Invalid JSON")}
+  try{const result=await importCustos(e.TABULARIUM_DB,body,actor.username);return "error" in result?error(String(result.error)):success(result)}
+  catch{return error("Import failed. Confirm the Custos schema is installed; retrying identical records is safe.",503)}
+ }
  if(path==="/api/admin/staff"||path.startsWith("/api/admin/staff/"))return await staffAccountsRoute(r,e,path,method,actor);
  if(path.startsWith("/api/admin/requests")||path==="/api/admin/request-counts")return await staffRequestsRoute(r,e,path,method,actor);
  if(!canPlayers(actor.role))return error("Player access not permitted",403);
