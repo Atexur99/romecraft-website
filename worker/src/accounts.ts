@@ -22,7 +22,8 @@ function compare(a:string,b:string){const x=new TextEncoder().encode(a),y=new Te
 function tokenFrom(r:Request){return (r.headers.get("cookie")||"").match(/(?:^|;\s*)rc_player=([a-f0-9]{64})(?:;|$)/)?.[1]||null}
 async function data(r:Request){try{return await r.json() as Record<string,unknown>}catch{return null}}
 const usernamePattern=/^[A-Za-z0-9_.-]{3,24}$/;
-function passwordValid(p:unknown){return typeof p==="string"&&p.length>=14&&p.length<=256}
+export const websitePasswordPolicy="Use 11–256 characters, including an uppercase letter, a lowercase letter, and a punctuation mark or symbol.";
+export function passwordValid(p:unknown){return typeof p==="string"&&p.length>=11&&p.length<=256&&/[A-Z]/.test(p)&&/[a-z]/.test(p)&&/[\p{P}\p{S}]/u.test(p)}
 function nameValid(n:unknown){return typeof n==="string"&&usernamePattern.test(n)}
 function normalizeEmail(value:unknown):string|null{if(typeof value!=="string")return null;const email=value.trim().toLowerCase();return email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?email:null}
 function accountView(a:AccountIdentity){return {id:a.id,username:a.username,email:a.email,role:a.username.toLowerCase()==="atexur"?"owner":"player",discord:a.discordUserId?{id:a.discordUserId,username:a.discordUsername,verifiedAt:a.discordVerifiedAt}:null}}
@@ -49,7 +50,7 @@ async function failLogin(e:AccountEnv,t:{key:string,row:{failures:number,reset_a
 // Called ONLY from the authenticated legacy owner session in the Staff Portal.
 // Does not grant website sessions or bypass website password verification.
 export async function configureOwnerWebsiteAccount(e:AccountEnv,password:unknown):Promise<void>{
- if(!passwordValid(password))throw new Error("Website password must be 14–256 characters.");
+ if(!passwordValid(password))throw new Error(websitePasswordPolicy);
  const salt=hex(crypto.getRandomValues(new Uint8Array(16)));
  const digest=await passwordHash(password as string,salt);
  const existing=await e.PLAYER_DB.prepare("SELECT id FROM website_accounts WHERE username=? COLLATE NOCASE").bind("Atexur").first<{id:number}>();
@@ -113,7 +114,7 @@ export async function accountRoute(r:Request,e:AccountEnv,path:string,method:str
    stage="validation";
    const body=await data(r),email=normalizeEmail(body?.email),password=body?.password;
    if(!email)return fail("Enter a valid email address.");
-   if(!passwordValid(password))return fail("Password must contain 14–256 characters.");
+   if(!passwordValid(password))return fail(websitePasswordPolicy);
    // Public registration never creates or recovers the reserved owner identity.
    // Internal usernames remain unique for compatibility, but are not user-facing credentials.
    const username="p_"+random().slice(0,22);
@@ -183,7 +184,8 @@ export async function accountRoute(r:Request,e:AccountEnv,path:string,method:str
  }
  if(path==="/api/public/account/password"&&method==="POST"){
   const body=await data(r),oldPassword=body?.currentPassword,newPassword=body?.newPassword;
-  if(typeof oldPassword!=="string"||!passwordValid(newPassword))return fail("Enter your current password and a new password of at least 14 characters.");
+  if(typeof oldPassword!=="string")return fail("Enter your current password.");
+  if(!passwordValid(newPassword))return fail(websitePasswordPolicy);
   const row=await e.PLAYER_DB.prepare("SELECT password_hash,salt,iterations FROM website_accounts WHERE id=?").bind(account.id).first<{password_hash:string,salt:string,iterations:number}>();
   if(!row||!compare(await passwordHash(oldPassword,row.salt,row.iterations),row.password_hash))return fail("Current password is incorrect.",403);
   const salt=hex(crypto.getRandomValues(new Uint8Array(16))),pwd=await passwordHash(newPassword as string,salt);
