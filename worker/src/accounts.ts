@@ -107,20 +107,46 @@ export async function accountRoute(r:Request,e:AccountEnv,path:string,method:str
   return json({account:account?accountView(account):null});
  }
  if(path==="/api/public/account/register"&&method==="POST"){
-  const t=await throttle(r,e);if(t.blocked)return fail("Too many attempts. Try later.",429);
-  const body=await data(r),email=normalizeEmail(body?.email),password=body?.password;
-  if(!email)return fail("Enter a valid email address.");
-  if(!passwordValid(password))return fail("Password must contain 14–256 characters.");
-  // Public registration never creates or recovers the reserved owner identity.
-  // Internal usernames remain unique for compatibility, but are not user-facing credentials.
-  const username="p_"+random().slice(0,22);
-  const salt=hex(crypto.getRandomValues(new Uint8Array(16))),pwd=await passwordHash(password as string,salt);
+  let stage="rate_limit";
   try{
-   const result=await e.PLAYER_DB.prepare("INSERT INTO website_accounts(username,email,password_hash,salt,iterations) VALUES(?,?,?,?,?)").bind(username,email,pwd,salt,iterations).run();
-   const id=Number(result.meta.last_row_id);
-   await e.PLAYER_DB.prepare("DELETE FROM website_login_limits WHERE ip_hash=?").bind(t.key).run();
-   return json({account:{id,username,email,role:"player"}},200,{"set-cookie":await signIn(e,id)});
-  }catch{await failLogin(e,t);return fail("Could not create an account with this email. Sign in or contact support.",409)}
+   const t=await throttle(r,e);if(t.blocked)return fail("Too many attempts. Try later.",429);
+   stage="validation";
+   const body=await data(r),email=normalizeEmail(body?.email),password=body?.password;
+   if(!email)return fail("Enter a valid email address.");
+   if(!passwordValid(password))return fail("Password must contain 14–256 characters.");
+   // Public registration never creates or recovers the reserved owner identity.
+   // Internal usernames remain unique for compatibility, but are not user-facing credentials.
+   const username="p_"+random().slice(0,22);
+   stage="password_hash";
+   const salt=hex(crypto.getRandomValues(new Uint8Array(16))),pwd=await passwordHash(password as string,salt);
+   const session=random(),sessionHash=await sha(session);
+   stage="create_account_and_session";
+   try{
+    // D1 batch is transactional: a failed session write cannot leave an orphaned account.
+    const [result]=await e.PLAYER_DB.batch([
+     e.PLAYER_DB.prepare("INSERT INTO website_accounts(username,email,password_hash,salt,iterations) VALUES(?,?,?,?,?)").bind(username,email,pwd,salt,iterations),
+     e.PLAYER_DB.prepare("INSERT INTO website_account_sessions(token_hash,account_id,expires_at) SELECT ?,id,? FROM website_accounts WHERE username=?").bind(sessionHash,expiry(lifetime),username),
+     e.PLAYER_DB.prepare("DELETE FROM website_login_limits WHERE ip_hash=?").bind(t.key)
+    ]);
+    return json({account:{id:Number(result.meta.last_row_id),username,email,role:"player"}},200,{"set-cookie":cookie(session,lifetime)});
+   }catch(cause){
+    const detail=cause instanceof Error?cause.message:"";
+    if(/UNIQUE constraint failed:\s*website_accounts\.email\b/i.test(detail)||/UNIQUE constraint failed:\s*index ['"]idx_website_accounts_email['"]/i.test(detail)){
+     stage="duplicate_email_rate_limit";
+     await failLogin(e,t);
+     return fail("Could not create an account with this email. Sign in or contact support.",409);
+    }
+    throw cause;
+   }
+  }catch(cause){
+   const detail=cause instanceof Error?cause.message:"";
+   const category=/no such table|no such column|has no column named/i.test(detail)?"schema_missing":/SQLITE_CONSTRAINT|constraint failed/i.test(detail)?"database_constraint":/D1_ERROR|SQLITE|database/i.test(detail)?"database_error":"unexpected_error";
+   const reference=crypto.randomUUID();
+   // Log only allowlisted diagnostic fields; never log request bodies, emails,
+   // credentials, tokens, raw database errors or IP addresses.
+   console.error(JSON.stringify({event:"civis.registration_failed",reference,stage,category}));
+   return fail("Account registration is temporarily unavailable. Please try again later or contact staff with reference "+reference+".",503);
+  }
  }
  if(path==="/api/public/account/login"&&method==="POST"){
   const t=await throttle(r,e);if(t.blocked)return fail("Too many attempts. Try later.",429);
