@@ -19,6 +19,11 @@
       "database_name": "minecraft-player-data",
       "database_id": "54c5cd70-3d63-4920-b67c-850085ab20f1",
       "migrations_dir": "migrations"
+    },
+    {
+      "binding": "TABULARIUM_DB",
+      "database_name": "romecraft-tabularium",
+      "database_id": "77fad323-21ba-4b7f-bf33-049a878c3139"
     }
   ],
   "assets": {
