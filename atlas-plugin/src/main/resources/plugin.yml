@@ -6,9 +6,9 @@ depend: [Towny, dynmap]
 commands:
   rcatlas:
     description: Staff-only atlas publication management
-    usage: /rcatlas <list|approve|hide|refresh|reload|clear>
+    usage: /rcatlas <list|show|hide|refresh|reload|clear>
     permission: romecraft.atlas.manage
 permissions:
   romecraft.atlas.manage:
-    description: View private town candidates and manage atlas publication
+    description: Manage settlement publication and exceptional exclusions
     default: op
