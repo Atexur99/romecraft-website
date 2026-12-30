@@ -1,0 +1,29 @@
+name: Build RomeCraft Atlas
+on:
+  push:
+    paths: ['atlas-plugin/**', '.github/workflows/build-atlas.yml']
+  pull_request:
+    paths: ['atlas-plugin/**', '.github/workflows/build-atlas.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: atlas-plugin/pom.xml
+      - name: Compile and test
+        run: mvn -B -f atlas-plugin/pom.xml clean verify
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: RomeCraftAtlas
+          path: atlas-plugin/target/romecraft-atlas-0.1.0.jar
+          if-no-files-found: error
