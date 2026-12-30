@@ -1,6 +1,8 @@
 name: Build RomeCraft website
 on:
   push:
+    branches: [main]
+    tags: ['**']
     paths:
       - 'src/**'
       - 'public/**'
@@ -19,9 +21,13 @@ on:
       - 'wrangler.json'
       - '.github/workflows/check-website.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
