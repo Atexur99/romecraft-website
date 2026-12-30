@@ -14,7 +14,7 @@ const uses = [
 ---
 <!doctype html>
 <html lang="en">
-<head><BaseHead title="Patronage & The Emporium | RomeCraft II" description="Support the development of RomeCraft II and discover our planned cosmetic emporium." image={world}/></head>
+<head><BaseHead title="Patronage & The Emporium | RomeCraft II" description="Support the development of RomeCraft II and discover our upcoming marketplace for digital creations, merchandise and optional cosmetics." image={world}/></head>
 <body><Header/>
 <main class="patron-page">
  <section class="patron-intro" aria-labelledby="patron-title">
@@ -43,7 +43,7 @@ const uses = [
    </article>
    <article class="patron-card patron-bronze" id="emporium">
     <div class="card-art"><img src={art} alt="Existing RomeCraft II resource-pack artwork" loading="lazy"/><span class="medal" aria-hidden="true">⚖</span><span class="status">IN DEVELOPMENT</span></div>
-    <div class="card-copy"><span class="kicker">II · THE EMPORIUM</span><h3>The Emporium</h3><p>Discover a future marketplace for optional cosmetics, decorative collectibles and character customization. Purchases will be separate from patronage.</p><span class="planned">◇ &nbsp; Coming in the future</span><small>Artwork from the existing project, not a product preview.</small></div>
+    <div class="card-copy"><span class="kicker">II · THE EMPORIUM</span><h3>The Emporium</h3><p>Explore our upcoming storefront for original digital creations, physical merchandise, optional cosmetics and patron-exclusive partner offers. Purchases are separate from patronage.</p><a class="button secondary" href="/emporium">Explore the Emporium ↗</a><small>Artwork from the existing project, not a product preview.</small></div>
    </article>
   </div>
  </section>
@@ -51,7 +51,7 @@ const uses = [
   <div class="impact-intro"><span class="kicker">THE WORK BEHIND THE WORLD</span><h2 id="impact-title">What your support makes possible</h2><p>Every contribution helps sustain the work that brings RomeCraft II to life.</p></div>
   <div class="patron-uses">{uses.map(use=><article><span aria-hidden="true">{use.symbol}</span><div><h3>{use.title}</h3><p>{use.description}</p></div></article>)}</div>
  </section>
- <aside class="patron-note"><span aria-hidden="true">❦</span><p>Every player has a place in our story. Financial support is optional and does not determine whitelist eligibility, political authority or competitive strength. The Emporium is planned; products, prices and opening dates have not been announced.</p></aside>
+ <aside class="patron-note"><span aria-hidden="true">❦</span><p>Every player has a place in our story. Financial support is optional and does not determine whitelist eligibility, political authority or competitive strength. The Emporium is open for preview; products, prices and opening dates have not been announced.</p></aside>
 </main><Footer/></body></html>
 <style>
 .patron-page{max-width:1160px;margin:auto;padding:clamp(20px,4vw,52px) 24px 48px;color:#f4e7d1}
