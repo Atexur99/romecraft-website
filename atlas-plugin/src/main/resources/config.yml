@@ -5,11 +5,10 @@ allowed-worlds: []
 # One update per 24 hours of server ticks; minimum 60 minutes.
 refresh-minutes: 1440
 # A cartographic symbol is snapped to the center of a 256-block square.
-# Minimum 128. Changing the grid invalidates approvals.
+# Minimum 128. Changing the grid changes published approximate positions.
 grid-blocks: 256
 marker-y: 64
 town-icon: default
 capital-icon: default
-# Approvals are written by /rcatlas approve <town UUID>.
-# Each approval binds a UUID, world, grid, cell and display label.
-approved-towns: {}
+# Exceptional staff exclusions only. Registered towns are otherwise listed automatically.
+hidden-towns: []
