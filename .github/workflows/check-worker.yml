@@ -1,13 +1,19 @@
 name: Validate player-data Worker
 on:
   push:
+    branches: [main]
+    tags: ['**']
     paths: ['worker/**', '.github/workflows/check-worker.yml']
   pull_request:
     paths: ['worker/**', '.github/workflows/check-worker.yml']
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -15,8 +21,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
       - name: Install API dependencies
-        run: cd worker && npm install
+        run: cd worker && npm ci
       - name: Typecheck player-data Worker
         run: cd worker && npm run typecheck
       - name: Validate API Worker deployment
