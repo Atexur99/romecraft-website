@@ -1,0 +1,50 @@
+# Merge these keys into plugins/dynmap/configuration.txt, replacing existing keys.
+# This is an override reference, NOT a complete replacement configuration.
+# Confirm actual allocated port and bind mode in HeavyNode first.
+webpage-title: "RomeCraft II | Development Atlas"
+publicURL: https://map.romecraft2.com/
+webserver-bindaddress: 0.0.0.0
+webserver-port: 8123
+disable-webserver: false
+allow-symlinks: false
+login-enabled: false
+login-required: false
+max-sessions: 30
+display-whitelist: true
+persist-ids-by-ip: false
+showplayerfacesinmenu: false
+joinmessage: ""
+quitmessage: ""
+deftemplatesuffix: lowres
+render-triggers: []
+timesliceinterval: 0.05
+maxchunkspertick: 50
+parallelrendercnt: 1
+updaterate: 10000
+update-min-tps: 19.0
+fullrender-min-tps: 19.0
+zoomout-min-tps: 19.0
+defaultmap: flat
+
+# EDIT EXISTING component entries in place, do not add a second components list:
+# org.dynmap.InternalClientUpdateComponent:
+#   sendposition: true     # development only; launch: false
+#   sendhealth: false
+#   allowwebchat: false
+#   includehiddenplayers: false
+#   use-player-login-ip: false
+# org.dynmap.SimpleWebChatComponent:
+#   allowchat: false
+# org.dynmap.MarkersComponent:
+#   showspawn: false
+#   enablesigns: false
+#   showofflineplayers: false
+#   showspawnbeds: false
+# org.dynmap.ClientComponent with type: playermarkers:
+#   showplayerhealth: false
+#   showplayerfaces: false
+# Remove client component entries type: chat, chatbox, chatballoon.
+# Development: add only consenting staff usernames to hiddenplayers.txt
+# (one per line; display-whitelist true reverses the file's usual meaning).
+# Launch: sendposition false globally and per world; remove playermarkers component,
+# clear the whitelist, disable all chat components, inspect actual JSON and purge cached data.

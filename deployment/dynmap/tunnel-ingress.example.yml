@@ -1,0 +1,8 @@
+# Preferred when HeavyNode provides a connector on the same network.
+# For dashboard-managed tunnels, enter equivalent settings in Cloudflare Zero Trust.
+# Do not commit a tunnel token, credential JSON or actual private addresses.
+ingress:
+  - hostname: map.romecraft2.com
+    service: http://127.0.0.1:8123
+  - service: http_status:404
+# Use actual allocated port and reachable private IP if connector runs outside the game container.
