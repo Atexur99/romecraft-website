@@ -15,6 +15,7 @@ import Footer from "../components/Footer.astro";
 <label for="auth-name" id="auth-name-label">Email address</label><input id="auth-name" type="text" required maxlength="254" autocomplete="username" placeholder="you@example.com" autocapitalize="none" spellcheck="false"/>
 <label for="auth-password">Password</label><input id="auth-password" type="password" required maxlength="256" autocomplete="current-password" placeholder="Your website password"/>
 
+<p id="password-policy" hidden>Use at least 11 characters, with uppercase and lowercase letters and a punctuation mark or symbol.</p>
 <button type="submit" class="account-action" id="auth-submit">Log in</button>
 </form>
 <button type="button" id="auth-switch" class="account-text-button">New here? Create an account</button>
@@ -51,12 +52,14 @@ import Footer from "../components/Footer.astro";
  }
 
  function mode(){
-  el("auth-password").minLength=create?14:0;
+  el("auth-password").minLength=create?11:0;
+  el("password-policy").hidden=!create;
+  if(create)el("auth-password").setAttribute("aria-describedby","password-policy");else el("auth-password").removeAttribute("aria-describedby");
   el("auth-title").textContent=create?"Create your RomeCraft II account":"Log in to RomeCraft II";
   el("auth-submit").textContent=create?"Create account":"Log in";
   el("auth-switch").textContent=create?"Already have an account? Log in":"New here? Create an account";
   el("auth-password").autocomplete=create?"new-password":"current-password";
-  el("auth-password").placeholder=create?"14 or more characters":"Your website password";
+  el("auth-password").placeholder=create?"11 or more characters":"Your website password";
   el("auth-name").type=create?"email":"text";
   el("auth-name-label").textContent=create?"Email address":"Email address (or existing username)";
   el("auth-name").placeholder=create?"you@example.com":"Email address or existing username";
@@ -68,6 +71,8 @@ import Footer from "../components/Footer.astro";
   const btn=el("auth-submit");btn.disabled=true;
   try{
    const payload={email:el("auth-name").value.trim(),password:el("auth-password").value};
+   const p=payload.password;
+   if(create&&!(p.length>=11&&p.length<=256&&/[A-Z]/.test(p)&&/[a-z]/.test(p)&&/[\p{P}\p{S}]/u.test(p)))throw Error("Use 11–256 characters, including an uppercase letter, a lowercase letter, and a punctuation mark or symbol.");
    await api(create?"/api/public/account/register":"/api/public/account/login",payload);
    el("auth-password").value="";
    window.dispatchEvent(new CustomEvent("romecraft:website-auth-updated"));

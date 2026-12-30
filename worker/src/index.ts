@@ -1,5 +1,5 @@
 import {playerCustos,importCustos} from "./custos";
-import {accountRoute,currentAccount,configureOwnerWebsiteAccount} from "./accounts";
+import {accountRoute,currentAccount,configureOwnerWebsiteAccount,passwordValid,websitePasswordPolicy} from "./accounts";
 import {oauthReady,roleReady,getDiscordIdentity,discordPublicRoute,grantRoleForRequest,grantWhitelistedRole} from "./discord";
 // RomeCraft player-data API; Cloudflare deploys the worker/ directory with a committed npm lockfile.
 
@@ -333,7 +333,7 @@ function authRoute(r:Request,e:Env,path:string,method:string){
    if(method==="GET")return success({ready:true});
    if(Number(r.headers.get("Content-Length")||0)>4000)return error("Request too large",413);
    const payload=await parse(r),password=payload?.password;
-   if(typeof password!=="string"||password.length<14||password.length>256)return error("Website password must be 14–256 characters.",400);
+   if(!passwordValid(password))return error(websitePasswordPolicy,400);
    await configureOwnerWebsiteAccount(e,password);
    return success({username:"Atexur",configured:true});
   }catch(cause){
