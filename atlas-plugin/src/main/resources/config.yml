@@ -1,0 +1,15 @@
+# Fail closed until an administrator explicitly enables publication.
+publication-enabled: false
+# Exact Bukkit world names. Empty means no locations can be published.
+allowed-worlds: []
+# One update per 24 hours of server ticks; minimum 60 minutes.
+refresh-minutes: 1440
+# A cartographic symbol is snapped to the center of a 256-block square.
+# Minimum 128. Changing the grid invalidates approvals.
+grid-blocks: 256
+marker-y: 64
+town-icon: default
+capital-icon: default
+# Approvals are written by /rcatlas approve <town UUID>.
+# Each approval binds a UUID, world, grid, cell and display label.
+approved-towns: {}
