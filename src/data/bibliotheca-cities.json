@@ -1,0 +1,217 @@
+[
+  {
+    "name": "Sinope",
+    "region": "Pontus",
+    "slug": "sinope"
+  },
+  {
+    "name": "Amisos",
+    "region": "Pontus",
+    "slug": "amisos"
+  },
+  {
+    "name": "Amasia",
+    "region": "Pontus",
+    "slug": "amasia"
+  },
+  {
+    "name": "Trapezus",
+    "region": "Pontus",
+    "slug": "trapezus"
+  },
+  {
+    "name": "Kabeira",
+    "region": "Pontus",
+    "slug": "kabeira"
+  },
+  {
+    "name": "Nicomedia",
+    "region": "Bithynia",
+    "slug": "nicomedia"
+  },
+  {
+    "name": "Nicaea",
+    "region": "Bithynia",
+    "slug": "nicaea"
+  },
+  {
+    "name": "Prusa",
+    "region": "Bithynia",
+    "slug": "prusa"
+  },
+  {
+    "name": "Chalcedon",
+    "region": "Bithynia",
+    "slug": "chalcedon"
+  },
+  {
+    "name": "Pergamon",
+    "region": "Mysia",
+    "slug": "pergamon"
+  },
+  {
+    "name": "Cyzicus",
+    "region": "Mysia",
+    "slug": "cyzicus"
+  },
+  {
+    "name": "Adramyttion",
+    "region": "Mysia",
+    "slug": "adramyttion"
+  },
+  {
+    "name": "Ephesus",
+    "region": "Ionia",
+    "slug": "ephesus"
+  },
+  {
+    "name": "Miletus",
+    "region": "Ionia",
+    "slug": "miletus"
+  },
+  {
+    "name": "Smyrna",
+    "region": "Ionia",
+    "slug": "smyrna"
+  },
+  {
+    "name": "Priene",
+    "region": "Ionia",
+    "slug": "priene"
+  },
+  {
+    "name": "Sardis",
+    "region": "Lydia",
+    "slug": "sardis"
+  },
+  {
+    "name": "Philadelphia",
+    "region": "Lydia",
+    "slug": "philadelphia"
+  },
+  {
+    "name": "Thyateira",
+    "region": "Lydia",
+    "slug": "thyateira"
+  },
+  {
+    "name": "Halicarnassus",
+    "region": "Caria",
+    "slug": "halicarnassus"
+  },
+  {
+    "name": "Mylasa",
+    "region": "Caria",
+    "slug": "mylasa"
+  },
+  {
+    "name": "Knidos",
+    "region": "Caria",
+    "slug": "knidos"
+  },
+  {
+    "name": "Xanthos",
+    "region": "Lycia",
+    "slug": "xanthos"
+  },
+  {
+    "name": "Patara",
+    "region": "Lycia",
+    "slug": "patara"
+  },
+  {
+    "name": "Myra",
+    "region": "Lycia",
+    "slug": "myra"
+  },
+  {
+    "name": "Tlos",
+    "region": "Lycia",
+    "slug": "tlos"
+  },
+  {
+    "name": "Pinara",
+    "region": "Lycia",
+    "slug": "pinara"
+  },
+  {
+    "name": "Olympos",
+    "region": "Lycia",
+    "slug": "olympos"
+  },
+  {
+    "name": "Phaselis",
+    "region": "Lycia",
+    "slug": "phaselis"
+  },
+  {
+    "name": "Perge",
+    "region": "Pamphylia",
+    "slug": "perge"
+  },
+  {
+    "name": "Side",
+    "region": "Pamphylia",
+    "slug": "side"
+  },
+  {
+    "name": "Aspendos",
+    "region": "Pamphylia",
+    "slug": "aspendos"
+  },
+  {
+    "name": "Ancyra",
+    "region": "Galatia",
+    "slug": "ancyra"
+  },
+  {
+    "name": "Pessinus",
+    "region": "Galatia",
+    "slug": "pessinus"
+  },
+  {
+    "name": "Tavium",
+    "region": "Galatia",
+    "slug": "tavium"
+  },
+  {
+    "name": "Mazaca",
+    "region": "Cappadocia",
+    "slug": "mazaca"
+  },
+  {
+    "name": "Tyana",
+    "region": "Cappadocia",
+    "slug": "tyana"
+  },
+  {
+    "name": "Tarsus",
+    "region": "Cilicia",
+    "slug": "tarsus"
+  },
+  {
+    "name": "Soli",
+    "region": "Cilicia",
+    "slug": "soli"
+  },
+  {
+    "name": "Corycus",
+    "region": "Cilicia",
+    "slug": "corycus"
+  },
+  {
+    "name": "Apameia",
+    "region": "Phrygia",
+    "slug": "apameia"
+  },
+  {
+    "name": "Synnada",
+    "region": "Phrygia",
+    "slug": "synnada"
+  },
+  {
+    "name": "Laodicea",
+    "region": "Phrygia",
+    "slug": "laodicea"
+  }
+]
