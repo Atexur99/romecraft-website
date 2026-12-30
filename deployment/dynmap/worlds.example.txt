@@ -1,0 +1,29 @@
+# Example only: replace world names and exact bounds before use.
+# Dimensions are 13,000 x 7,000 blocks if centered near 0,0; actual extents unknown.
+worlds:
+  - name: world
+    title: "RomeCraft II"
+    enabled: true
+    sendposition: true
+    sendhealth: false
+    visibilitylimits:
+      - x0: -6500
+        z0: -3500
+        x1: 6499
+        z1: 3499
+    bigworld: true
+    maps:
+      - class: org.dynmap.hdmap.HDMap
+        name: flat
+        title: "Geographia"
+        prefix: flat
+        perspective: iso_S_90_lowres
+        shader: stdtexture
+        lighting: shadows
+        mapzoomin: 1
+  - name: world_nether
+    enabled: false
+  - name: world_the_end
+    enabled: false
+# Explicitly disable any other private world(s). Review old tiles before making public.
+# Launch: set sendposition false on every enabled world.
