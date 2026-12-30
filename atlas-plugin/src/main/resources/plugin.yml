@@ -1,0 +1,14 @@
+name: RomeCraftAtlas
+version: '0.1.0'
+main: com.romecraft.atlas.AtlasPlugin
+api-version: '1.21'
+depend: [Towny, dynmap]
+commands:
+  rcatlas:
+    description: Staff-only atlas publication management
+    usage: /rcatlas <list|show|hide|refresh|reload|clear>
+    permission: romecraft.atlas.manage
+permissions:
+  romecraft.atlas.manage:
+    description: Manage settlement publication and exceptional exclusions
+    default: op
