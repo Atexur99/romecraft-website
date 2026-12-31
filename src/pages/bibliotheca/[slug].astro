@@ -5,6 +5,7 @@ import Footer from "../../components/Footer.astro";
 import ArchiveHero from "../../components/bibliotheca/ArchiveHero.astro";
 import ArchiveSidebar from "../../components/bibliotheca/ArchiveSidebar.astro";
 import CityCard from "../../components/bibliotheca/CityCard.astro";
+import CityIcon from "../../components/bibliotheca/CityIcon.astro";
 import { cityPhotos } from "../../lib/bibliotheca-photos";
 import cities from "../../data/bibliotheca-cities.json";
 export function getStaticPaths(){return cities.map(city=>({params:{slug:city.slug},props:{city}}));}
@@ -15,10 +16,10 @@ const photos=cityPhotos(city);
 <!doctype html><html lang="en"><head><BaseHead title={city.name+" | Bibliotheca | RomeCraft II"} description={"Preliminary research entry for "+city.name+" in "+city.region+"."}/><meta name="robots" content="noindex,follow"/></head>
 <body><Header/><main class="bib"><ArchiveHero/><div class="archive-layout"><ArchiveSidebar city={city}/><article class="papyrus">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/bibliotheca/">Bibliotheca</a> / <a href="/bibliotheca/#cities">Cities</a> / {city.name}</nav>
-<div class="paper-header"><div><span class="eyebrow">{city.region} · CANDIDATE CITY</span><h1>{city.name}</h1><p>Historical research entry · Awaiting review</p></div><div class="wax-seal" aria-hidden="true">RC II<small>❦</small></div></div>
+<div class="paper-header"><div><span class="eyebrow">{city.region} · CANDIDATE CITY</span><div class="city-heading"><span class="city-icon"><CityIcon kind={city.icon}/></span><h1>{city.name}</h1></div><p>{city.descriptor} · Awaiting historical review</p></div><div class="wax-seal" aria-hidden="true">RC II<small>❦</small></div></div>
 {photos[0]&&<figure class="city-banner"><img src={photos[0]} alt={city.name+" — original RomeCraft II screenshot"} decoding="async"/><figcaption>RomeCraft II · Project screenshot</figcaption></figure>}
 <nav class="section-tabs" aria-label="Article contents"><a href="#overview">Overview</a><a href="#history">Historical profile</a><a href="#character">Character origins</a><a href="#settlement">Settlement inspiration</a><a href="#gallery">Imagery</a></nav>
-<section id="overview" class="paper-section"><h2>Overview</h2><div class="paper-note"><strong>Research in progress</strong><p>This city is included in our preliminary directory. Its historical profile, campaign-era details and representation on the Minecraft map have not yet been verified.</p></div><p><strong>Region:</strong> {city.region} · <strong>Publication:</strong> Research draft</p></section>
+<section id="overview" class="paper-section"><h2>Overview</h2><div class="paper-note"><strong>Research in progress</strong><p>This city is included in our preliminary directory. Its historical profile, campaign-era details and representation on the Minecraft map have not yet been verified. Historians will soon be tasked with filling out and reviewing these pages.</p></div><p><strong>Roleplay inspiration:</strong> {city.summary}</p><p><strong>Region:</strong> {city.region} · <strong>Publication:</strong> Research draft</p></section>
 <section id="history" class="paper-section"><h2>Historical profile</h2><p>Historians will develop this article with sourced information about geography, history, political affiliation, culture, religion and economic life at the beginning of our campaign.</p></section>
 <section id="character" class="paper-section"><h2>Character origins</h2><p>Consider what a character's family, occupation and upbringing might mean for their identity. Consult approved setting and character rules before making assumptions about this location.</p><a href="/professions">Explore professions ↗</a></section>
 <section id="settlement" class="paper-section"><h2>Settlement inspiration</h2><p>This entry is not an official settlement option or reservation. Map availability and staff approval are required before establishing a settlement. Future reviewed articles will offer location-specific inspiration.</p></section>

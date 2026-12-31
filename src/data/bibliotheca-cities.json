@@ -2,216 +2,345 @@
   {
     "name": "Sinope",
     "region": "Pontus",
-    "slug": "sinope"
+    "slug": "sinope",
+    "icon": "harbor",
+    "descriptor": "Pontic royal harbor",
+    "summary": "Imagine a household tied to Black Sea shipping, royal patronage or the politics of Pontus."
   },
   {
     "name": "Amisos",
     "region": "Pontus",
-    "slug": "amisos"
+    "slug": "amisos",
+    "icon": "harbor",
+    "descriptor": "Black Sea trading port",
+    "summary": "A starting point for merchants, warehouse keepers and families connected by coastal trade."
   },
   {
     "name": "Amasia",
     "region": "Pontus",
-    "slug": "amasia"
+    "slug": "amasia",
+    "icon": "mountain",
+    "descriptor": "Inland Pontic center",
+    "summary": "Explore a character shaped by river valleys, hilltop defenses or the legacy of Pontic kings."
   },
   {
     "name": "Trapezus",
     "region": "Pontus",
-    "slug": "trapezus"
+    "slug": "trapezus",
+    "icon": "harbor",
+    "descriptor": "Eastern maritime gateway",
+    "summary": "Consider seafarers, caravan traders and families linking the coast to its mountainous hinterland."
   },
   {
     "name": "Kabeira",
     "region": "Pontus",
-    "slug": "kabeira"
+    "slug": "kabeira",
+    "icon": "fort",
+    "descriptor": "Pontic interior",
+    "summary": "Inspiration for rural estates, military service and communities along inland routes."
   },
   {
     "name": "Nicomedia",
     "region": "Bithynia",
-    "slug": "nicomedia"
+    "slug": "nicomedia",
+    "icon": "civic",
+    "descriptor": "Bithynian royal center",
+    "summary": "Consider court connections, civic administration and merchants navigating uncertain allegiances."
   },
   {
     "name": "Nicaea",
     "region": "Bithynia",
-    "slug": "nicaea"
+    "slug": "nicaea",
+    "icon": "civic",
+    "descriptor": "Lakeside Bithynian polis",
+    "summary": "A setting for civic life, travelers and characters encountering the tensions of the Bithynian succession."
   },
   {
     "name": "Prusa",
     "region": "Bithynia",
-    "slug": "prusa"
+    "slug": "prusa",
+    "icon": "mountain",
+    "descriptor": "City below Olympus",
+    "summary": "Imagine craftspeople, farmers and households whose livelihoods connect the mountain slopes and plains."
   },
   {
     "name": "Chalcedon",
     "region": "Bithynia",
-    "slug": "chalcedon"
+    "slug": "chalcedon",
+    "icon": "harbor",
+    "descriptor": "City of the straits",
+    "summary": "A natural inspiration for ferrymen, merchants and characters with ties across the Bosporus."
   },
   {
     "name": "Pergamon",
     "region": "Mysia",
-    "slug": "pergamon"
+    "slug": "pergamon",
+    "icon": "scroll",
+    "descriptor": "Hellenistic scholarly heritage",
+    "summary": "Explore scribes, physicians, patrons of learning and artisans inspired by the city's monumental heritage."
   },
   {
     "name": "Cyzicus",
     "region": "Mysia",
-    "slug": "cyzicus"
+    "slug": "cyzicus",
+    "icon": "harbor",
+    "descriptor": "Peninsular trading city",
+    "summary": "Imagine shipping families, harbor crafts and civic loyalties shaped by maritime exchange."
   },
   {
     "name": "Adramyttion",
     "region": "Mysia",
-    "slug": "adramyttion"
+    "slug": "adramyttion",
+    "icon": "harbor",
+    "descriptor": "Aegean gulf settlement",
+    "summary": "Consider coastal commerce, travelers and households connecting the shore with the surrounding countryside."
   },
   {
     "name": "Ephesus",
     "region": "Ionia",
-    "slug": "ephesus"
+    "slug": "ephesus",
+    "icon": "temple",
+    "descriptor": "Ionian sacred center",
+    "summary": "Explore pilgrimage, sanctuary service, market life and the traditions surrounding Artemis."
   },
   {
     "name": "Miletus",
     "region": "Ionia",
-    "slug": "miletus"
+    "slug": "miletus",
+    "icon": "harbor",
+    "descriptor": "Ionian maritime heritage",
+    "summary": "Inspiration for sailing households, merchants and characters drawn to the intellectual traditions of Ionia."
   },
   {
     "name": "Smyrna",
     "region": "Ionia",
-    "slug": "smyrna"
+    "slug": "smyrna",
+    "icon": "harbor",
+    "descriptor": "Aegean coastal polis",
+    "summary": "Imagine urban artisans, traders and families with connections across the Aegean."
   },
   {
     "name": "Priene",
     "region": "Ionia",
-    "slug": "priene"
+    "slug": "priene",
+    "icon": "civic",
+    "descriptor": "Planned Ionian polis",
+    "summary": "A model for civic-minded characters, compact urban architecture and sanctuary-centered community life."
   },
   {
     "name": "Sardis",
     "region": "Lydia",
-    "slug": "sardis"
+    "slug": "sardis",
+    "icon": "crown",
+    "descriptor": "Lydian royal legacy",
+    "summary": "Consider families shaped by the memory of ancient kings, inland trade and a layered cultural identity."
   },
   {
     "name": "Philadelphia",
     "region": "Lydia",
-    "slug": "philadelphia"
+    "slug": "philadelphia",
+    "icon": "grain",
+    "descriptor": "Lydian hinterland",
+    "summary": "Inspiration for vineyard households, agricultural traders and communities in the inland valleys."
   },
   {
     "name": "Thyateira",
     "region": "Lydia",
-    "slug": "thyateira"
+    "slug": "thyateira",
+    "icon": "craft",
+    "descriptor": "Inland Lydian crossroads",
+    "summary": "Imagine workshops, local markets and families earning a living along inland routes."
   },
   {
     "name": "Halicarnassus",
     "region": "Caria",
-    "slug": "halicarnassus"
+    "slug": "halicarnassus",
+    "icon": "monument",
+    "descriptor": "Monumental Carian coast",
+    "summary": "Explore maritime households, stonecraft and a civic identity inspired by the city's monumental heritage."
   },
   {
     "name": "Mylasa",
     "region": "Caria",
-    "slug": "mylasa"
+    "slug": "mylasa",
+    "icon": "temple",
+    "descriptor": "Carian sacred landscape",
+    "summary": "Consider sanctuary service, local families and religious ties between town and countryside."
   },
   {
     "name": "Knidos",
     "region": "Caria",
-    "slug": "knidos"
+    "slug": "knidos",
+    "icon": "harbor",
+    "descriptor": "Peninsular Carian polis",
+    "summary": "Inspiration for sailors, coastal merchants and characters shaped by Greek civic traditions."
   },
   {
     "name": "Xanthos",
     "region": "Lycia",
-    "slug": "xanthos"
+    "slug": "xanthos",
+    "icon": "monument",
+    "descriptor": "Lycian civic heritage",
+    "summary": "Imagine valley households, local elites and builders inspired by distinctive Lycian monuments and tombs."
   },
   {
     "name": "Patara",
     "region": "Lycia",
-    "slug": "patara"
+    "slug": "patara",
+    "icon": "temple",
+    "descriptor": "Harbor and sanctuary",
+    "summary": "Explore pilgrimage, seaborne trade and characters drawn to the traditions of Lycian civic life."
   },
   {
     "name": "Myra",
     "region": "Lycia",
-    "slug": "myra"
+    "slug": "myra",
+    "icon": "harbor",
+    "descriptor": "Lycian coastal hinterland",
+    "summary": "Consider families linking inland farms, the coastal economy and local religious traditions."
   },
   {
     "name": "Tlos",
     "region": "Lycia",
-    "slug": "tlos"
+    "slug": "tlos",
+    "icon": "fort",
+    "descriptor": "Lycian upland stronghold",
+    "summary": "Inspiration for hillside architecture, rural livelihoods and a strong local community identity."
   },
   {
     "name": "Pinara",
     "region": "Lycia",
-    "slug": "pinara"
+    "slug": "pinara",
+    "icon": "mountain",
+    "descriptor": "Lycian mountain landscape",
+    "summary": "Imagine settlements adapted to steep terrain and characters tied to the upland countryside."
   },
   {
     "name": "Olympos",
     "region": "Lycia",
-    "slug": "olympos"
+    "slug": "olympos",
+    "icon": "harbor",
+    "descriptor": "Wooded Lycian coast",
+    "summary": "Consider coastal travel, river-valley life and communities between mountains and sea."
   },
   {
     "name": "Phaselis",
     "region": "Lycia",
-    "slug": "phaselis"
+    "slug": "phaselis",
+    "icon": "harbor",
+    "descriptor": "Lycian harbor network",
+    "summary": "A starting point for sailors, traveling merchants and households linked by coastal commerce."
   },
   {
     "name": "Perge",
     "region": "Pamphylia",
-    "slug": "perge"
+    "slug": "perge",
+    "icon": "civic",
+    "descriptor": "Pamphylian inland polis",
+    "summary": "Explore civic institutions, agricultural exchange and characters traveling between plains and coastal ports."
   },
   {
     "name": "Side",
     "region": "Pamphylia",
-    "slug": "side"
+    "slug": "side",
+    "icon": "harbor",
+    "descriptor": "Pamphylian maritime city",
+    "summary": "Inspiration for port artisans, traders and characters with connections across the eastern Mediterranean."
   },
   {
     "name": "Aspendos",
     "region": "Pamphylia",
-    "slug": "aspendos"
+    "slug": "aspendos",
+    "icon": "grain",
+    "descriptor": "Pamphylian river country",
+    "summary": "Consider farming households, river trade and crafts serving a productive rural hinterland."
   },
   {
     "name": "Ancyra",
     "region": "Galatia",
-    "slug": "ancyra"
+    "slug": "ancyra",
+    "icon": "fort",
+    "descriptor": "Galatian interior",
+    "summary": "Explore inland travel, Galatian identities and characters navigating relationships among local communities."
   },
   {
     "name": "Pessinus",
     "region": "Galatia",
-    "slug": "pessinus"
+    "slug": "pessinus",
+    "icon": "temple",
+    "descriptor": "Galatian sanctuary traditions",
+    "summary": "Imagine pilgrimage, sanctuary attendants and the religious life associated with the Mother Goddess."
   },
   {
     "name": "Tavium",
     "region": "Galatia",
-    "slug": "tavium"
+    "slug": "tavium",
+    "icon": "craft",
+    "descriptor": "Galatian inland exchange",
+    "summary": "Consider local markets, livestock exchange and travelers moving between inland communities."
   },
   {
     "name": "Mazaca",
     "region": "Cappadocia",
-    "slug": "mazaca"
+    "slug": "mazaca",
+    "icon": "crown",
+    "descriptor": "Cappadocian royal heritage",
+    "summary": "Explore highland estates, royal connections and the cultural landscape of central Anatolia."
   },
   {
     "name": "Tyana",
     "region": "Cappadocia",
-    "slug": "tyana"
+    "slug": "tyana",
+    "icon": "grain",
+    "descriptor": "Southern Cappadocian gateway",
+    "summary": "Inspiration for overland traders, farming households and travel between upland and southern regions."
   },
   {
     "name": "Tarsus",
     "region": "Cilicia",
-    "slug": "tarsus"
+    "slug": "tarsus",
+    "icon": "civic",
+    "descriptor": "Cilician urban crossroads",
+    "summary": "Consider river commerce, civic life and families connected to the routes between Anatolia and the Levant."
   },
   {
     "name": "Soli",
     "region": "Cilicia",
-    "slug": "soli"
+    "slug": "soli",
+    "icon": "harbor",
+    "descriptor": "Cilician coastal polis",
+    "summary": "Imagine seafaring households, coastal exchange and characters with mixed cultural connections."
   },
   {
     "name": "Corycus",
     "region": "Cilicia",
-    "slug": "corycus"
+    "slug": "corycus",
+    "icon": "harbor",
+    "descriptor": "Cilician maritime landscape",
+    "summary": "Inspiration for coastal travel, fishing and small communities connecting sea and countryside."
   },
   {
     "name": "Apameia",
     "region": "Phrygia",
-    "slug": "apameia"
+    "slug": "apameia",
+    "icon": "craft",
+    "descriptor": "Phrygian trading crossroads",
+    "summary": "Explore inland merchants, storage and transport, and households connected to regional exchange."
   },
   {
     "name": "Synnada",
     "region": "Phrygia",
-    "slug": "synnada"
+    "slug": "synnada",
+    "icon": "mountain",
+    "descriptor": "Phrygian uplands",
+    "summary": "Consider countryside households, stoneworking inspiration and local ties in the interior."
   },
   {
     "name": "Laodicea",
     "region": "Phrygia",
-    "slug": "laodicea"
+    "slug": "laodicea",
+    "icon": "craft",
+    "descriptor": "Phrygian valley commerce",
+    "summary": "Imagine market families, agricultural exchange and urban crafts connected to the surrounding valleys."
   }
 ]
