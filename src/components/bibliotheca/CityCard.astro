@@ -1,9 +1,10 @@
 ---
 import { cityPhotos } from "../../lib/bibliotheca-photos";
+import CityIcon from "./CityIcon.astro";
 const { city } = Astro.props;
 const image = cityPhotos(city)[0];
 ---
-<a class="city-card" data-city={city.name.toLowerCase()} data-region={city.region} href={"/bibliotheca/"+city.slug+"/"}>
-{image ? <img src={image} alt={city.name+" — RomeCraft II screenshot"} loading="lazy" decoding="async"/> : <span class="city-placeholder" aria-hidden="true">❦</span>}
-<span class="city-label"><strong>{city.name}</strong><small>{city.region} · Research entry ↗</small></span>
+<a class="city-card" data-city={city.name.toLowerCase()} data-region={city.region} data-description={(city.descriptor+" "+city.summary).toLowerCase()} href={"/bibliotheca/"+city.slug+"/"}>
+{image ? <img src={image} alt={city.name+" — RomeCraft II screenshot"} loading="lazy" decoding="async"/> : <span class="city-placeholder" aria-hidden="true"><CityIcon kind={city.icon}/></span>}
+<span class="city-label"><strong class="city-topline">{image&&<span class="city-icon"><CityIcon kind={city.icon}/></span>}{city.name}</strong><small>{city.descriptor}</small><p class="city-summary">{city.summary}</p><small class="city-meta">{city.region} · Research entry ↗</small></span>
 </a>

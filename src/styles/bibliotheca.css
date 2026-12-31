@@ -5,12 +5,18 @@
 .bib .hero-center{position:relative;isolation:isolate;display:grid;align-content:center;justify-items:center;text-align:center;padding:28px 18px;background:linear-gradient(90deg,#291a16e8,#291a1680,#291a16e8),url('/assets/screenshots/homepage/golden-hour-city-panorama-04-113.webp') center/cover}
 .bib .hero-center h1{font-size:clamp(2.3rem,5.5vw,4.1rem);font-weight:400;line-height:1;margin:12px 0;color:#f4d79b;text-shadow:0 3px 8px #000;letter-spacing:.045em}
 .bib .hero-center p{margin:0;color:#f3e2c2;font-size:16px}.bib .eyebrow{color:#dfb675;font-size:11px;letter-spacing:.17em}
-.bib .scroll-shelf{display:grid;grid-template-rows:repeat(3,1fr);gap:5px;padding:10px 8px;background:repeating-linear-gradient(90deg,#3a2318 0 5px,#432a1d 6px 8px,#382318 9px 14px);border:5px ridge #88603a}
-.bib .shelf-row{display:flex;align-items:end;justify-content:center;gap:4px;border-bottom:7px ridge #79502d;background:linear-gradient(#21130f,#372318);padding:8px 4px 5px;overflow:hidden}
-.bib .shelf-roll{position:relative;display:block;width:19px;height:45px;flex:none;border-radius:45% 45% 3px 3px;background:linear-gradient(90deg,#8b6037,#dfbc78 24%,#f0d49b 48%,#b08044 80%,#81532c);border:1px solid #9d703f;box-shadow:2px 2px 4px #0008;transform:rotate(var(--tilt,0deg))}
-.bib .shelf-roll:before{content:"";position:absolute;inset:0 1px auto;height:7px;border-radius:50%;background:repeating-radial-gradient(ellipse,#744c29 0 1px,#dab375 2px 3px)}
-.bib .shelf-roll:after{content:"";position:absolute;inset:45% -1px auto;height:4px;background:#8c3024;box-shadow:0 1px #c59962}
-.bib .shelf-roll:nth-child(2n){height:37px;--tilt:8deg}.bib .shelf-roll:nth-child(3n){height:52px;--tilt:-5deg}
+.bib .scroll-shelf{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:5px;padding:8px 6px;background:repeating-linear-gradient(90deg,#3a2318 0 5px,#432a1d 6px 8px,#382318 9px 14px);border:5px ridge #88603a}
+.bib .shelf-row{display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:6px ridge #79502d;background:linear-gradient(#21130f,#372318);padding:4px 3px 6px;min-width:0;overflow:hidden}
+.bib .shelf-roll{--tie:#873023;--tie-edge:#c89660;position:relative;display:block;width:19px;height:44px;flex:none;border-radius:8px;background:linear-gradient(to bottom,transparent 40%,var(--tie-edge) 40% 43%,var(--tie) 43% 55%,var(--tie-edge) 55% 58%,transparent 58%),repeating-linear-gradient(0deg,#a478430a 0 1px,transparent 1px 4px),linear-gradient(90deg,#7e542f,#c8995f 18%,#f0d49b 46%,#d4ac70 68%,#8a5d34);border:1px solid #9d703f;box-shadow:2px 2px 4px #0008;transform:rotate(var(--tilt,0deg));overflow:visible}
+.bib .shelf-roll::before,.bib .shelf-roll::after{content:"";position:absolute;left:-1px;right:-1px;height:8px;border:1px solid #8a6237;border-radius:48% 54% 45% 52%;background:repeating-radial-gradient(ellipse at 48% 50%,#704825 0 1px,#e2be81 1.5px 2.5px,#ad804b 3px 4px);box-shadow:0 1px 2px #0005}
+.bib .shelf-roll::before{top:-2px}.bib .shelf-roll::after{bottom:-2px;filter:brightness(.82)}
+.bib .shelf-roll:nth-child(2n){height:36px;--tilt:6deg}.bib .shelf-roll:nth-child(3n){height:48px;--tilt:-4deg}.bib .bronze-tie{--tie:#82602d;--tie-edge:#dfb66b}
+.bib .shelf-stack{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;position:relative;width:43px;min-width:0;flex:none;padding-bottom:1px}
+.bib .stack-roll{position:relative;display:block;height:13px;border:1px solid #956b3a;border-radius:8px;background:linear-gradient(90deg,transparent 42%,#803022 42% 52%,transparent 52%),linear-gradient(180deg,#f1d8a2,#d1a96e 60%,#977041);box-shadow:1px 2px 2px #0006}
+.bib .stack-roll:nth-child(2){width:90%;align-self:flex-end;background:linear-gradient(90deg,transparent 43%,#87622f 43% 53%,transparent 53%),linear-gradient(180deg,#eed09a,#c9a36a 60%,#967041)}
+.bib .stack-roll::before,.bib .stack-roll::after{content:"";position:absolute;top:-1px;bottom:-1px;width:7px;border:1px solid #8b6239;border-radius:50%;background:repeating-radial-gradient(ellipse,#77502d 0 1px,#dcb97e 1.5px 2.5px,#9b7040 3px 4px)}
+.bib .stack-roll::before{left:-1px}.bib .stack-roll::after{right:-1px;filter:brightness(.86)}
+.bib .scroll-tag{position:absolute;z-index:1;top:-13px;left:1px;max-width:100%;padding:1px 2px;border:1px solid #a8824b;background:#e6d0a4;color:#3f2717;box-shadow:0 1px 2px #0005;font:700 7px Georgia,serif;letter-spacing:.02em;transform:rotate(-4deg)}
 .bib .mosaic-band{height:12px;background:url('/assets/professions/decorations/mosaic.png') repeat;background-size:32px;image-rendering:pixelated;margin:8px 0 20px;border:1px solid #9b7748}
 .bib .archive-layout{display:grid;grid-template-columns:248px minmax(0,1fr);gap:18px;align-items:start}
 .bib .archive-sidebar{min-width:0;background:repeating-linear-gradient(93deg,#392319 0 10px,#3d271b 11px 15px,#382318 16px 22px);border:5px ridge #88603a;padding:12px;color:#f2ddba;box-shadow:0 8px 20px #0004}
@@ -54,3 +60,23 @@
 @media(max-width:850px){.bib{padding:16px 14px 40px}.bib .archive-layout{grid-template-columns:1fr}.bib .sidebar-toggle{display:block;color:#f1cf91;font-weight:700;cursor:pointer;padding:8px}.bib .archive-sidebar h2{display:none}.bib .archive-sidebar details:not([open]) .sidebar-content{display:none}.bib .bib-hero{grid-template-columns:90px minmax(0,1fr) 90px;min-height:185px}.bib .shelf-row{gap:1px;padding:3px 1px}.bib .shelf-roll{width:12px}.bib .shelf-roll:nth-child(n+5){display:none}}
 @media(min-width:851px){.bib .archive-sidebar details .sidebar-content{display:block}}
 @media(max-width:480px){.bib .bib-hero{grid-template-columns:1fr;min-height:170px}.bib .scroll-shelf{display:none}.bib .hero-center h1{font-size:2.45rem}.bib .hero-center{padding:22px 10px}.bib .paper-header{gap:8px}.bib .wax-seal{width:49px;height:49px;font-size:13px}.bib .guide-grid,.bib .gallery{grid-template-columns:1fr}.bib .city-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bib .city-label{padding:8px}.bib .city-label strong{font-size:15px}.bib .section-tabs a{font-size:13px;padding:7px}.bib .papyrus{padding:19px 14px}}
+
+/* Small brass archive emblems and readable city descriptions */
+.bib .city-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}
+.bib .city-card{display:flex!important;flex-direction:column}
+.bib .city-label{display:flex;flex-direction:column;flex:1;padding:12px}
+.bib .city-topline{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.bib .city-icon{display:inline-grid;place-items:center;width:29px;height:29px;flex:none;border-radius:50%;border:1px solid #a67d48;background:#f7ebcb;color:#70251e;box-shadow:1px 1px 0 #a07a4225}
+.bib .city-icon svg{width:19px;height:19px}
+.bib .city-card .city-placeholder{height:54px;background:repeating-linear-gradient(90deg,#d5b67c20 0 2px,transparent 2px 5px)}
+.bib .city-placeholder svg{width:30px;height:30px;color:#875c2e}
+.bib .papyrus .city-summary{margin:7px 0 10px;color:#553d2a;font-size:14px;line-height:1.45}
+.bib .city-meta{margin-top:auto;padding-top:6px;border-top:1px solid #ac854d55}
+.bib .city-heading{display:flex;align-items:center;gap:10px}
+.bib .city-heading .city-icon{width:39px;height:39px}
+.bib .city-heading .city-icon svg{width:25px;height:25px}
+.bib .historian-notice{border-left-color:#70251e;background:#9b552c13}
+@media(max-width:850px){.bib .shelf-row{gap:2px;padding:3px 1px 5px}.bib .shelf-roll{width:12px;height:33px}.bib .shelf-roll:nth-child(2n){height:27px}.bib .shelf-roll:nth-child(3n){height:36px}.bib .shelf-stack{width:24px}.bib .stack-roll{height:10px}.bib .scroll-tag{display:none}.bib .shelf-row>.shelf-roll:last-child{display:none}}
+@media(max-width:480px){.bib .city-grid{grid-template-columns:1fr}.bib .city-label strong{font-size:17px}}
+
+.bib .city-label strong.city-topline{display:flex;align-items:center;gap:8px}
