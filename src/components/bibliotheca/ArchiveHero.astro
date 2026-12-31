@@ -6,7 +6,7 @@ const shelves = [
 ] as const;
 ---
 <section class="bib-hero" aria-label="Bibliotheca archive">
-{shelves.map((shelf,side)=><div class="scroll-shelf" aria-hidden="true" style={side===1?"grid-column:3;grid-row:1":"grid-column:1;grid-row:1"}>{shelf.map(([row,tag])=><div class="shelf-row">{row.map((kind,i)=>kind==="u"?<i class:list={["shelf-roll",i%2===0?"bronze-tie":"red-tie"]}></i>:<span class="shelf-stack"><i class="stack-roll"></i><i class="stack-roll"></i>{tag&&<span class="scroll-tag">{tag}</span>}</span>)}</div>)}</div>)}
+{shelves.map((shelf,side)=><div class="scroll-shelf" aria-hidden="true" style={side===1?"grid-column:3;grid-row:1":"grid-column:1;grid-row:1"}>{shelf.map(([row,tag])=><div class="shelf-row">{row.map(kind=>kind==="u"?<i class="shelf-roll"></i>:<span class="shelf-stack"><i class="stack-roll"></i><i class="stack-roll"></i>{tag&&<span class="scroll-tag">{tag}</span>}</span>)}</div>)}</div>)}
 <div class="hero-center" style="grid-column:2;grid-row:1"><span class="eyebrow">ROMECRAFT II · THE POISON KING</span><h1>BIBLIOTHECA</h1><p>History is our foundation, not our destiny.</p></div>
 </section><div class="mosaic-band" aria-hidden="true"></div>
 <style>@media(max-width:480px){.hero-center{grid-column:1!important}}</style>
