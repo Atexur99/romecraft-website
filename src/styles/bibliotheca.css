@@ -1,0 +1,56 @@
+/* Bibliotheca only — the Scribe's Archive */
+.bib{--paper:#ead9b0;--ink:#392619;--red:#70251e;--brass:#bf9559;max-width:1320px;margin:auto;padding:24px 24px 64px;color:#ead9b8;font-size:16px}
+.bib h1,.bib h2,.bib h3{font-family:Georgia,"Times New Roman",serif;letter-spacing:normal;line-height:1.15}
+.bib .bib-hero{display:grid;grid-template-columns:170px minmax(0,1fr) 170px;align-items:stretch;min-height:235px;overflow:hidden;border:1px solid #a67d48;box-shadow:0 8px 24px #0006;background:#39251b}
+.bib .hero-center{position:relative;isolation:isolate;display:grid;align-content:center;justify-items:center;text-align:center;padding:28px 18px;background:linear-gradient(90deg,#291a16e8,#291a1680,#291a16e8),url('/assets/screenshots/homepage/golden-hour-city-panorama-04-113.webp') center/cover}
+.bib .hero-center h1{font-size:clamp(2.3rem,5.5vw,4.1rem);font-weight:400;line-height:1;margin:12px 0;color:#f4d79b;text-shadow:0 3px 8px #000;letter-spacing:.045em}
+.bib .hero-center p{margin:0;color:#f3e2c2;font-size:16px}.bib .eyebrow{color:#dfb675;font-size:11px;letter-spacing:.17em}
+.bib .scroll-shelf{display:grid;grid-template-rows:repeat(3,1fr);gap:5px;padding:10px 8px;background:repeating-linear-gradient(90deg,#3a2318 0 5px,#432a1d 6px 8px,#382318 9px 14px);border:5px ridge #88603a}
+.bib .shelf-row{display:flex;align-items:end;justify-content:center;gap:4px;border-bottom:7px ridge #79502d;background:linear-gradient(#21130f,#372318);padding:8px 4px 5px;overflow:hidden}
+.bib .shelf-roll{position:relative;display:block;width:19px;height:45px;flex:none;border-radius:45% 45% 3px 3px;background:linear-gradient(90deg,#8b6037,#dfbc78 24%,#f0d49b 48%,#b08044 80%,#81532c);border:1px solid #9d703f;box-shadow:2px 2px 4px #0008;transform:rotate(var(--tilt,0deg))}
+.bib .shelf-roll:before{content:"";position:absolute;inset:0 1px auto;height:7px;border-radius:50%;background:repeating-radial-gradient(ellipse,#744c29 0 1px,#dab375 2px 3px)}
+.bib .shelf-roll:after{content:"";position:absolute;inset:45% -1px auto;height:4px;background:#8c3024;box-shadow:0 1px #c59962}
+.bib .shelf-roll:nth-child(2n){height:37px;--tilt:8deg}.bib .shelf-roll:nth-child(3n){height:52px;--tilt:-5deg}
+.bib .mosaic-band{height:12px;background:url('/assets/professions/decorations/mosaic.png') repeat;background-size:32px;image-rendering:pixelated;margin:8px 0 20px;border:1px solid #9b7748}
+.bib .archive-layout{display:grid;grid-template-columns:248px minmax(0,1fr);gap:18px;align-items:start}
+.bib .archive-sidebar{min-width:0;background:repeating-linear-gradient(93deg,#392319 0 10px,#3d271b 11px 15px,#382318 16px 22px);border:5px ridge #88603a;padding:12px;color:#f2ddba;box-shadow:0 8px 20px #0004}
+.bib .archive-sidebar h2{font-size:18px;text-align:center;color:#f1cf91;margin:6px 0 14px;border-bottom:1px solid #a97c49;padding-bottom:10px}
+.bib .archive-sidebar label{display:block;color:#e8c58c;font-size:13px;margin:10px 0}
+.bib .archive-sidebar input,.bib .archive-sidebar select{display:block;width:100%;min-width:0;margin-top:4px;padding:10px;border:1px solid #ba955f;border-radius:3px;background:#f0dfb8;color:#392619;color-scheme:light;font:inherit}
+.bib .archive-sidebar a.drawer{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:6px 0;padding:7px 10px;background:linear-gradient(180deg,#694526,#482a1c);border:1px solid #a67d48;box-shadow:inset 0 1px #d1a76b44,0 2px 3px #0006;color:#f2d39b;font-family:Georgia,serif;font-size:15px}
+.bib .drawer:after{content:"";width:10px;height:9px;border:2px solid #c69a5c;border-radius:50%;box-shadow:0 1px 1px #000;flex:none}
+.bib .archive-sidebar a:hover,.bib .archive-sidebar a[aria-current]{background:#70251e;color:#fff1cf}
+.bib .archive-sidebar .sidebar-copy{font-size:13px;line-height:1.5;color:#d8bf99;margin:12px 0 0}
+.bib .sidebar-title{font:700 11px Georgia,serif;color:#e2bb7b;letter-spacing:.12em;margin:18px 0 5px}
+.bib .sidebar-toggle{display:none}
+.bib .papyrus{position:relative;min-width:0;color:var(--ink);padding:clamp(18px,3vw,36px);border:1px solid #a67c44;border-radius:3px 3px 7px 7px;background-color:var(--paper);background-image:radial-gradient(ellipse at 8% 0%,#aa763c38,transparent 48%),radial-gradient(ellipse at 100% 100%,#97612b35,transparent 48%),repeating-linear-gradient(1deg,#94714408 0 1px,transparent 1px 4px),repeating-linear-gradient(91deg,#fff8dd14 0 1px,transparent 1px 5px);box-shadow:inset 0 0 30px #80502130,0 8px 28px #0005}
+.bib .papyrus:before{content:"";position:absolute;left:-4px;right:-4px;top:-6px;height:10px;border:1px solid #9e733e;border-radius:10px;background:linear-gradient(#f3dfad,#c79b5d 48%,#e4c58a 75%,#9c703d);box-shadow:0 2px 3px #54341d55;pointer-events:none}
+.bib .papyrus h1,.bib .papyrus h2,.bib .papyrus h3{color:#70251e}.bib .papyrus h1{font-size:clamp(2.4rem,5vw,3.8rem);margin:8px 0}.bib .papyrus h2{font-size:clamp(1.4rem,3vw,2rem);margin:8px 0 12px}.bib .papyrus h3{font-size:1.25rem;margin:8px 0}.bib .papyrus p{color:#483424;font-size:16px;line-height:1.65}.bib .papyrus .eyebrow{color:#80532d}
+.bib .papyrus a{color:#70251e}.bib .papyrus a:hover{text-decoration:underline;color:#431910}
+.bib .paper-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:16px;border-bottom:1px solid #a67d4870;margin-bottom:18px}
+.bib .wax-seal{display:grid;place-content:center;text-align:center;flex:none;width:65px;height:65px;border:4px double #a94f36;border-radius:46% 52% 45% 51%;background:radial-gradient(circle at 35% 30%,#963c2a,#612018);box-shadow:2px 4px 6px #56301d55,inset 0 0 6px #371510;color:#edb98a;font:700 17px Georgia,serif;transform:rotate(-9deg)}
+.bib .wax-seal small{display:block;font-size:9px;letter-spacing:.12em}
+.bib .breadcrumbs{font-size:13px;color:#775333;margin:0 0 12px}
+.bib .paper-header p{margin-bottom:0}.bib .paper-note{padding:12px 14px;border-left:3px solid #a16c38;background:#b58a451c;margin:18px 0}.bib .paper-note p{margin:4px 0 0;font-size:14px}
+.bib .paper-section{padding:22px 0;border-bottom:1px solid #a67d4866;scroll-margin-top:24px}
+.bib .paper-section:last-child{border-bottom:0}.bib .paper-section>h2{display:flex;align-items:center;gap:10px}.bib .paper-section>h2:after{content:"";flex:1;border-top:1px solid #aa804b80}
+.bib .paper-section p:last-child{margin-bottom:0}
+.bib .section-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:18px 0;padding:6px;border:1px solid #b28a53;background:#caa56c33}
+.bib .section-tabs a{padding:8px 10px;min-height:42px;display:flex;align-items:center;font-size:14px;font-weight:700;border:1px solid #b28a5360}
+.bib .section-tabs a:hover{background:#70251e;color:#fff0cf;text-decoration:none}
+.bib .guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.bib .guide-card{padding:15px;border:1px solid #af8955;background:#f8e9c34d;box-shadow:2px 3px 0 #a17b3c20}.bib .guide-card p{font-size:14px;margin:7px 0}
+.bib .region{margin:23px 0}.bib .region h3{padding-bottom:6px;border-bottom:1px solid #aa804b80}
+.bib .city-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.bib a.city-card{display:block;overflow:hidden;min-width:0;background:#f4e3bc;border:1px solid #ac854d;box-shadow:2px 3px 0 #99733b25;color:#70251e;text-decoration:none}
+.bib a.city-card:hover{background:#fff1cf;outline:1px solid #70251e}
+.bib .city-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-bottom:1px solid #ac854d}
+.bib .city-label{display:block;padding:10px;overflow-wrap:anywhere}.bib .city-label strong{display:block;font:700 17px Georgia,serif}.bib .city-label small{display:block;color:#75583b;font-size:12px}
+.bib .city-card .city-placeholder{display:grid;place-items:center;height:46px;color:#956c38;font-size:22px;background:repeating-linear-gradient(90deg,#d5b67c20 0 2px,transparent 2px 5px)}
+.bib .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bib .gallery figure,.bib .city-banner{margin:0;border:1px solid #a67d48;background:#f4e3bc;padding:5px}
+.bib .gallery img,.bib .city-banner img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.bib figcaption{color:#725438;font-size:12px;padding:6px}
+.bib .city-banner{margin:12px 0 18px}.bib .return-link{display:inline-flex;background:#70251e;color:#fff1cf!important;padding:10px 15px;border:1px solid #a47d47;font-weight:700}
+.bib [hidden]{display:none!important}.bib :focus-visible{outline:2px solid #985221;outline-offset:3px}
+@media(max-width:850px){.bib{padding:16px 14px 40px}.bib .archive-layout{grid-template-columns:1fr}.bib .sidebar-toggle{display:block;color:#f1cf91;font-weight:700;cursor:pointer;padding:8px}.bib .archive-sidebar h2{display:none}.bib .archive-sidebar details:not([open]) .sidebar-content{display:none}.bib .bib-hero{grid-template-columns:90px minmax(0,1fr) 90px;min-height:185px}.bib .shelf-row{gap:1px;padding:3px 1px}.bib .shelf-roll{width:12px}.bib .shelf-roll:nth-child(n+5){display:none}}
+@media(min-width:851px){.bib .archive-sidebar details .sidebar-content{display:block}}
+@media(max-width:480px){.bib .bib-hero{grid-template-columns:1fr;min-height:170px}.bib .scroll-shelf{display:none}.bib .hero-center h1{font-size:2.45rem}.bib .hero-center{padding:22px 10px}.bib .paper-header{gap:8px}.bib .wax-seal{width:49px;height:49px;font-size:13px}.bib .guide-grid,.bib .gallery{grid-template-columns:1fr}.bib .city-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bib .city-label{padding:8px}.bib .city-label strong{font-size:15px}.bib .section-tabs a{font-size:13px;padding:7px}.bib .papyrus{padding:19px 14px}}

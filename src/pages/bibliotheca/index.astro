@@ -2,44 +2,31 @@
 import BaseHead from "../../components/BaseHead.astro";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
+import ArchiveHero from "../../components/bibliotheca/ArchiveHero.astro";
+import ArchiveSidebar from "../../components/bibliotheca/ArchiveSidebar.astro";
+import CityCard from "../../components/bibliotheca/CityCard.astro";
 import cities from "../../data/bibliotheca-cities.json";
-const regions = [...new Set(cities.map(c => c.region))];
-const image = "/assets/screenshots/homepage/golden-hour-city-panorama-04-113.webp";
+const regions=[...new Set(cities.map(c=>c.region))];
+const image="/assets/screenshots/homepage/golden-hour-city-panorama-04-113.webp";
 ---
-<!doctype html>
-<html lang="en"><head><BaseHead title="Bibliotheca | RomeCraft II" description="Discover the cities, cultures and setting of The Poison King." image={image} imageAlt="Original RomeCraft II city panorama"/></head>
-<body><Header/><main class="library">
-<section class="library-hero">
-<img src={image} alt="Original RomeCraft II city panorama; illustrative, not a specific ancient city" />
-<div><span class="eyebrow">ROMECRAFT II · THE POISON KING</span><h1>Bibliotheca</h1><p>History is our foundation, not our destiny.</p><a class="button primary" href="#cities">Explore the cities</a></div>
-</section>
-<div class="mosaic" aria-hidden="true"></div>
-<section class="intro"><span class="eyebrow">YOUR GUIDE TO ANATOLIA</span><h2>Find your place in the ancient world</h2><p>Discover possible homelands, explore the setting before creating a character, and return whenever you need inspiration. Our campaign begins on the eve of the Third Mithridatic War; beyond the opening narrative, its future belongs to RomeCraft II.</p></section>
-<div class="guides">
-<article><span aria-hidden="true">✦</span><h3>Character origins</h3><p>Consider your birthplace, family, occupation, language, beliefs and motivations. A birthplace need not determine your allegiance.</p><a href="/professions" class="text-link">Explore professions ↗</a></article>
-<article><span aria-hidden="true">❖</span><h3>Settlement inspiration</h3><p>Explore historical cities as inspiration for architecture, trade and community identity. Suggestions are unofficial: staff approval and server rules still apply.</p><a href="/rules" class="text-link">Read the rules ↗</a></article>
-<article><span aria-hidden="true">☷</span><h3>A living library</h3><p>Historians research, write and review entries. Historical evidence and creative inspiration will be clearly distinguished.</p><a href="#cities" class="text-link">Browse the directory ↗</a></article>
-</div>
-<section id="cities"><span class="eyebrow">GAZETTEER · RESEARCH EDITION</span><h2>Cities &amp; regions</h2><p>The following is a preliminary research directory, not a confirmed list of playable or available settlements. Individual historical articles are awaiting research and review.</p>
-<div class="filters"><label>Search cities<input id="city-search" type="search" placeholder="Search by city or region"/></label><label>Region<select id="region-filter"><option value="">All regions</option>{regions.map(r=><option value={r}>{r}</option>)}</select></label></div>
-<p id="city-count" role="status" aria-live="polite">{cities.length} candidate cities</p>
-{regions.map(region=><section class="region" data-region-group><h3>{region}</h3><div class="city-grid">{cities.filter(c=>c.region===region).map(c=><a class="city" data-city={c.name.toLowerCase()} data-region={c.region} href={"/bibliotheca/"+c.slug+"/"}><span>{c.name}</span><small>Research entry ↗</small></a>)}</div></section>)}
-<p id="no-cities" hidden>No matching cities. Try another search.</p>
-</section></main><Footer/></body></html>
+<!doctype html><html lang="en"><head><BaseHead title="Bibliotheca | RomeCraft II" description="Discover the cities, cultures and setting of The Poison King." image={image} imageAlt="Original RomeCraft II city panorama"/></head>
+<body><Header/><main class="bib"><ArchiveHero/><div class="archive-layout"><ArchiveSidebar directory={true} regions={regions}/><article class="papyrus">
+<div class="paper-header"><div><span class="eyebrow">THE ARCHIVE OF ANATOLIA</span><h2>Find your place in the ancient world</h2><p>Discover possible homelands and explore the setting on the eve of the Third Mithridatic War. Beyond the opening narrative, the future belongs to RomeCraft II.</p></div><div class="wax-seal" aria-hidden="true">RC II<small>❦</small></div></div>
+<section id="cities" class="paper-section"><span class="eyebrow">GAZETTEER · RESEARCH EDITION</span><h2>Cities &amp; regions</h2><p>Explore our preliminary research directory. These are not confirmed playable or available settlements; individual historical articles await review.</p><p id="city-count" role="status" aria-live="polite">{cities.length} candidate cities</p>
+{regions.map(region=><section class="region" data-region-group><h3>{region}</h3><div class="city-grid">{cities.filter(c=>c.region===region).map(city=><CityCard city={city}/>)}</div></section>)}
+<p id="no-cities" hidden>No matching cities. Try another search.</p></section>
+<section class="paper-section"><h2>Inhabit the world</h2><div class="guide-grid"><article class="guide-card" id="character"><h3>Character origins</h3><p>Consider your birthplace, family, occupation, language, beliefs and motivations. Birthplace need not determine allegiance.</p><a href="/professions">Explore professions ↗</a></article><article class="guide-card" id="settlement"><h3>Settlement inspiration</h3><p>Explore historical cities as inspiration for architecture, trade and community identity. Suggestions are unofficial; staff approval and server rules still apply.</p><a href="/rules">Read the rules ↗</a></article></div></section>
+<section class="paper-section" id="historians"><h2>A living library</h2><p>Historians research, write and review entries. Historical evidence and creative inspiration are distinguished, and approved articles credit contributors.</p></section>
+</article></div></main><Footer/></body></html>
 <script>
-const search = document.querySelector<HTMLInputElement>("#city-search");
-const region = document.querySelector<HTMLSelectElement>("#region-filter");
-const entries = Array.from(document.querySelectorAll<HTMLElement>("[data-city]"));
-const groups = Array.from(document.querySelectorAll<HTMLElement>("[data-region-group]"));
-function filter(){
- const q=(search?.value || "").trim().toLowerCase(); const r=region?.value || ""; let count=0;
- entries.forEach(e=>{const match=(!r || e.dataset.region===r) && ((e.dataset.city || "").includes(q) || (e.dataset.region || "").toLowerCase().includes(q)); e.hidden=!match; if(match)count++;});
- groups.forEach(g=>{g.hidden=!g.querySelector("[data-city]:not([hidden])");});
- const status=document.querySelector("#city-count"); if(status)status.textContent=count+" candidate "+(count===1?"city":"cities");
- const empty=document.querySelector<HTMLElement>("#no-cities"); if(empty)empty.hidden=count!==0;
-}
+const search=document.querySelector<HTMLInputElement>("#city-search");
+const region=document.querySelector<HTMLSelectElement>("#region-filter");
+const entries=Array.from(document.querySelectorAll<HTMLElement>("[data-city]"));
+const groups=Array.from(document.querySelectorAll<HTMLElement>("[data-region-group]"));
+function filter(){const q=(search?.value||"").trim().toLowerCase(),r=region?.value||"";let count=0;
+entries.forEach(e=>{const match=(!r||e.dataset.region===r)&&((e.dataset.city||"").includes(q)||(e.dataset.region||"").toLowerCase().includes(q));e.hidden=!match;if(match)count++;});
+groups.forEach(g=>{g.hidden=!g.querySelector("[data-city]:not([hidden])");});
+const status=document.querySelector("#city-count");if(status)status.textContent=count+" candidate "+(count===1?"city":"cities");
+const empty=document.querySelector<HTMLElement>("#no-cities");if(empty)empty.hidden=count!==0;}
 search?.addEventListener("input",filter);region?.addEventListener("change",filter);
 </script>
-<style>
-.library{max-width:1100px;margin:auto;padding:28px 24px 64px;color:#ead9b8}.library h1,.library h2,.library h3{font-family:Georgia,serif;color:#efd19a;letter-spacing:normal}.library h1{font-size:clamp(2.6rem,6vw,4.4rem);margin:10px 0}.library h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:8px 0 12px}.library h3{font-size:1.25rem;margin:8px 0}.library p{color:#d4c4ad;font-size:16px}.library-hero{min-height:320px;position:relative;isolation:isolate;display:grid;align-items:end;overflow:hidden;border:1px solid #89613a;border-radius:8px;background:#2b201a}.library-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.library-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#20150fed,#20150f60),linear-gradient(0deg,#20150fb0,transparent);z-index:-1}.library-hero>div{padding:32px}.mosaic{height:12px;background:url("/assets/professions/decorations/mosaic.png") repeat;background-size:32px;image-rendering:pixelated;margin:18px 0 28px}.intro{max-width:780px}.guides{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0 40px}.guides article,.city{background:#2b201a;border:1px solid #89613a;border-radius:6px;padding:16px}.guides article>span{color:#d6ae70;font-size:24px}.filters{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 8px}.filters label{flex:1 1 230px;font-size:14px;color:#efd19a}.filters input,.filters select{display:block;width:100%;padding:12px;margin-top:5px;background:#261b16;color:#f5e4c8;border:1px solid #987142;border-radius:5px;font:inherit}.region{margin:24px 0}.city-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}.city{display:block;padding:12px;min-width:0}.city span,.city small{display:block}.city small{color:#d2b98e;font-size:12px}.city:hover{background:#513322;border-color:#d6ae70}.library [hidden]{display:none!important}@media(max-width:650px){.library{padding:16px 14px 40px}.library-hero{min-height:260px}.library-hero>div{padding:20px}.guides{grid-template-columns:1fr}.city-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:340px){.city-grid{grid-template-columns:1fr}}
-</style>
