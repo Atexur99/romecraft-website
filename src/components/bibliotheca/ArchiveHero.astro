@@ -1,0 +1,8 @@
+---
+import "../../styles/bibliotheca.css";
+---
+<section class="bib-hero" aria-label="Bibliotheca archive">
+{[0,1].map(side=><div class="scroll-shelf" aria-hidden="true" style={side===1?"grid-column:3;grid-row:1":"grid-column:1;grid-row:1"}>{[0,1,2].map(()=><div class="shelf-row">{[0,1,2,3,4,5].map(()=><i class="shelf-roll"></i>)}</div>)}</div>)}
+<div class="hero-center" style="grid-column:2;grid-row:1"><span class="eyebrow">ROMECRAFT II · THE POISON KING</span><h1>BIBLIOTHECA</h1><p>History is our foundation, not our destiny.</p></div>
+</section><div class="mosaic-band" aria-hidden="true"></div>
+<style>@media(max-width:480px){.hero-center{grid-column:1!important}}</style>

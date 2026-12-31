@@ -1,0 +1,16 @@
+---
+const { regions = [], city, directory = false } = Astro.props;
+---
+<aside class="archive-sidebar">
+<h2>Explore the archive</h2>
+<details open><summary class="sidebar-toggle">Explore the archive ▾</summary><div class="sidebar-content">
+{directory ? <><label>Search cities<input id="city-search" type="search" placeholder="City or region"/></label><label>Region<select id="region-filter"><option value="">All regions</option>{regions.map((r:string)=><option value={r}>{r}</option>)}</select></label></> : <a class="drawer" href="/bibliotheca/#cities">Browse all cities</a>}
+<div class="sidebar-title">ARCHIVE DRAWERS</div>
+<a class="drawer" href={directory?"#cities":"/bibliotheca/#cities"}>Cities &amp; regions</a>
+<a class="drawer" href={directory?"#character":"#character"}>Character origins</a>
+<a class="drawer" href={directory?"#settlement":"#settlement"}>Settlement inspiration</a>
+<a class="drawer" href="/bibliotheca/#historians">Historian contributions</a>
+{city && <><div class="sidebar-title">THIS ENTRY</div><a class="drawer" href="#overview">Overview</a><a class="drawer" href="#history">Historical profile</a><a class="drawer" href="#gallery">City imagery</a><a class="drawer" href="#related">Related cities</a></>}
+<p class="sidebar-copy">The archive records the setting, not live server events. All candidate cities await historical and map review.</p>
+</div></details>
+</aside>
