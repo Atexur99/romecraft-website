@@ -1,10 +1,11 @@
+import {patreonPublicRoute} from "./patreon";
 import {drainNotifications} from "./notifications";
 import {playerCustos,importCustos} from "./custos";
 import {accountRoute,currentAccount,configureOwnerWebsiteAccount,passwordValid,websitePasswordPolicy} from "./accounts";
 import {oauthReady,roleReady,getDiscordIdentity,discordPublicRoute,grantRoleForRequest,grantWhitelistedRole} from "./discord";
 // RomeCraft player-data API; Cloudflare deploys the worker/ directory with a committed npm lockfile.
 
-interface Env { PLAYER_DB:D1Database; TABULARIUM_DB?:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string; CURATOR_READ_TOKEN?:string; PUBLIC_REQUESTS_ENABLED?:string; DISCORD_CLIENT_ID?:string; DISCORD_CLIENT_SECRET?:string; DISCORD_BOT_TOKEN?:string; DISCORD_ROLE_ASSIGNMENT_ENABLED?:string; RESEND_API_KEY?:string; EMAIL_FROM?:string; PASSWORD_RESET_FROM?:string; PASSWORD_RESET_ENABLED?:string; ACCOUNT_NOTIFICATIONS_ENABLED?:string }
+interface Env { PATREON_CLIENT_ID?:string; PATREON_CLIENT_SECRET?:string; PATREON_CAMPAIGN_ID?:string; PATREON_VERIFICATION_ENABLED?:string; PLAYER_DB:D1Database; TABULARIUM_DB?:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string; CURATOR_READ_TOKEN?:string; PUBLIC_REQUESTS_ENABLED?:string; DISCORD_CLIENT_ID?:string; DISCORD_CLIENT_SECRET?:string; DISCORD_BOT_TOKEN?:string; DISCORD_ROLE_ASSIGNMENT_ENABLED?:string; RESEND_API_KEY?:string; EMAIL_FROM?:string; PASSWORD_RESET_FROM?:string; PASSWORD_RESET_ENABLED?:string; ACCOUNT_NOTIFICATIONS_ENABLED?:string }
 const cookieName="rc_admin";
 const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const keyPattern=/^[A-Za-z0-9_.-]{1,64}$/;
@@ -527,6 +528,7 @@ export default {async scheduled(_event:ScheduledController,env:Env,ctx:Execution
    }
    if(path==="/api/health"&&method==="GET")return success({service:"minecraft-data-api"});
    if(path.startsWith("/api/public/account/"))return withPublicCors(await accountRoute(request,env,path,method,ctx),request);
+   if(path.startsWith("/api/public/patreon/"))return withPublicCors(await patreonPublicRoute(request,env,path,method),request);
    if(path.startsWith("/api/public/discord/"))return withPublicCors(await discordPublicRoute(request,env,path,method),request);
    if(path.startsWith("/api/public/"))return withPublicCors(await publicRoute(request,env,path,method),request);
    if(path.startsWith("/api/admin/"))return await authRoute(request,env,path,method);
