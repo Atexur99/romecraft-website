@@ -22,7 +22,7 @@ const uses = [
    <span class="kicker">❦ &nbsp; THE ART OF PATRONAGE</span>
    <h1 id="patron-title">Invest in a world<br/><em>worth remembering.</em></h1>
    <p>Help bring the ancient Mediterranean to life. Your support gives our community the resources to create, develop and grow.</p>
-   <a class="button primary" href={patreon} target="_blank" rel="noopener noreferrer">Become a patron ↗</a>
+   <a class="button primary" href={patreon} target="_blank" rel="noopener noreferrer">Become a Patron ↗</a>
    <small>Voluntary support through our official Patreon.</small>
   </div>
   <figure class="intro-art">
@@ -33,17 +33,21 @@ const uses = [
  </section>
  <section class="patron-paths" aria-labelledby="paths-title">
   <div class="ornament"><span></span>◆<span></span></div>
-  <h2 id="paths-title">Two paths, one community</h2>
+  <h2 id="paths-title">Three ways to support our community</h2>
   <div class="patron-root"><span aria-hidden="true">❦</span> ROMECRAFT II</div>
   <div class="patron-branches" aria-hidden="true"></div>
   <div class="patron-grid">
    <article class="patron-card patron-gold" id="patronage">
     <div class="card-art"><img src={world} alt="" loading="lazy"/><span class="medal" aria-hidden="true">❦</span><span class="status">AVAILABLE NOW</span></div>
-    <div class="card-copy"><span class="kicker">I · PATRONAGE</span><h3>Become a patron</h3><p>Support ongoing development, follow the work behind the scenes and help sustain the world we are building together.</p><a class="button primary" href={patreon} target="_blank" rel="noopener noreferrer">Visit Patreon ↗</a></div>
+    <div class="card-copy"><span class="kicker">I · PATRONAGE</span><h3>Become a Patron</h3><p>Support ongoing development, follow the work behind the scenes and help sustain the world we are building together.</p><a class="button primary" href={patreon} target="_blank" rel="noopener noreferrer">Visit Patreon ↗</a></div>
+   </article>
+   <article class="patron-card patron-bronze" id="sponsorships">
+    <div class="card-art"><img src="/assets/screenshots/homepage/golden-hour-city-panorama-04-113.webp" alt="" loading="lazy"/><span class="medal" aria-hidden="true">◆</span><span class="status">PROJECT PREVIEW</span></div>
+    <div class="card-copy"><span class="kicker">II · SPONSORSHIP</span><h3>Sponsor a project</h3><p>Help fund a specific community need, from server hosting to new creative projects. Follow funding progress and discover the people who sustain our world.</p><a class="button secondary" href="/sponsorships">Explore sponsorships ↗</a><small>Project budgets and payments are being prepared.</small></div>
    </article>
    <article class="patron-card patron-bronze" id="emporium">
     <div class="card-art"><img src={art} alt="Existing RomeCraft II resource-pack artwork" loading="lazy"/><span class="medal" aria-hidden="true">⚖</span><span class="status">IN DEVELOPMENT</span></div>
-    <div class="card-copy"><span class="kicker">II · THE EMPORIUM</span><h3>The Emporium</h3><p>Explore our upcoming storefront for original digital creations, physical merchandise, optional cosmetics and patron-exclusive partner offers. Purchases are separate from patronage.</p><a class="button secondary" href="/emporium">Explore the Emporium ↗</a><small>Artwork from the existing project, not a product preview.</small></div>
+    <div class="card-copy"><span class="kicker">III · THE EMPORIUM</span><h3>The Emporium</h3><p>Explore our upcoming storefront for original digital creations, physical merchandise, optional cosmetics and patron-exclusive partner offers. Purchases are separate from patronage.</p><a class="button secondary" href="/emporium">Explore the Emporium ↗</a><small>Artwork from the existing project, not a product preview.</small></div>
    </article>
   </div>
  </section>
@@ -80,9 +84,9 @@ const uses = [
 .ornament span:last-child{transform:rotate(180deg)}
 .patron-root{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border:1px solid #9b7548;color:#e8c590;background:#302019;font-size:11px;letter-spacing:.16em;margin-top:7px}
 .patron-root span{font-size:19px}
-.patron-branches{height:27px;width:50%;margin:auto;position:relative;border-bottom:1px solid #a78352}
+.patron-branches{height:27px;width:66.6667%;margin:auto;position:relative;border-bottom:1px solid #a78352}
 .patron-branches:before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px solid #a78352}
-.patron-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding-top:16px;text-align:left}
+.patron-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding-top:16px;text-align:left}
 .patron-card{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid #9b7548;background:linear-gradient(140deg,#39251c,#201613 72%);box-shadow:0 12px 28px #0003}
 .patron-card:before{content:"";position:absolute;left:50%;top:-17px;height:16px;border-left:1px solid #a78352}
 .patron-bronze{border-color:#785b46;background:linear-gradient(140deg,#30231e,#211916 72%)}
@@ -107,6 +111,7 @@ const uses = [
 .patron-note>span{color:#c9a36b;font-size:24px}
 .patron-note p{font-size:13px;margin:0;color:#c4ad8d}
 @media(max-width:760px){.patron-intro,.patron-impact{grid-template-columns:1fr}.intro-art{min-height:230px}.patron-impact{gap:20px}}
+@media(max-width:760px){.patron-grid{grid-template-columns:1fr;padding-top:0}.patron-branches{width:1px;height:18px;background:#a78352;border:0}.patron-card:before{display:none}}
 @media(max-width:540px){.patron-page{padding:18px 14px 32px}.patron-grid{grid-template-columns:1fr;padding-top:0}.patron-branches{width:1px;height:18px;background:#a78352;border:0}.patron-card:before{display:none}.patron-uses{grid-template-columns:1fr}.card-art{height:135px}.intro-art figcaption{font-size:13px}.patron-page .button{white-space:normal;max-width:100%}}
 @media(prefers-reduced-motion:reduce){.patron-page .button{transition:none;transform:none}}
 </style>
