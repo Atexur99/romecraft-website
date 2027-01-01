@@ -10,12 +10,12 @@ const craftPhotos: Record<string,[string,string]> = {"agricultura":["sickle-in-c
 const professions = [
   { id: "agricultura", name: "Agricultura", role: "Farming", icons: [["farmer-sickle","Sickle"],["olives","Olives"],["flour","Flour"]], description: "Cultivate the land and help supply settlements with food. Agricultural estates, crops and milling are central to the planned profession." },
   { id: "lignarius", name: "Lignarius", role: "Forestry", icons: [["iron-axe","Iron axe"],["oak-log-top","Timber"]], description: "Work with the forests and timber yards, providing the wood that supports construction and the daily life of settlements." },
-  { id: "metallarius", name: "Metallarius", role: "Mining", icons: [["iron-pickaxe","Iron pickaxe"],["iron-ore","Iron ore"],["coal","Coal"]], description: "Explore the role of mining in supplying settlements and artisans with raw materials." },
-  { id: "faber", name: "Faber", role: "Smithing", icons: [["iron-sword","Iron sword"],["iron-ingot","Iron ingot"],["flint-and-steel","Flint and steel"]], description: "The craft of working metal, from practical tools to equipment. Detailed production mechanics are still being developed." },
-  { id: "textor", name: "Textor", role: "Weaving", icons: [["linen-bundle","Linen bundle"],["white-wool","White wool"]], description: "A textile craft centered on fibers, cloth and clothing. Its detailed gameplay is still being designed." },
-  { id: "figulus", name: "Figulus", role: "Pottery", icons: [["pottery-vessel","Pottery vessel"],["clay","Clay"],["fired-brick","Fired brick"]], description: "The ceramic arts of the ancient world, from clay to everyday vessels and fired materials." },
-  { id: "coriarus", name: "Coriarus", role: "Leatherworking", icons: [["leather-bundle","Leather bundle"],["leather-hide","Animal hide"]], description: "The craft of preparing hides and working leather into useful goods." },
-  { id: "artes-generalis", name: "Artes Generalis", role: "Public crafting", icons: [["ancient-clay-tablet","Clay tablet"],["quill","Quill"]], description: "General crafts intended to be accessible to the wider community, without requiring a specialist profession." },
+  { id: "metallarius", name: "Metallarius", role: "Mining", icons: [["iron-pickaxe","Iron pickaxe"],["iron-ore","Iron ore"],["coal","Coal"]], description: "Gather and prepare raw materials that metalworkers can turn into tools and equipment. Mining connects resource gathering with the wider economy." },
+  { id: "faber", name: "Faber", role: "Smithing", icons: [["iron-sword","Iron sword"],["iron-ingot","Iron ingot"],["flint-and-steel","Flint and steel"]], description: "Turn prepared metal into useful components and equipment through specialized production. Supply the people whose work and adventures depend on your craft." },
+  { id: "textor", name: "Textor", role: "Weaving", icons: [["linen-bundle","Linen bundle"],["white-wool","White wool"]], description: "Work with fibers and cloth, contributing to clothing and the everyday needs of your community." },
+  { id: "figulus", name: "Figulus", role: "Pottery", icons: [["pottery-vessel","Pottery vessel"],["clay","Clay"],["fired-brick","Fired brick"]], description: "Shape clay into vessels and fired materials, giving households and workshops the goods that make daily life possible." },
+  { id: "coriarus", name: "Coriarus", role: "Leatherworking", icons: [["leather-bundle","Leather bundle"],["leather-hide","Animal hide"]], description: "Prepare hides and work leather into useful goods for other players and settlements." },
+  { id: "artes-generalis", name: "Artes Generalis", role: "Public crafting", icons: [["ancient-clay-tablet","Clay tablet"],["quill","Quill"]], description: "Use shared crafting opportunities without choosing a specialist profession. Specialized production is distinct from owning or using finished goods." },
 ];
 ---
 <!doctype html>
@@ -28,13 +28,13 @@ const professions = [
     <img class="coin" src={root + "/decorations/denarius.png"} alt="" width="80" height="80" decoding="async"/>
     <span class="eyebrow">ROMECRAFT II · CODEX ROMAE</span>
     <h1 id="officia-title">Artes et Officia</h1>
-    <p>Discover your place in the ancient world.</p>
+    <p>Find work that gives your character a place in the community.</p>
   </section>
   <div class="mosaic" aria-hidden="true"></div>
   <figure class="profession-feature"><img src="/assets/screenshots/homepage/agricultural-valley-golden-hour-08-073.webp" alt="Cultivated agricultural valley at golden hour" loading="lazy" decoding="async"/><figcaption><strong>Life beyond the battlefield</strong><span>Fields, workshops and the daily work of sustaining a settlement. Original project screenshot.</span><a class="text-link" href="/media#professions">Explore the profession gallery ↗</a></figcaption></figure>
   <section class="officia-content" aria-labelledby="profession-title">
     <h2 id="profession-title">Professions</h2>
-    <p class="intro">From the fields to the workshops, the work of ordinary people gives life to the ancient world. Explore the professions envisioned for RomeCraft II.</p>
+    <p class="intro">A farmer supplies a town. A miner supplies a smith. An artisan turns materials into goods that others need. Our planned profession system is designed to make cooperation and trade part of daily life, not just another way to grind resources.</p>
     <div class="profession-grid">
       {professions.map(p => (
         <article class="profession-card" id={p.id}>
@@ -50,8 +50,9 @@ const professions = [
     </div>
     <aside class="profession-note">
       <strong>A world in development</strong>
-      <p>These professions represent the design direction for RomeCraft II. Availability, recipes and progression may change as development continues. The artwork illustrates each craft rather than confirming individual recipes or rewards.</p>
+      <p>These are planned professions, not a list of currently available mechanics. Specialist workstations are intended to control production, not who may own or equip finished goods. Recipes, training and progression remain in development. Choose a craft that interests you and discuss it with the community.</p>
     </aside>
+    <p><a class="text-link" href="/join#first-days">Learn about the planned introductory quests ↗</a> · <a class="text-link" href="/factions">Explore character paths ↗</a></p>
     <CommunityInvite placement="professions" heading="Find your craft, meet your community"/>
   </section>
 </main>

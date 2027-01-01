@@ -1,10 +1,10 @@
 ---
 interface Props { placement: string; heading?: string; }
-const {placement, heading = "Your story begins with the community"} = Astro.props;
+const {placement, heading = "Meet the people behind the world"} = Astro.props;
 ---
 <aside class="community-invite" aria-label="Join the RomeCraft II community">
-  <div><span class="eyebrow">ROMECRAFT II · COMMUNITY</span><h2>{heading}</h2><p>Meet fellow roleplayers, follow development, and get official access and whitelist updates on Discord.</p></div>
-  <div class="community-invite-actions"><a class="button primary" href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer" data-discord-placement={placement}>Join Discord ↗</a><a class="text-link" href="/join">How to join ↗</a></div>
+  <div><span class="eyebrow">ROMECRAFT II · COMMUNITY</span><h2>{heading}</h2><p>Discuss history, share creative interests, meet the community and follow RomeCraft II as the world takes shape.</p></div>
+  <div class="community-invite-actions"><a class="button primary" href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer" data-discord-placement={placement}>Join Discord ↗</a><a class="text-link" href="/join">Getting started ↗</a></div>
 </aside>
 <style>
 .community-invite{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(18px,4vw,32px);margin:28px auto;border:1px solid #9c7847;background:linear-gradient(120deg,#36241b,#201610);max-width:1200px}.community-invite h2{font-size:clamp(1.35rem,3vw,2rem);margin:7px 0 9px}.community-invite p{font-size:15px;margin:0;max-width:640px}.community-invite-actions{display:flex;flex-direction:column;align-items:center;gap:10px;flex-shrink:0}.community-invite .button{white-space:nowrap}@media(max-width:620px){.community-invite{flex-direction:column;align-items:stretch;gap:14px;margin:20px auto}.community-invite-actions{align-items:stretch;text-align:center}}

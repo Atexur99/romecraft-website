@@ -4,9 +4,9 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 const heroImage="/assets/screenshots/homepage/golden-hour-city-panorama-04-113.webp";
 const stories=[
- {title:"Explore the ancient world",subtitle:"Cities, temples and landscapes",image:"/assets/screenshots/homepage/coastal-city-sunset-03-155.webp",alt:"A classical coastal city at sunset in Minecraft",href:"/media#world"},
- {title:"Find your allegiance",subtitle:"Civilian life and military roleplay",image:"/assets/screenshots/factions/red-shield-and-standards-01-074.webp",alt:"Red shield and standards in RomeCraft II",href:"/factions"},
- {title:"Make your living",subtitle:"Farming, crafting and trade",image:"/assets/screenshots/professions/fieldwork-with-mountain-backdrop-08-037.webp",alt:"Fieldwork against a mountainous landscape in RomeCraft II",href:"/professions"}
+ {title:"Cities of antiquity",subtitle:"Architecture, landscapes and lost worlds",image:"/assets/screenshots/homepage/coastal-city-sunset-03-155.webp",alt:"A classical coastal city at sunset in Minecraft",href:"/bibliotheca"},
+ {title:"Peoples and cultures",subtitle:"Rome, Pontus and the Hellenic world",image:"/assets/screenshots/factions/red-shield-and-standards-01-074.webp",alt:"Red shield and standards in RomeCraft II",href:"/factions"},
+ {title:"Life in antiquity",subtitle:"The crafts and customs of everyday life",image:"/assets/screenshots/professions/fieldwork-with-mountain-backdrop-08-037.webp",alt:"Fieldwork against a mountainous landscape in RomeCraft II",href:"/professions"}
 ];
 ---
 <!doctype html>
@@ -16,22 +16,22 @@ const stories=[
  <img class="rome-hero-image" src={heroImage} alt="Golden-hour panorama of a classical Minecraft city in RomeCraft II" fetchpriority="high"/>
  <div class="rome-hero-scrim"></div>
  <div class="rome-hero-content">
-  <span class="eyebrow"><span class="mini-laurel">❦</span> SALVETE, AMICI · ROMECRAFT II</span>
-  <h1 id="main-title">FORGE YOUR<br/><em>PLACE IN HISTORY</em></h1>
-  <p>A historical Minecraft roleplay server in development, inspired by ancient Rome and the Mediterranean. Choose your allegiance, discover a profession and help shape the story of a civilization.</p>
-  <div class="hero-actions"><a class="button primary" href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer" data-discord-placement="home-hero">Join the Discord ↗</a><a class="button secondary" href="/join">How to join</a></div>
+  <span class="eyebrow"><span class="mini-laurel">❦</span> ROMECRAFT II · THE POISON KING</span>
+  <h1 id="main-title">THE ANCIENT WORLD<br/><em>REIMAGINED</em></h1>
+  <p>From the marble colonnades of the Greek cities to the mountain kingdoms of Anatolia, RomeCraft II brings antiquity to life through architecture, art, history and the imagination of its community. An ancient Mediterranean world, handcrafted in Minecraft.</p>
+  <div class="hero-actions"><a class="button primary" href="/media">Explore the world ↗</a><a class="button secondary" href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer" data-discord-placement="home-hero">Join Discord ↗</a></div>
   <div class="hero-source">ROMECRAFT II · ORIGINAL PROJECT SCREENSHOT · <a href="/media">EXPLORE THE ARCHIVE ↗</a></div>
  </div>
  <div class="hero-seal" aria-hidden="true"><span>SPQR</span><small>❦ · ROMA · ❦</small></div>
 </section>
 <div class="roman-divider" aria-hidden="true"><span>◆</span> S · P · Q · R <span>◆</span></div>
-<section class="section discovery-status"><p><strong>RomeCraft II is in development.</strong> Follow our progress and prepare for the next chapter.</p><a class="text-link" href="/join">Getting started ↗</a></section>
+<section class="section discovery-status"><p><strong>The Poison King · In development.</strong> Our next chapter explores ancient Anatolia on the eve of the Third Mithridatic War.</p><a class="text-link" href="/about">Discover the project ↗</a></section>
 <section class="section roman-intro">
- <div class="section-heading"><span class="eyebrow">ANCIENT LANDS. LIVING STORIES.</span><h2>One Mediterranean<br/><em>Countless legacies</em></h2><p>RomeCraft brings classical history into Minecraft through a handcrafted world, cultural identity, character-driven roleplay and custom equipment. Discover more than a battlefield: discover a society.</p></div>
+ <div class="section-heading"><span class="eyebrow">ANCIENT LANDS. LIVING STORIES.</span><h2>One Mediterranean<br/><em>Countless legacies</em></h2><p>The ancient Mediterranean was a meeting place of languages, beliefs and traditions. We draw inspiration from its cities, landscapes and everyday life to create a world worth exploring, whether you come for history, architecture, creative work or roleplay.</p></div>
  <div class="roman-pillars">
-  <article><span class="pillar-icon" aria-hidden="true">⚔</span><h3>Forge your fate</h3><p>Rise through military service, find purpose in civilian life, or make your name through politics and diplomacy.</p><a class="text-link" href="/about">The RomeCraft world ↗</a></article>
-  <article><span class="pillar-icon" aria-hidden="true">❖</span><h3>Shape a settlement</h3><p>Take part in the towns, markets, homes and stories that make a Mediterranean world feel alive.</p><a class="text-link" href="/professions">Discover professions ↗</a></article>
-  <article><span class="pillar-icon" aria-hidden="true">❦</span><h3>Find your people</h3><p>Meet fellow adventurers, explore the factions and cultures of the ancient world, and join the community.</p><a class="text-link" href="/factions">Explore factions ↗</a></article>
+  <article><span class="pillar-icon" aria-hidden="true">⚔</span><h3>A crossroads of cultures</h3><p>Discover the Romans, the kingdom of Pontus, the Greek cities and the diverse peoples of inland Anatolia. Each brings a different perspective to the world.</p><a class="text-link" href="/factions">Discover the peoples ↗</a></article>
+  <article><span class="pillar-icon" aria-hidden="true">❖</span><h3>The art of everyday life</h3><p>From pottery and textiles to farming and metalwork, the crafts of antiquity inspire our custom assets and the design of a world built around its inhabitants.</p><a class="text-link" href="/professions">Discover professions ↗</a></article>
+  <article><span class="pillar-icon" aria-hidden="true">❦</span><h3>A community across generations</h3><p>Since 2011, generations of RomeCraft communities have built cities, created stories and formed friendships. Discover the people and projects that made this tradition possible.</p><a class="text-link" href="/history">Discover our history ↗</a></article>
  </div>
 </section>
 <section class="section image-stories">
@@ -39,6 +39,7 @@ const stories=[
  <div class="story-grid">{stories.map(story=><a class="story-card" href={story.href}><img src={story.image} alt={story.alt} loading="lazy" decoding="async"/><span class="story-overlay"><small>{story.subtitle}</small><strong>{story.title} ↗</strong></span></a>)}</div>
  <p class="image-credit">Original RomeCraft II screenshots from the project archive. Images may show earlier builds or development stages.</p>
 </section>
-<section class="roman-banner"><div class="roman-banner-art" aria-hidden="true"></div><div class="roman-banner-content"><span class="eyebrow">THE WORLD IS WRITTEN BY ITS PEOPLE</span><h2>CARVE A LEGACY<br/><em>WORTH REMEMBERING</em></h2><p>The next chapter of RomeCraft begins with its community. Learn the rules, follow development and connect with the people building this world.</p><div class="hero-actions"><a class="button primary" href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer" data-discord-placement="home-closing">Join Discord ↗</a><a class="button secondary" href="/whitelist">Whitelist information</a></div></div></section>
-<section class="section final-links"><span class="eyebrow">PREPARE FOR YOUR JOURNEY</span><h2>The road to <em>RomeCraft</em></h2><div class="final-link-grid"><a href="/rules"><span>01 / LEX</span><strong>Read the laws</strong><small>Community rules and expectations ↗</small></a><a href="/join"><span>02 / VIA</span><strong>How to join</strong><small>Getting started and whitelist access ↗</small></a><a href="/community"><span>03 / CIVITAS</span><strong>Our community</strong><small>Find your place among us ↗</small></a></div></section>
+<section class="section final-links" aria-labelledby="chapter-title"><span class="eyebrow">OUR NEXT CHAPTER · THE POISON KING</span><h2 id="chapter-title">Anatolia before <em>the storm</em></h2><p>Rome and Pontus stand on the brink of war. Between them lies a world of flourishing ports, inland kingdoms and communities whose futures are far from certain. The next RomeCraft II setting begins before the conflict, drawing on history while leaving room for stories of our own.</p><div class="hero-actions"><a class="button primary" href="/bibliotheca">Discover the setting ↗</a><a class="button secondary" href="/about">About RomeCraft II</a></div></section>
+<section class="roman-banner"><div class="roman-banner-art" aria-hidden="true"></div><div class="roman-banner-content"><span class="eyebrow">THE WORLD IS WRITTEN BY ITS PEOPLE</span><h2>CARVE A LEGACY<br/><em>WORTH REMEMBERING</em></h2><p>History enthusiasts, artists, builders, storytellers and curious visitors all have a place in the RomeCraft community. Come see what we are creating, share your interests and be part of the conversation.</p><div class="hero-actions"><a class="button primary" href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer" data-discord-placement="home-closing">Meet us on Discord ↗</a><a class="button secondary" href="/join">Interested in playing?</a></div></div></section>
+<section class="section final-links"><span class="eyebrow">THERE IS MORE TO DISCOVER</span><h2>Explore <em>RomeCraft</em></h2><div class="final-link-grid"><a href="/history"><span>01 / MEMORIA</span><strong>Our history</strong><small>Generations of RomeCraft worlds ↗</small></a><a href="/bibliotheca"><span>02 / BIBLIOTHECA</span><strong>The ancient world</strong><small>Cities, cultures and historical inspiration ↗</small></a><a href="/join"><span>03 / VIA</span><strong>Play RomeCraft II</strong><small>Learn how to become part of the world ↗</small></a></div></section>
 </main><Footer/></body></html>
