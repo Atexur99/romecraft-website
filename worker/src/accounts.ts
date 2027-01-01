@@ -1,5 +1,6 @@
 // RomeCraft II player accounts: email/password sign-in with legacy username compatibility.
-export interface AccountEnv {PLAYER_DB:D1Database;GAME_SERVER_TOKEN:string;ADMIN_PASSWORD?:string;RESEND_API_KEY?:string;PASSWORD_RESET_FROM?:string;PASSWORD_RESET_ENABLED?:string}
+import {mailReady,sendMail,passwordResetMail} from "./mail";
+export interface AccountEnv {PLAYER_DB:D1Database;GAME_SERVER_TOKEN:string;ADMIN_PASSWORD?:string;RESEND_API_KEY?:string;EMAIL_FROM?:string;PASSWORD_RESET_FROM?:string;PASSWORD_RESET_ENABLED?:string}
 export type AccountIdentity={id:number,username:string,email:string|null,discordUserId:string|null,discordUsername:string|null,discordVerifiedAt:string|null};
 const COOKIE="rc_player";
 const lifetime=30*86400;
@@ -70,7 +71,7 @@ async function resetLimit(e:AccountEnv,scope:string,value:string,max:number,seco
  const row=await e.PLAYER_DB.prepare("INSERT INTO website_login_limits(ip_hash,failures,reset_at) VALUES(?,1,?) ON CONFLICT(ip_hash) DO UPDATE SET failures=CASE WHEN reset_at<=? THEN 1 ELSE failures+1 END, reset_at=CASE WHEN reset_at<=? THEN excluded.reset_at ELSE reset_at END RETURNING failures").bind(key,expiry(seconds),now,now).first<{failures:number}>();
  return !!row&&row.failures<=max;
 }
-const resetReady=(e:AccountEnv)=>e.PASSWORD_RESET_ENABLED==="true"&&!!e.RESEND_API_KEY&&!!e.PASSWORD_RESET_FROM;
+const resetReady=(e:AccountEnv)=>e.PASSWORD_RESET_ENABLED==="true"&&mailReady(e);
 const resetMessage="If an eligible account exists for this email address, a password reset link will be sent. Check your inbox and spam folder. If you cannot access your email, contact Discord support.";
 async function sendReset(e:AccountEnv,email:string){
  // The reserved owner account has a separate authenticated recovery procedure.
@@ -80,9 +81,8 @@ async function sendReset(e:AccountEnv,email:string){
  // Keep at most one active link per account. No plaintext reset tokens are persisted.
  await e.PLAYER_DB.prepare("INSERT INTO website_password_resets(account_id,token_hash,credential_salt,expires_at,created_at) VALUES(?,?,?,?,?) ON CONFLICT(account_id) DO UPDATE SET token_hash=excluded.token_hash,credential_salt=excluded.credential_salt,expires_at=excluded.expires_at,created_at=excluded.created_at").bind(account.id,tokenHash,account.salt,expiry(1800),now).run();
  // The fragment is not sent in HTTP URLs or referrers; the browser submits it only in a POST body.
- const url="https://romecraft2.com/account?mode=reset#token="+token;
  try{
-  const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+e.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:e.PASSWORD_RESET_FROM,to:[email],subject:"Reset your RomeCraft II password",text:"A password reset was requested for your RomeCraft II website account.\n\nSet a new password: "+url+"\n\nThis link expires in 30 minutes and can be used once. If you did not request this, ignore this message. Never share the link. For assistance visit https://romecraft2.com/support.",html:'<h2>RomeCraft II</h2><p>A password reset was requested for your website account.</p><p><a href="'+url+'">Set a new password</a></p><p>This link expires in 30 minutes and can be used once. If you did not request this, ignore this message. Never share the link.</p><p><a href="https://romecraft2.com/support">Contact support</a></p>'}),signal:AbortSignal.timeout(10000)});
+  const response=await sendMail(e,passwordResetMail(email,token));
   if(!response.ok){console.error(JSON.stringify({event:"civis.reset_delivery_failed",status:response.status}));await e.PLAYER_DB.prepare("DELETE FROM website_password_resets WHERE account_id=? AND token_hash=?").bind(account.id,tokenHash).run();}
  }catch{console.error(JSON.stringify({event:"civis.reset_delivery_failed",category:"network"}));await e.PLAYER_DB.prepare("DELETE FROM website_password_resets WHERE account_id=? AND token_hash=?").bind(account.id,tokenHash).run();}
 }
