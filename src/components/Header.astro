@@ -155,6 +155,40 @@ const isActive = (href: string) => currentPath === href || (["/factions","/bibli
   .site-header .nav-links{display:none}
   .site-header .mobile-menu{display:block}
 }
+
+/* Shared navigation geometry: one spacing rhythm for links and disclosures. */
+.site-header .nav-links > a,.site-header .nav-group-trigger{
+  min-height:46px;box-sizing:border-box;padding-block:9px;font-weight:700;line-height:1.35;
+}
+.site-header .mobile-menu-list{
+  display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px;
+}
+.site-header .mobile-menu-list > .mobile-nav-group{
+  margin:0;padding:0;border:0;min-width:0;
+}
+.site-header .mobile-menu-list > a,
+.site-header .mobile-menu-list > .mobile-nav-group > summary{
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;
+  box-sizing:border-box;width:100%;min-height:46px;margin:0;padding:10px 12px;
+  font-size:16px;font-weight:700;line-height:1.4;
+  border:1px solid #b58a52;border-radius:4px;
+}
+.site-header .mobile-menu-list > .mobile-nav-group > summary{
+  justify-content:space-between;color:#f3dfbd;
+}
+.site-header .mobile-menu-list > a:not(.nav-support):not(.nav-apply){color:#f3dfbd}
+.site-header .mobile-menu-list > a:not(.nav-support):not(.nav-apply):hover,
+.site-header .mobile-menu-list > a:not(.nav-support):not(.nav-apply)[aria-current="page"]{color:#fff0ce}
+.site-header .mobile-menu-list > .nav-apply{border-color:#d3a45c}
+.site-header .mobile-menu-list > .nav-support .support-wreath{width:22px;height:22px}
+.site-header .mobile-nav-group-links{padding:4px 0 0 12px}
+.site-header .mobile-nav-group-links a{margin:0;padding:10px 12px;min-height:44px}
+@media(max-width:760px){
+  .site-header .site-music-toggle,.site-header .site-account-trigger,.site-header .mobile-menu > summary{
+    min-height:44px;border-radius:7px;box-sizing:border-box;
+  }
+  .site-header .mobile-menu > summary{padding:0 10px;gap:6px}
+}
 </style>
 <script is:inline>
 (function(){
