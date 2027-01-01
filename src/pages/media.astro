@@ -318,8 +318,6 @@ const entries = [
   ]
 ];
 const groups = [
-  ["homepage","Seasonal vistas","A glimpse of the changing atmosphere of the ancient world."],
-  ["gallery","Details of daily life","Small scenes and decorative details from the project archive."],
   [
     "world",
     "Architecture & landscapes",
@@ -344,16 +342,17 @@ const groups = [
     "development",
     "Behind the scenes",
     "Selected work-in-progress builds and resource-pack studies."
-  ]
+  ],
+  ["homepage","Seasonal vistas","A glimpse of the changing atmosphere of the ancient world."],
+  ["gallery","Details of daily life","Small scenes and decorative details from the project archive."]
 ];
 ---
 <!doctype html><html lang="en"><head><BaseHead title="Minecraft Screenshots & Gallery | RomeCraft II" description="Explore authentic RomeCraft II Minecraft screenshots: ancient Mediterranean architecture, Roman roleplay, settlements, professions and development." image="/assets/screenshots/homepage/waterfront-mountain-reflection-04-078.webp" imageAlt="Waterfront reflecting mountains in RomeCraft II"/></head><body><Header/><main>
-<section class="media-masthead" style={'--masthead-image:url("/assets/screenshots/homepage/waterfront-mountain-reflection-04-078.webp")'}><div class="section"><span class="eyebrow">ARCHIVVM · THE ROMECRAFT CHRONICLES</span><h1>AN ANCIENT WORLD<br/><em>CAPTURED IN BLOCKS</em></h1><p class="lead">Explore RomeCraft II through its own photographic archive, from monumental architecture to the everyday lives of its characters.</p><div class="hero-actions"><a class="button primary" href="#world">Explore the gallery ↓</a><a class="button secondary" href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer" data-discord-placement="gallery-hero">Join Discord ↗</a></div></div></section>
-<section class="section gallery-section"><div class="gallery-intro"><div><span class="eyebrow">THE OFFICIAL ARCHIVE</span><h2>Scenes from <em>RomeCraft II</em></h2></div><p>Original project screenshots, selected from multiple stages of development. They illustrate the world and its ambitions, not a guarantee of current live gameplay.</p></div>
+<section class="section gallery-section"><div class="gallery-page-heading"><h1>Gallery</h1><p>Explore the cities, landscapes and daily life of RomeCraft II through original screenshots from across the project's history.</p><p class="gallery-context">Images include earlier worlds and work in development.</p></div>
 <nav class="gallery-jump" aria-label="Gallery categories">{groups.map(([id,title])=><a href={`#${id}`}>{title}</a>)}</nav>
 {groups.map(([id,title,description])=><section class="photo-category" id={id}><div class="photo-category-heading"><h2>{title}</h2><p>{description}</p></div><div class="authentic-gallery">{entries.filter(item=>item[0]===id).map(([category,file,name,caption],i)=>{const image=root+category+"/"+file+".webp";return <article class:list={["authentic-gallery-card",i===0&&"gallery-large"]}><a href={image} aria-label={name+" — open full-size screenshot"}><img src={image} alt={caption} loading="lazy" decoding="async"/><span class="gallery-hover">VIEW IMAGE ↗</span></a><div class="gallery-card-text"><h3>{name}</h3><p>{caption}</p></div></article>;})}</div></section>)}
-<div class="gallery-attribution"><span aria-hidden="true">❦</span><div><h3>Follow the project</h3><p>Discover the stories behind the screenshots in our <a href="/history">history</a>, explore <a href="/factions">factions</a> and <a href="/professions">professions</a>, or visit the official <a href="https://www.planetminecraft.com/server/romecraft-2-mithridatvm/" target="_blank" rel="noopener noreferrer">Planet Minecraft listing</a>.</p><div class="hero-actions"><a class="button primary" href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer">Join Discord ↗</a><a class="button secondary" href="/join">How to join</a></div></div></div>
+<div class="gallery-attribution"><span aria-hidden="true">❦</span><div><h3>Follow the project</h3><p>Discover the stories behind the screenshots in our <a href="/history">history</a>, explore <a href="/factions">factions</a> and <a href="/professions">professions</a>, or visit the official <a href="https://www.planetminecraft.com/server/romecraft-2-mithridatvm/" target="_blank" rel="noopener noreferrer">Planet Minecraft listing</a>.</p><div class="hero-actions"><a class="button primary" href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer" data-discord-placement="gallery-footer">Join Discord ↗</a><a class="button secondary" href="/join">How to join</a></div></div></div>
 </section></main><Footer/></body></html>
 <style>
-.gallery-jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 34px}.gallery-jump a{padding:9px 13px;border:1px solid #9c7847;color:#efd19a;background:#2b201a;font-size:14px}.gallery-jump a:hover,.gallery-jump a:focus-visible{background:#533428}.photo-category{scroll-margin-top:100px;margin:0 0 54px}.photo-category-heading{margin-bottom:18px}.photo-category-heading h2{font-size:clamp(1.65rem,3vw,2.6rem);margin:0 0 8px}.photo-category-heading p{font-size:15px;margin:0}.gallery-card-text h3{font-size:clamp(1.15rem,2vw,1.45rem)}@media(max-width:620px){.gallery-card-text{padding:16px}.photo-category{margin-bottom:34px}.gallery-jump a{font-size:12px;padding:7px 10px}}
+.gallery-section{padding-top:clamp(28px,5vw,56px)}.gallery-page-heading{margin-bottom:24px}.gallery-page-heading h1{font-size:clamp(2rem,4vw,3.25rem);line-height:1.15;margin:0 0 12px}.gallery-page-heading p{max-width:780px;margin:0 0 6px}.gallery-page-heading .gallery-context{font-size:.875rem;opacity:.8}.gallery-jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 34px}.gallery-jump a{padding:9px 13px;border:1px solid #9c7847;color:#efd19a;background:#2b201a;font-size:14px}.gallery-jump a:hover,.gallery-jump a:focus-visible{background:#533428}.photo-category{scroll-margin-top:100px;margin:0 0 54px}.photo-category-heading{margin-bottom:18px}.photo-category-heading h2{font-size:clamp(1.65rem,3vw,2.6rem);margin:0 0 8px}.photo-category-heading p{font-size:15px;margin:0}.gallery-card-text h3{font-size:clamp(1.15rem,2vw,1.45rem)}@media(max-width:620px){.gallery-card-text{padding:16px}.photo-category{margin-bottom:34px}.gallery-jump a{font-size:12px;padding:7px 10px}}
 </style>
