@@ -22,6 +22,7 @@ import Footer from "../components/Footer.astro";
 <div id="discord-linked" hidden><div class="account-field"><span>Verified Discord account</span><strong id="discord-name"></strong></div><div class="account-field"><span>Discord ID</span><strong id="discord-id"></strong></div><p class="account-note">Your Discord identity stays associated with this website account even when you log out. You do not need to authorize it again on future logins.</p></div>
 <div id="discord-unlinked" hidden><p class="account-note">Connect your existing Discord identity once using Mercurius. This verifies which Discord account will receive the Whitelisted role after application approval.</p><p id="discord-availability" class="account-note" role="status" aria-live="polite">Checking Discord verification availability…</p><a id="discord-verify-link" class="account-discord-link" href="https://api.romecraft2.com/api/public/discord/start" hidden>✦ Verify Discord with Mercurius ↗</a></div>
 <hr/>
+<section id="patreon-profile" aria-labelledby="patreon-heading"><h3 id="patreon-heading">Patreon verification</h3><p class="account-note">Connect your Patreon account to verify your RomeCraft II membership. This is optional and does not change how you sign in. Your payment details and membership tier will not be displayed publicly. Public benefactor recognition will require a separate opt-in when the register opens.</p><div class="account-field"><span>Patreon membership</span><strong id="patreon-state">Checking availability…</strong></div><p id="patreon-feedback" class="account-note" role="status" aria-live="polite"></p><a id="patreon-verify" class="account-action secondary-action" href="https://api.romecraft2.com/api/public/patreon/start" hidden>Connect Patreon ↗</a></section><hr/>
 <section id="minecraft-profile" aria-live="polite">
 <span class="eyebrow">TABULA CIVIUM · CITIZEN RECORD</span>
 <h3>My character</h3>
@@ -104,6 +105,20 @@ import Footer from "../components/Footer.astro";
    el("discord-name").textContent="@"+account.discord.username;
    el("discord-id").textContent=account.discord.id;
   }
+ }
+ async function refreshPatreon(account){
+  const link=el("patreon-verify"),status=el("patreon-state"),feedback=el("patreon-feedback");
+  link.hidden=true;status.textContent="Checking availability…";feedback.textContent="";
+  if(!account)return;
+  try{
+   const d=await api("/api/public/patreon/me");
+   if(!d.configured){status.textContent="Not available yet";return;}
+   status.textContent=d.connected?(d.paidVerified?"Paid membership verified":"Connected · paid membership not verified"):"Not connected";
+   if(d.verifiedAt)feedback.textContent="Last checked: "+new Date(d.verifiedAt).toLocaleString()+". Reverify after membership changes.";
+   link.textContent=d.connected?"Reverify Patreon ↗":"Connect Patreon ↗";link.hidden=false;
+   const u=new URL(location.href),result=u.searchParams.get("patreon");
+   if(result){const messages={verified:"Your paid membership was verified.",linked:"Account connected; no qualifying paid membership was confirmed.",cancelled:"Authorization cancelled or invalid. You can retry.",expired:"Authorization expired. Please retry.",conflict:"This Patreon identity cannot be linked. Contact support.",unavailable:"Patreon verification could not be completed. Please retry."};if(messages[result])feedback.textContent=messages[result]+" "+feedback.textContent;u.searchParams.delete("patreon");history.replaceState(history.state,"",u.pathname+u.search+u.hash);}
+  }catch{status.textContent="Verification unavailable";feedback.textContent="Please refresh the page or try again later.";}
  }
  async function refreshDiscordStatus(account){
   const message=el("discord-availability"),link=el("discord-verify-link");
@@ -216,7 +231,7 @@ import Footer from "../components/Footer.astro";
   finally{if(v===notificationVersion){el("notification-fields").disabled=false;el("notification-save").disabled=false;}}
  };
  async function refresh(){
-  try{const account=(await api("/api/public/account/me")).account||null;render(account);await Promise.all([refreshDiscordStatus(account),refreshMinecraft(account),refreshApplication(account),refreshNotifications(account)]);}
+  try{const account=(await api("/api/public/account/me")).account||null;render(account);await Promise.all([refreshDiscordStatus(account),refreshMinecraft(account),refreshApplication(account),refreshNotifications(account),refreshPatreon(account)]);}
   catch(err){state("settings-unavailable");el("settings-error").textContent=err.message==="Failed to fetch"?"Could not reach the account service. Your settings have not been changed.":err.message;}
  }
  el("settings-retry").onclick=refresh;
