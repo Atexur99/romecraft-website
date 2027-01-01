@@ -8,7 +8,7 @@ import Footer from "../components/Footer.astro";
 <h2 id="whitelist-result-title">Application status</h2>
 <p id="whitelist-result-message"></p>
 <p id="whitelist-result-details" class="whitelist-result-detail"></p>
-<a class="button secondary" href="/settings">View account settings ↗</a>
+<a class="button secondary" href="/settings#my-application">View application feedback in My account ↗</a>
 </section>
 <section id="whitelist-application-guest" class="application-form whitelist-result" hidden>
 <span class="eyebrow">ACCOUNT REQUIRED</span><h2 id="whitelist-guest-heading">Sign in to apply</h2>
@@ -84,7 +84,7 @@ import Footer from "../components/Footer.astro";
    const state={
     pending:["Pending Review","Your application has been submitted successfully and is awaiting staff review. You cannot submit another application while it is pending."],
     in_review:["Under Review","RomeCraft II staff are actively reviewing your application. You cannot submit another until a decision is made."],
-    approved:["Accepted","Congratulations! Your whitelist application was accepted. The connected Discord account should have the Whitelisted role."],
+    approved:["Accepted","Congratulations! Your whitelist application was accepted. Check your account for Discord access status and any staff feedback."],
     closed:["Closed","Your application has been closed by staff. Contact support if you need assistance."]
    }[a.status]||["Submitted","Your application is already on file with staff."];
    el("whitelist-result-title").textContent=state[0];
@@ -135,7 +135,7 @@ import Footer from "../components/Footer.astro";
    if(discordConnected){
     label.textContent="✓ DISCORD ACCOUNT VERIFIED";
     heading.textContent="Verified for RomeCraft II";
-    accountStatus.textContent="@"+a.discord.username+" · Linked to "+a.username;
+    accountStatus.textContent="@"+a.discord.username+" · Linked to your website account";
     accountId.textContent="Discord ID: "+a.discord.id+" · Verified once, saved to your account";
     accountId.classList.remove("hidden");connect.classList.add("hidden");
    }else{

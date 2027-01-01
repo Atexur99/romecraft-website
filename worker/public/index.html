@@ -434,6 +434,8 @@ async function requestDetail(id){
   const noteLabel=make("label","Internal staff note (not shown to applicant)");
   noteLabel.setAttribute("for","staff-note");
   const note=make("textarea");note.id="staff-note";note.maxLength=2000;note.rows=4;note.value=r.staff_note||"";note.placeholder="Reason for decision or staff follow-up";
+  const feedbackLabel=make("label","Feedback visible to the applicant (optional)");feedbackLabel.setAttribute("for","applicant-feedback");
+  const feedback=make("textarea");feedback.id="applicant-feedback";feedback.maxLength=2000;feedback.rows=3;feedback.value=d.applicantFeedback||"";feedback.placeholder="Explain the decision or what the applicant should improve. Do not include private staff notes.";
   const controls=make("div",undefined,"review-buttons");
   for(const [status,label] of [["in_review","Mark in review"],["approved","Approve"],["denied","Deny"],["closed","Close"],["pending","Return to pending"]]){
    if(currentRole==="helper"&&["approved","denied"].includes(status))continue;
@@ -443,14 +445,14 @@ async function requestDetail(id){
     if(["approved","denied"].includes(status)&&!window.confirm(status==="approved"&&r.request_type==="whitelist"?"Approve this whitelist application and ask Mercurius to grant the verified Discord account its Whitelisted role? Approval only succeeds if Discord confirms the role.":"Record as "+status+"? This does not automatically change Minecraft bans."))return;
     button.disabled=true;
     try{
-     const response=await api("/api/admin/requests/"+id,{method:"PATCH",body:JSON.stringify({status,note:note.value})});
+     const response=await api("/api/admin/requests/"+id,{method:"PATCH",body:JSON.stringify({status,note:note.value,...(r.request_type==="whitelist"?{applicantFeedback:feedback.value}:{})})});
      if(response.discordGrant&&response.discordGrant.status!=="granted")alert("Staff decision saved, but Discord role was not granted: "+(response.discordGrant.error||response.discordGrant.status)+". See the request's Discord status before telling the player they have access.");
      await requestDetail(id);await requestList();
     }catch(err){alert(err.message);button.disabled=false;}
    };
    controls.append(button);
   }
-  target.append(noteLabel,note,controls,make("p","For whitelist applications, approving requires a linked Discord account and a successful Mercurius Whitelisted role grant. If the bot cannot assign the role, the application remains unapproved and the error is displayed. This does not automatically whitelist Minecraft UUIDs or change bans.","help fine"));
+  target.append(noteLabel,note);if(r.request_type==="whitelist")target.append(feedbackLabel,feedback);target.append(controls,make("p","For whitelist applications, approving requires a linked Discord account and a successful Mercurius Whitelisted role grant. If the bot cannot assign the role, the application remains unapproved and the error is displayed. This does not automatically whitelist Minecraft UUIDs or change bans.","help fine"));
   target.append(make("h3","Review history","section-title"));
   if(!(d.history||[]).length)target.append(make("p","No review history yet.","muted"));
   for(const h of d.history||[]){

@@ -5,7 +5,7 @@ import Footer from "../components/Footer.astro";
 ---
 <!doctype html><html lang="en"><head><BaseHead title="Account Settings | RomeCraft II" description="View your RomeCraft II player profile, connected Discord identity, security settings and password." /></head>
 <body><Header/><main>
-<section class="section page-hero"><span class="eyebrow">CIVIS · YOUR PROFILE</span><h1>ACCOUNT<br/><span class="gradient-type">SETTINGS</span></h1><p class="lead">Manage your RomeCraft II identity, linked services, and account security.</p></section>
+<section class="section page-hero"><h1>My account</h1><p class="lead">Manage your application, player profile, connected accounts and security in one place.</p></section>
 <section class="section compact-section account-layout">
 <article class="account-card">
 <div id="settings-loading"><h2>Loading profile…</h2><p>Checking your website session.</p></div>
@@ -14,6 +14,7 @@ import Footer from "../components/Footer.astro";
 <div id="account-member" hidden>
 <span class="eyebrow">CIVIS · MEMBER PROFILE</span>
 <h2 id="member-heading">Your account</h2>
+<section id="my-application" aria-live="polite"><h3>My whitelist application</h3><p id="my-application-status">Checking application status…</p><p id="my-application-details" hidden></p><div id="my-application-feedback-box" class="notice" hidden><strong>Feedback from staff</strong><p id="my-application-feedback" style="white-space:pre-wrap;overflow-wrap:anywhere"></p></div><div class="hero-actions"><a id="my-application-link" class="button secondary" href="/whitelist">View application ↗</a><button id="my-application-refresh" type="button" class="account-action secondary-action">Refresh status</button></div></section><hr/>
 <div class="account-field"><span>Account role</span><strong id="member-role">Player</strong></div>
 <div class="account-field"><span>Email address</span><strong id="member-name"></strong></div>
 <div id="owner-access" hidden class="owner-access-panel"><span class="eyebrow">IMPERATOR · OWNER ACCESS</span><h3>RomeCraft II owner</h3><p>Your website account is reserved for Atexur. Manage staff, whitelist requests, and player data through the separate secure Staff Portal. Owner authorization is checked there independently.</p><a class="button primary" href="https://panel.romecraft2.com/" target="_blank" rel="noopener noreferrer">Open Staff Portal ↗</a></div>
@@ -49,13 +50,13 @@ import Footer from "../components/Footer.astro";
 <button type="submit" class="account-action secondary-action">Change password</button>
 </form>
 <p id="password-feedback" class="account-feedback" role="status" aria-live="polite"></p>
-<hr/><h3>Session & privacy</h3><p class="account-note">RomeCraft II keeps you signed in for up to 30 days on this browser. Logging out ends this session but does not unlink your Discord account. Password recovery by email is not yet supported.</p><button type="button" id="member-logout" class="account-logout">Log out of RomeCraft II</button>
+<hr/><h3>Session & privacy</h3><p class="account-note">RomeCraft II keeps you signed in for up to 30 days on this browser. Logging out ends this session but does not unlink your Discord account. For forgotten passwords, use <a href="/account?mode=forgot">Forgot password</a>. If you cannot access your email, <a href="/support#account-recovery">contact Discord support</a>.</p><button type="button" id="member-logout" class="account-logout">Log out of RomeCraft II</button>
 </div>
 
 </article>
 <aside class="account-side">
 <div class="account-card"><span class="eyebrow">MY ROMECRAFT II</span><h3>Quick links</h3><p>Continue your whitelist application or return to the website.</p><a class="button secondary" href="/whitelist">Whitelist application ↗</a><p><a href="/" class="account-text-button">Back to RomeCraft II ↗</a></p></div>
-<div class="account-card"><span class="eyebrow">PROFILE HELP</span><h3>Account assistance</h3><p>Your email is private and used to sign in. Email verification and automated recovery are not yet available. If you've lost your password, contact staff through the Help page; don't share your password.</p><a class="button secondary" href="/support">Contact support ↗</a></div>
+<div class="account-card"><span class="eyebrow">PROFILE HELP</span><h3>Account assistance</h3><p>Your email is private and used for sign-in and password recovery. If you cannot access it, open a private Discord support ticket using our Contact page. Never share your password or reset link.</p><a class="button secondary" href="/support">Contact support ↗</a></div>
 </aside></section></main><Footer/>
 <style>
 .account-layout{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(280px,.82fr);gap:22px;align-items:start}
@@ -114,7 +115,7 @@ import Footer from "../components/Footer.astro";
     message.textContent="Discord verification is ready. Continue to Discord to authorize Mercurius.";
     link.hidden=false;
    }else{
-    message.textContent="Discord verification is not configured on the server yet. The Owner must add the Mercurius Discord Client Secret to the Cloudflare Worker secrets; the Discord redirect URL must also be registered.";
+    message.textContent="Discord verification is temporarily unavailable. Please contact staff if the problem persists.";
    }
   }catch{message.textContent="Couldn't check Discord verification availability. Please retry after refreshing the page.";link.hidden=false;}
  }
@@ -164,9 +165,27 @@ import Footer from "../components/Footer.astro";
    details.hidden=false;
   }catch(err){message.textContent="Could not load Minecraft profile: "+err.message;}
  }
- el("minecraft-refresh").onclick=async()=>{const a=(await api("/api/public/account/me")).account;await refreshMinecraft(a);};
+ el("minecraft-refresh").onclick=async()=>{try{const a=(await api("/api/public/account/me")).account;await refreshMinecraft(a);}catch{el("minecraft-sync-message").textContent="Could not reach the account service. Please retry.";}};
+ let applicationVersion=0;
+ async function refreshApplication(account){
+  const version=++applicationVersion,status=el("my-application-status"),details=el("my-application-details"),feedback=el("my-application-feedback"),box=el("my-application-feedback-box"),link=el("my-application-link");
+  details.hidden=true;box.hidden=true;feedback.textContent="";details.textContent="";link.hidden=true;
+  if(!account){status.textContent="Sign in to view your application.";return;}
+  status.textContent="Checking application status…";
+  try{
+   const d=await api("/api/public/whitelist/me");if(version!==applicationVersion)return;
+   const a=d.application;link.hidden=false;
+   if(!a){status.textContent=account.discord?"You have not submitted an application.":"Verify Discord to begin your whitelist application.";link.textContent="Start application ↗";return;}
+   status.textContent=({pending:"Pending review",in_review:"Under review",approved:a.discord_role_status==="granted"?"Accepted · Discord role granted":"Accepted · Contact staff if access is missing",denied:"Not accepted · You may apply again",closed:"Closed · Contact staff for assistance"})[a.status]||"Application on file";
+   details.textContent="Application #"+a.id+" · Minecraft: "+a.username;details.hidden=false;
+   if(typeof a.applicant_feedback==="string"&&a.applicant_feedback.trim()){feedback.textContent=a.applicant_feedback;box.hidden=false;}
+   link.textContent=a.status==="denied"?"Apply again ↗":"View application ↗";
+  }catch{if(version===applicationVersion)status.textContent="Application status unavailable. Please retry; do not create a duplicate application.";}
+ }
+ el("my-application-refresh").onclick=async()=>{try{await refreshApplication((await api("/api/public/account/me")).account);}catch{el("my-application-status").textContent="Could not reach the account service. Please retry.";}};
+ window.addEventListener("romecraft:account-changed",event=>{if(!event.detail?.account){++applicationVersion;state("settings-guest");el("my-application-feedback").textContent="";el("my-application-feedback-box").hidden=true;}});
  async function refresh(){
-  try{const account=(await api("/api/public/account/me")).account||null;render(account);await Promise.all([refreshDiscordStatus(account),refreshMinecraft(account)]);}
+  try{const account=(await api("/api/public/account/me")).account||null;render(account);await Promise.all([refreshDiscordStatus(account),refreshMinecraft(account),refreshApplication(account)]);}
   catch(err){state("settings-unavailable");el("settings-error").textContent=err.message==="Failed to fetch"?"Could not reach the account service. Your settings have not been changed.":err.message;}
  }
  el("settings-retry").onclick=refresh;

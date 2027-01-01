@@ -3,7 +3,7 @@ import {accountRoute,currentAccount,configureOwnerWebsiteAccount,passwordValid,w
 import {oauthReady,roleReady,getDiscordIdentity,discordPublicRoute,grantRoleForRequest,grantWhitelistedRole} from "./discord";
 // RomeCraft player-data API; Cloudflare deploys the worker/ directory with a committed npm lockfile.
 
-interface Env { PLAYER_DB:D1Database; TABULARIUM_DB?:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string; CURATOR_READ_TOKEN?:string; PUBLIC_REQUESTS_ENABLED?:string; DISCORD_CLIENT_ID?:string; DISCORD_CLIENT_SECRET?:string; DISCORD_BOT_TOKEN?:string; DISCORD_ROLE_ASSIGNMENT_ENABLED?:string }
+interface Env { PLAYER_DB:D1Database; TABULARIUM_DB?:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string; CURATOR_READ_TOKEN?:string; PUBLIC_REQUESTS_ENABLED?:string; DISCORD_CLIENT_ID?:string; DISCORD_CLIENT_SECRET?:string; DISCORD_BOT_TOKEN?:string; DISCORD_ROLE_ASSIGNMENT_ENABLED?:string; RESEND_API_KEY?:string; EMAIL_FROM?:string; PASSWORD_RESET_FROM?:string; PASSWORD_RESET_ENABLED?:string }
 const cookieName="rc_admin";
 const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const keyPattern=/^[A-Za-z0-9_.-]{1,64}$/;
@@ -125,7 +125,7 @@ function withPublicCors(response:Response,r:Request){
 // variables silently closing the whitelist.
 function submissionEnabled(e:Env,type:string="whitelist"){return type==="whitelist"||e.PUBLIC_REQUESTS_ENABLED==="true"}
 function cleanText(value:unknown,max:number){return typeof value==="string"?value.trim().slice(0,max+1):""}
-type WhitelistApplication={id:number;status:string;username:string;created_at:string;updated_at:string;reviewed_at:string|null;discord_role_status:string|null};
+type WhitelistApplication={id:number;status:string;username:string;created_at:string;updated_at:string;reviewed_at:string|null;discord_role_status:string|null;applicant_feedback:string|null};
 async function ensureWhitelistOwnership(e:Env){
  // Accommodate D1 deployments where migrations have not yet been applied.
  // A migration file also records this schema change for fresh installations.
@@ -142,7 +142,7 @@ async function ensureWhitelistOwnership(e:Env){
 async function whitelistForAccount(e:Env,account:{id:number;discordUserId:string|null}):Promise<WhitelistApplication|null>{
  // Older submissions were recorded under the verified Discord identity.
  // Include them in the history without allowing one account to read another's data.
- return await e.PLAYER_DB.prepare("SELECT id,status,username,created_at,updated_at,reviewed_at,discord_role_status FROM staff_requests WHERE request_type='whitelist' AND (website_account_id=? OR (website_account_id IS NULL AND discord_user_id=?)) ORDER BY CASE WHEN status <> 'denied' THEN 0 ELSE 1 END, id DESC LIMIT 1")
+ return await e.PLAYER_DB.prepare("SELECT id,status,username,created_at,updated_at,reviewed_at,discord_role_status,(SELECT staff_note FROM staff_request_history WHERE request_id=staff_requests.id AND action='applicant.feedback' ORDER BY id DESC LIMIT 1) AS applicant_feedback FROM staff_requests WHERE request_type='whitelist' AND (website_account_id=? OR (website_account_id IS NULL AND discord_user_id=?)) ORDER BY CASE WHEN status <> 'denied' THEN 0 ELSE 1 END, id DESC LIMIT 1")
   .bind(account.id,account.discordUserId||"").first<WhitelistApplication>();
 }
 async function publicRoute(r:Request,e:Env,path:string,method:string):Promise<Response>{
@@ -247,13 +247,14 @@ async function staffRequestsRoute(r:Request,e:Env,path:string,method:string,acto
   if(!request)return error("Request not found",404);
   if(!canReview(actor.role,String(request.request_type)))return error("Not permitted to review this type of request",403);
   const history=await e.PLAYER_DB.prepare("SELECT action,old_status,new_status,staff_note,actor,created_at FROM staff_request_history WHERE request_id=? ORDER BY id DESC LIMIT 30").bind(id).all();
-  return success({request,history:history.results||[]});
+  const feedback=request.request_type==="whitelist"?await e.PLAYER_DB.prepare("SELECT staff_note FROM staff_request_history WHERE request_id=? AND action=\'applicant.feedback\' ORDER BY id DESC LIMIT 1").bind(id).first<{staff_note:string}>():null;
+  return success({request,history:history.results||[],applicantFeedback:feedback?.staff_note||""});
  }
  if(method!=="PATCH")return error("Not found",404);
  const data=await parse(r);
- const status=cleanText(data?.status,24),note=cleanText(data?.note,2000);
+ const status=cleanText(data?.status,24),note=cleanText(data?.note,2000),feedback=cleanText(data?.applicantFeedback,2000);
  if(!["pending","in_review","approved","denied","closed"].includes(status))return error("Invalid status");
- if(note.length>2000)return error("Staff note is too long");
+ if(note.length>2000||feedback.length>2000)return error("Review note or applicant feedback is too long");
  const previous=await e.PLAYER_DB.prepare("SELECT status,request_type,discord_user_id FROM staff_requests WHERE id=?").bind(id).first<{status:string,request_type:string,discord_user_id:string|null}>();
  if(!previous)return error("Request not found",404);
  if(!canReview(actor.role,previous.request_type))return error("Not permitted to review this type of request",403);
@@ -272,12 +273,11 @@ async function staffRequestsRoute(r:Request,e:Env,path:string,method:string,acto
    return error("Approval not saved: Mercurius could not assign the Whitelisted role. "+(result.error||"Try again later."),409);
   }
  }
- await e.PLAYER_DB.prepare("UPDATE staff_requests SET status=?,staff_note=?,reviewed_at=?,reviewed_by=?,updated_at=? WHERE id=?").bind(status,note,now(),actor.username,now(),id).run();
- if(discordGrant?.status==="granted"){
-  await e.PLAYER_DB.prepare("UPDATE staff_requests SET discord_role_status=?,discord_role_error=NULL,discord_role_updated_at=? WHERE id=?").bind("granted",now(),id).run();
-  await e.PLAYER_DB.prepare("INSERT INTO staff_request_history(request_id,action,old_status,new_status,staff_note,actor) VALUES(?,?,?,?,?,?)").bind(id,"discord.role.granted",previous.status,status,null,actor.username).run();
- }
- await e.PLAYER_DB.prepare("INSERT INTO staff_request_history(request_id,action,old_status,new_status,staff_note,actor) VALUES(?,?,?,?,?,?)").bind(id,"status.review",previous.status,status,note,actor.username).run();
+ const reviewWrites=[e.PLAYER_DB.prepare("UPDATE staff_requests SET status=?,staff_note=?,reviewed_at=?,reviewed_by=?,updated_at=? WHERE id=?").bind(status,note,now(),actor.username,now(),id),e.PLAYER_DB.prepare("INSERT INTO staff_request_history(request_id,action,old_status,new_status,staff_note,actor) VALUES(?,?,?,?,?,?)").bind(id,"status.review",previous.status,status,note,actor.username)];
+ if(previous.request_type==="whitelist"&&typeof data?.applicantFeedback==="string")reviewWrites.push(e.PLAYER_DB.prepare("INSERT INTO staff_request_history(request_id,action,old_status,new_status,staff_note,actor) VALUES(?,?,?,?,?,?)").bind(id,"applicant.feedback",previous.status,status,feedback,actor.username));
+ if(discordGrant?.status==="granted"){reviewWrites.push(e.PLAYER_DB.prepare("UPDATE staff_requests SET discord_role_status=?,discord_role_error=NULL,discord_role_updated_at=? WHERE id=?").bind("granted",now(),id),e.PLAYER_DB.prepare("INSERT INTO staff_request_history(request_id,action,old_status,new_status,staff_note,actor) VALUES(?,?,?,?,?,?)").bind(id,"discord.role.granted",previous.status,status,null,actor.username));}
+ await e.PLAYER_DB.batch(reviewWrites);
+
  return success({updated:true,status,discordGrant});
 }
 
@@ -511,7 +511,7 @@ async function serverRoute(r:Request,e:Env,path:string,method:string){
  }
  return error("Not found",404);
 }
-export default {async fetch(request:Request,env:Env):Promise<Response>{
+export default {async fetch(request:Request,env:Env,ctx:ExecutionContext):Promise<Response>{
  try{
   const url=new URL(request.url),path=url.pathname,method=request.method.toUpperCase();
   if(path.startsWith("/api/")){
@@ -525,7 +525,7 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
     return success({receivedAt:row.received_at,minecraft:row.minecraft,paper:row.paper,plugins:JSON.parse(row.plugins_json)});
    }
    if(path==="/api/health"&&method==="GET")return success({service:"minecraft-data-api"});
-   if(path.startsWith("/api/public/account/"))return withPublicCors(await accountRoute(request,env,path,method),request);
+   if(path.startsWith("/api/public/account/"))return withPublicCors(await accountRoute(request,env,path,method,ctx),request);
    if(path.startsWith("/api/public/discord/"))return withPublicCors(await discordPublicRoute(request,env,path,method),request);
    if(path.startsWith("/api/public/"))return withPublicCors(await publicRoute(request,env,path,method),request);
    if(path.startsWith("/api/admin/"))return await authRoute(request,env,path,method);
