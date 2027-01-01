@@ -134,11 +134,11 @@ export async function accountRoute(r:Request,e:AccountEnv,path:string,method:str
    if(method==="POST"){
     if(!account.email)return fail("Add your email address first.",400);
     const body=await data(r);
-    if(!body||typeof body.returnInvites!=="boolean"||typeof body.weeklyReports!=="boolean"||typeof body.majorAnnouncements!=="boolean")return fail("Invalid notification preferences.");
-    await e.PLAYER_DB.prepare("INSERT INTO website_notification_preferences(account_id,return_invites,weekly_reports,major_announcements,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(account_id) DO UPDATE SET return_invites=excluded.return_invites,weekly_reports=excluded.weekly_reports,major_announcements=excluded.major_announcements,updated_at=excluded.updated_at").bind(account.id,Number(body.returnInvites),Number(body.weeklyReports),Number(body.majorAnnouncements),date()).run();
+    if(!body||typeof body.returnInvites!=="boolean"||typeof body.weeklyReports!=="boolean"||typeof body.majorAnnouncements!=="boolean"||typeof body.factionUpdates!=="boolean"||typeof body.emporiumPatronage!=="boolean")return fail("Invalid notification preferences.");
+    await e.PLAYER_DB.prepare("INSERT INTO website_notification_preferences(account_id,return_invites,weekly_reports,major_announcements,faction_updates,emporium_patronage,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(account_id) DO UPDATE SET return_invites=excluded.return_invites,weekly_reports=excluded.weekly_reports,major_announcements=excluded.major_announcements,faction_updates=excluded.faction_updates,emporium_patronage=excluded.emporium_patronage,updated_at=excluded.updated_at").bind(account.id,Number(body.returnInvites),Number(body.weeklyReports),Number(body.majorAnnouncements),Number(body.factionUpdates),Number(body.emporiumPatronage),date()).run();
    }
-   const prefs=await e.PLAYER_DB.prepare("SELECT return_invites,weekly_reports,major_announcements FROM website_notification_preferences WHERE account_id=?").bind(account.id).first<{return_invites:number;weekly_reports:number;major_announcements:number}>();
-   return json({preferences:{returnInvites:!!prefs?.return_invites,weeklyReports:!!prefs?.weekly_reports,majorAnnouncements:!!prefs?.major_announcements},hasEmail:!!account.email});
+   const prefs=await e.PLAYER_DB.prepare("SELECT return_invites,weekly_reports,major_announcements,faction_updates,emporium_patronage FROM website_notification_preferences WHERE account_id=?").bind(account.id).first<{return_invites:number;weekly_reports:number;major_announcements:number;faction_updates:number;emporium_patronage:number}>();
+   return json({preferences:{returnInvites:!!prefs?.return_invites,weeklyReports:!!prefs?.weekly_reports,majorAnnouncements:!!prefs?.major_announcements,factionUpdates:!!prefs?.faction_updates,emporiumPatronage:!!prefs?.emporium_patronage},hasEmail:!!account.email});
   }catch{console.error("Notification preference storage unavailable");return fail("Notification preferences are temporarily unavailable.",503);}
  }
  if(path==="/api/public/account/minecraft"&&method==="GET"){
