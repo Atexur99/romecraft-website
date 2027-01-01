@@ -127,6 +127,20 @@ export async function accountRoute(r:Request,e:AccountEnv,path:string,method:str
    return json({passwordReset:true});
   }catch{console.error(JSON.stringify({event:"civis.reset_redeem_failed"}));return fail("Password reset is temporarily unavailable. Please contact Discord support.",503);}
  }
+ if(path==="/api/public/account/notifications"){
+  const account=await currentAccount(r,e);
+  if(!account)return fail("Sign in to manage notifications.",401);
+  try{
+   if(method==="POST"){
+    if(!account.email)return fail("Add your email address first.",400);
+    const body=await data(r);
+    if(!body||typeof body.returnInvites!=="boolean"||typeof body.weeklyReports!=="boolean"||typeof body.majorAnnouncements!=="boolean")return fail("Invalid notification preferences.");
+    await e.PLAYER_DB.prepare("INSERT INTO website_notification_preferences(account_id,return_invites,weekly_reports,major_announcements,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(account_id) DO UPDATE SET return_invites=excluded.return_invites,weekly_reports=excluded.weekly_reports,major_announcements=excluded.major_announcements,updated_at=excluded.updated_at").bind(account.id,Number(body.returnInvites),Number(body.weeklyReports),Number(body.majorAnnouncements),date()).run();
+   }
+   const prefs=await e.PLAYER_DB.prepare("SELECT return_invites,weekly_reports,major_announcements FROM website_notification_preferences WHERE account_id=?").bind(account.id).first<{return_invites:number;weekly_reports:number;major_announcements:number}>();
+   return json({preferences:{returnInvites:!!prefs?.return_invites,weeklyReports:!!prefs?.weekly_reports,majorAnnouncements:!!prefs?.major_announcements},hasEmail:!!account.email});
+  }catch{console.error("Notification preference storage unavailable");return fail("Notification preferences are temporarily unavailable.",503);}
+ }
  if(path==="/api/public/account/minecraft"&&method==="GET"){
   const account=await currentAccount(r,e);
   if(!account)return fail("Log in to your website account to view Minecraft data.",401);
