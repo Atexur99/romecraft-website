@@ -3,7 +3,7 @@ import {accountRoute,currentAccount,configureOwnerWebsiteAccount,passwordValid,w
 import {oauthReady,roleReady,getDiscordIdentity,discordPublicRoute,grantRoleForRequest,grantWhitelistedRole} from "./discord";
 // RomeCraft player-data API; Cloudflare deploys the worker/ directory with a committed npm lockfile.
 
-interface Env { PLAYER_DB:D1Database; TABULARIUM_DB?:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string; CURATOR_READ_TOKEN?:string; PUBLIC_REQUESTS_ENABLED?:string; DISCORD_CLIENT_ID?:string; DISCORD_CLIENT_SECRET?:string; DISCORD_BOT_TOKEN?:string; DISCORD_ROLE_ASSIGNMENT_ENABLED?:string }
+interface Env { PLAYER_DB:D1Database; TABULARIUM_DB?:D1Database; ASSETS:Fetcher; ADMIN_PASSWORD:string; GAME_SERVER_TOKEN:string; CURATOR_READ_TOKEN?:string; PUBLIC_REQUESTS_ENABLED?:string; DISCORD_CLIENT_ID?:string; DISCORD_CLIENT_SECRET?:string; DISCORD_BOT_TOKEN?:string; DISCORD_ROLE_ASSIGNMENT_ENABLED?:string; RESEND_API_KEY?:string; PASSWORD_RESET_FROM?:string; PASSWORD_RESET_ENABLED?:string }
 const cookieName="rc_admin";
 const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const keyPattern=/^[A-Za-z0-9_.-]{1,64}$/;
@@ -511,7 +511,7 @@ async function serverRoute(r:Request,e:Env,path:string,method:string){
  }
  return error("Not found",404);
 }
-export default {async fetch(request:Request,env:Env):Promise<Response>{
+export default {async fetch(request:Request,env:Env,ctx:ExecutionContext):Promise<Response>{
  try{
   const url=new URL(request.url),path=url.pathname,method=request.method.toUpperCase();
   if(path.startsWith("/api/")){
@@ -525,7 +525,7 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
     return success({receivedAt:row.received_at,minecraft:row.minecraft,paper:row.paper,plugins:JSON.parse(row.plugins_json)});
    }
    if(path==="/api/health"&&method==="GET")return success({service:"minecraft-data-api"});
-   if(path.startsWith("/api/public/account/"))return withPublicCors(await accountRoute(request,env,path,method),request);
+   if(path.startsWith("/api/public/account/"))return withPublicCors(await accountRoute(request,env,path,method,ctx),request);
    if(path.startsWith("/api/public/discord/"))return withPublicCors(await discordPublicRoute(request,env,path,method),request);
    if(path.startsWith("/api/public/"))return withPublicCors(await publicRoute(request,env,path,method),request);
    if(path.startsWith("/api/admin/"))return await authRoute(request,env,path,method);

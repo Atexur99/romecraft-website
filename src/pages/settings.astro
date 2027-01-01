@@ -50,13 +50,13 @@ import Footer from "../components/Footer.astro";
 <button type="submit" class="account-action secondary-action">Change password</button>
 </form>
 <p id="password-feedback" class="account-feedback" role="status" aria-live="polite"></p>
-<hr/><h3>Session & privacy</h3><p class="account-note">RomeCraft II keeps you signed in for up to 30 days on this browser. Logging out ends this session but does not unlink your Discord account. For forgotten passwords, use <a href="/support#account-recovery">Discord account support</a>.</p><button type="button" id="member-logout" class="account-logout">Log out of RomeCraft II</button>
+<hr/><h3>Session & privacy</h3><p class="account-note">RomeCraft II keeps you signed in for up to 30 days on this browser. Logging out ends this session but does not unlink your Discord account. For forgotten passwords, use <a href="/account?mode=forgot">Forgot password</a>. If you cannot access your email, <a href="/support#account-recovery">contact Discord support</a>.</p><button type="button" id="member-logout" class="account-logout">Log out of RomeCraft II</button>
 </div>
 
 </article>
 <aside class="account-side">
 <div class="account-card"><span class="eyebrow">MY ROMECRAFT II</span><h3>Quick links</h3><p>Continue your whitelist application or return to the website.</p><a class="button secondary" href="/whitelist">Whitelist application ↗</a><p><a href="/" class="account-text-button">Back to RomeCraft II ↗</a></p></div>
-<div class="account-card"><span class="eyebrow">PROFILE HELP</span><h3>Account assistance</h3><p>Your email is private and used to sign in. For account recovery, open a private Discord support ticket using our Contact page. Never share your password.</p><a class="button secondary" href="/support">Contact support ↗</a></div>
+<div class="account-card"><span class="eyebrow">PROFILE HELP</span><h3>Account assistance</h3><p>Your email is private and used for sign-in and password recovery. If you cannot access it, open a private Discord support ticket using our Contact page. Never share your password or reset link.</p><a class="button secondary" href="/support">Contact support ↗</a></div>
 </aside></section></main><Footer/>
 <style>
 .account-layout{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(280px,.82fr);gap:22px;align-items:start}

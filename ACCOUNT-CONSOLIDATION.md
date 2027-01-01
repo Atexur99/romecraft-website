@@ -1,7 +1,7 @@
 # Account consolidation
 
 - Existing /account signs in and registers, then redirects to /settings (My account). No new account pages or email provider.
-- Forgot password points to /support#account-recovery, which directs users to the existing Discord community for a private support ticket. Direct ticket channel URL and staff recovery mechanism are not confirmed. No password reset capability is implied; staff must verify ownership and use an authorized recovery procedure. Never request passwords or codes.
+- Forgot password now opens the email reset request mode of /account. Discord support remains the fallback for inaccessible email or legacy accounts. See PASSWORD-RESET-SETUP.md.
 - My account uses the existing authenticated /api/public/whitelist/me endpoint. Application ownership remains unchanged. Explicitly applicant-facing feedback is stored as applicant.feedback in the existing staff_request_history table, separate from internal status.review notes. Never expose previous private notes. Empty published feedback clears the display. No schema migration.
 - Staff portal includes separate feedback input. Review status, feedback and confirmed Discord role recording are saved in one D1 batch. Discord external role grant still precedes database writes, so external failure/reconciliation needs testing.
 - Password changes now throttle failures and rotate sessions transactionally.

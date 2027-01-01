@@ -18,15 +18,17 @@ import Footer from "../components/Footer.astro";
 <p id="password-policy" hidden>Use at least 11 characters, with uppercase and lowercase letters and a punctuation mark or symbol.</p>
 <button type="submit" class="account-action" id="auth-submit">Log in</button>
 </form>
-<a id="forgot-password" class="account-text-button" href="/support#account-recovery">Forgot password?</a>
+<a id="forgot-password" class="account-text-button" href="/account?mode=forgot">Forgot password?</a>
 <button type="button" id="auth-switch" class="account-text-button">New here? Create an account</button>
 <p id="auth-feedback" class="account-feedback" role="status" aria-live="polite"></p>
 </div>
+<div id="forgot-panel" hidden><h2>Forgot password?</h2><p>Enter the email address associated with your RomeCraft II account.</p><form id="forgot-form" class="account-form"><label for="reset-email">Email address</label><input id="reset-email" type="email" autocomplete="email" required maxlength="254"/><button type="submit" class="account-action">Send reset link</button></form><p id="forgot-feedback" role="status" aria-live="polite"></p><a class="account-text-button" href="/account">Back to login</a><a class="account-text-button" href="/support#account-recovery">Can't access your email? Contact support</a></div>
+<div id="reset-panel" hidden><h2>Set a new password</h2><p>Choose a new password for your RomeCraft II account. Existing website sessions will be signed out.</p><form id="reset-form" class="account-form"><label for="reset-password">New password</label><input id="reset-password" type="password" autocomplete="new-password" required minlength="11" maxlength="256" aria-describedby="reset-policy"/><label for="reset-confirm">Confirm new password</label><input id="reset-confirm" type="password" autocomplete="new-password" required minlength="11" maxlength="256"/><p id="reset-policy">Use at least 11 characters, with uppercase and lowercase letters and a punctuation mark or symbol.</p><button type="submit" class="account-action">Reset password</button></form><p id="reset-feedback" role="status" aria-live="polite"></p><a class="account-text-button" href="/account?mode=forgot">Request a new reset link</a><a class="account-text-button" href="/account">Back to login</a><a class="account-text-button" href="/support#account-recovery">Contact support</a></div>
 <p id="account-error" class="account-feedback" role="alert"></p>
 </article>
 <aside class="account-side">
 <div class="account-card"><span class="eyebrow">WHITELIST · ACCESS</span><h3>Your next step</h3><p>After signing in or registering, your account page shows your application status, any feedback from staff and the next steps for joining.</p><a class="button secondary" href="/whitelist">Whitelist application ↗</a></div>
-<div class="account-card"><span class="eyebrow">PRIVACY · SECURITY</span><h3>Separate credentials</h3><p>Your website password is stored as a salted password hash. We do not request Discord or Microsoft passwords. Website sign-in is remembered for up to 30 days per browser. Logging out ends your website session without disconnecting Discord.</p><p>If you lose access, use the Forgot password link to reach our Discord support instructions. Automated email recovery and email verification are not available.</p></div>
+<div class="account-card"><span class="eyebrow">PRIVACY · SECURITY</span><h3>Separate credentials</h3><p>Your website password is stored as a salted password hash. We do not request Discord or Microsoft passwords. Website sign-in is remembered for up to 30 days per browser. Logging out ends your website session without disconnecting Discord.</p><p>If you forget your password, request a reset link. If you cannot access your registered email, contact Discord support.</p></div>
 </aside>
 </section></main><Footer/>
 <style>
@@ -46,12 +48,26 @@ import Footer from "../components/Footer.astro";
 <script is:inline>
 (function(){
  const base="https://api.romecraft2.com",el=id=>document.getElementById(id);
- let create=new URLSearchParams(location.search).get("mode")==="register";
+ const pageMode=new URLSearchParams(location.search).get("mode");let create=pageMode==="register";
+ let resetToken=pageMode==="reset"?new URLSearchParams(location.hash.slice(1)).get("token")||"":"";
+ if(pageMode==="reset"&&location.hash)history.replaceState(null,"",location.pathname+location.search);
  async function api(path,body){
   const r=await fetch(base+path,{method:body?"POST":"GET",credentials:"include",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"});
   const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw Error(d.error||"Request failed");return d;
  }
 
+ if(pageMode==="forgot"||pageMode==="reset"){
+  el("account-guest").hidden=true;el(pageMode==="forgot"?"forgot-panel":"reset-panel").hidden=false;
+  if(pageMode==="forgot"){
+   el("forgot-form").onsubmit=async event=>{event.preventDefault();const btn=event.currentTarget.querySelector("button"),message=el("forgot-feedback");btn.disabled=true;message.textContent="Submitting request…";try{const d=await api("/api/public/account/forgot-password",{email:el("reset-email").value.trim()});message.textContent=d.message;}catch(err){message.textContent=err.message;}finally{btn.disabled=false;}};
+  }else{
+   const form=el("reset-form"),message=el("reset-feedback");
+   if(!/^[a-f0-9]{64}$/.test(resetToken)){form.hidden=true;message.textContent="This reset link is missing or invalid. Request a new link.";}
+   form.onsubmit=async event=>{event.preventDefault();const btn=form.querySelector("button"),password=el("reset-password").value;message.textContent="";if(password!==el("reset-confirm").value){message.textContent="Passwords do not match.";return;}btn.disabled=true;
+    try{await api("/api/public/account/reset-password",{token:resetToken,newPassword:password});resetToken="";form.reset();form.hidden=true;message.textContent="Your password has been changed. Return to login to sign in with your new password.";}catch(err){message.textContent=err.message;}finally{btn.disabled=false;}};
+  }
+  return; // Recovery links must not redirect an already signed-in browser to settings.
+ }
  function mode(){
   el("auth-password").minLength=create?11:0;
   el("password-policy").hidden=!create;

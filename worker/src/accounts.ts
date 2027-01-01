@@ -1,5 +1,5 @@
 // RomeCraft II player accounts: email/password sign-in with legacy username compatibility.
-export interface AccountEnv {PLAYER_DB:D1Database;GAME_SERVER_TOKEN:string;ADMIN_PASSWORD?:string}
+export interface AccountEnv {PLAYER_DB:D1Database;GAME_SERVER_TOKEN:string;ADMIN_PASSWORD?:string;RESEND_API_KEY?:string;PASSWORD_RESET_FROM?:string;PASSWORD_RESET_ENABLED?:string}
 export type AccountIdentity={id:number,username:string,email:string|null,discordUserId:string|null,discordUsername:string|null,discordVerifiedAt:string|null};
 const COOKIE="rc_player";
 const lifetime=30*86400;
@@ -64,10 +64,69 @@ export async function configureOwnerWebsiteAccount(e:AccountEnv,password:unknown
  }
 }
 
-export async function accountRoute(r:Request,e:AccountEnv,path:string,method:string):Promise<Response>{
+// Separate reset limits from login limits, with atomic increments to resist concurrent requests.
+async function resetLimit(e:AccountEnv,scope:string,value:string,max:number,seconds:number){
+ const key=await sha("civis-reset|"+scope+"|"+value+"|"+e.GAME_SERVER_TOKEN),now=date();
+ const row=await e.PLAYER_DB.prepare("INSERT INTO website_login_limits(ip_hash,failures,reset_at) VALUES(?,1,?) ON CONFLICT(ip_hash) DO UPDATE SET failures=CASE WHEN reset_at<=? THEN 1 ELSE failures+1 END, reset_at=CASE WHEN reset_at<=? THEN excluded.reset_at ELSE reset_at END RETURNING failures").bind(key,expiry(seconds),now,now).first<{failures:number}>();
+ return !!row&&row.failures<=max;
+}
+const resetReady=(e:AccountEnv)=>e.PASSWORD_RESET_ENABLED==="true"&&!!e.RESEND_API_KEY&&!!e.PASSWORD_RESET_FROM;
+const resetMessage="If an eligible account exists for this email address, a password reset link will be sent. Check your inbox and spam folder. If you cannot access your email, contact Discord support.";
+async function sendReset(e:AccountEnv,email:string){
+ // The reserved owner account has a separate authenticated recovery procedure.
+ const account=await e.PLAYER_DB.prepare("SELECT id,salt FROM website_accounts WHERE email=? COLLATE NOCASE AND username<>'Atexur' COLLATE NOCASE").bind(email).first<{id:number,salt:string}>();
+ if(!account)return;
+ const token=random(),tokenHash=await sha(token),now=date();
+ // Keep at most one active link per account. No plaintext reset tokens are persisted.
+ await e.PLAYER_DB.prepare("INSERT INTO website_password_resets(account_id,token_hash,credential_salt,expires_at,created_at) VALUES(?,?,?,?,?) ON CONFLICT(account_id) DO UPDATE SET token_hash=excluded.token_hash,credential_salt=excluded.credential_salt,expires_at=excluded.expires_at,created_at=excluded.created_at").bind(account.id,tokenHash,account.salt,expiry(1800),now).run();
+ // The fragment is not sent in HTTP URLs or referrers; the browser submits it only in a POST body.
+ const url="https://romecraft2.com/account?mode=reset#token="+token;
+ try{
+  const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+e.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:e.PASSWORD_RESET_FROM,to:[email],subject:"Reset your RomeCraft II password",text:"A password reset was requested for your RomeCraft II website account.\n\nSet a new password: "+url+"\n\nThis link expires in 30 minutes and can be used once. If you did not request this, ignore this message. Never share the link. For assistance visit https://romecraft2.com/support.",html:'<h2>RomeCraft II</h2><p>A password reset was requested for your website account.</p><p><a href="'+url+'">Set a new password</a></p><p>This link expires in 30 minutes and can be used once. If you did not request this, ignore this message. Never share the link.</p><p><a href="https://romecraft2.com/support">Contact support</a></p>'}),signal:AbortSignal.timeout(10000)});
+  if(!response.ok){console.error(JSON.stringify({event:"civis.reset_delivery_failed",status:response.status}));await e.PLAYER_DB.prepare("DELETE FROM website_password_resets WHERE account_id=? AND token_hash=?").bind(account.id,tokenHash).run();}
+ }catch{console.error(JSON.stringify({event:"civis.reset_delivery_failed",category:"network"}));await e.PLAYER_DB.prepare("DELETE FROM website_password_resets WHERE account_id=? AND token_hash=?").bind(account.id,tokenHash).run();}
+}
+export async function accountRoute(r:Request,e:AccountEnv,path:string,method:string,ctx?:ExecutionContext):Promise<Response>{
  if(method!=="GET"&&method!=="POST")return fail("Method not allowed",405);
  if(method==="POST"&&![ "https://romecraft2.com","https://www.romecraft2.com"].includes(r.headers.get("Origin")||""))return fail("Requests must originate from the official RomeCraft II website.",403);
  if(method==="POST"&&(Number(r.headers.get("Content-Length")||0)>4000))return fail("Request too large",413);
+ if(path==="/api/public/account/forgot-password"&&method==="POST"){
+  if(!resetReady(e))return fail("Email password recovery is temporarily unavailable. Please contact Discord support.",503);
+  const body=await data(r),email=normalizeEmail(body?.email);
+  if(!email)return fail("Enter a valid email address.");
+  try{
+   const allowed=await resetLimit(e,"request-ip",r.headers.get("CF-Connecting-IP")||"unknown",6,3600);
+   if(!allowed)return fail("Too many reset requests. Try again later.",429);
+   const emailAllowed=await resetLimit(e,"request-email",email,2,1800);
+   if(emailAllowed){
+    // Return the same response before checking account existence or sending mail.
+    const work=sendReset(e,email).catch(()=>{console.error(JSON.stringify({event:"civis.reset_request_failed"}));});
+    if(ctx)ctx.waitUntil(work);else await work;
+   }
+   return json({message:resetMessage});
+  }catch{console.error(JSON.stringify({event:"civis.reset_limit_failed"}));return fail("Email password recovery is temporarily unavailable. Please contact Discord support.",503);}
+ }
+ if(path==="/api/public/account/reset-password"&&method==="POST"){
+  const body=await data(r),token=body?.token,password=body?.newPassword;
+  if(typeof token!=="string"||!/^[a-f0-9]{64}$/.test(token))return fail("This reset link is invalid or expired.");
+  if(!passwordValid(password))return fail(websitePasswordPolicy);
+  try{
+   if(!await resetLimit(e,"redeem-ip",r.headers.get("CF-Connecting-IP")||"unknown",12,900))return fail("Too many attempts. Try again later.",429);
+   const tokenHash=await sha(token);
+   const row=await e.PLAYER_DB.prepare("SELECT r.account_id FROM website_password_resets r JOIN website_accounts a ON a.id=r.account_id WHERE r.token_hash=? AND r.expires_at>? AND r.credential_salt=a.salt AND a.username<>'Atexur' COLLATE NOCASE").bind(tokenHash,date()).first<{account_id:number}>();
+   if(!row)return fail("This reset link is invalid or expired. Request a new link.");
+   const salt=hex(crypto.getRandomValues(new Uint8Array(16))),pwd=await passwordHash(password as string,salt);
+   // D1 batch is atomic. A conditional credential update claims the token;
+   // follow-up writes only run if this transaction's unique new salt was installed.
+   const writes=await e.PLAYER_DB.batch([
+    e.PLAYER_DB.prepare("UPDATE website_accounts SET password_hash=?,salt=?,iterations=?,updated_at=? WHERE id=? AND username<>'Atexur' COLLATE NOCASE AND EXISTS(SELECT 1 FROM website_password_resets WHERE account_id=website_accounts.id AND token_hash=? AND expires_at>? AND credential_salt=website_accounts.salt)").bind(pwd,salt,iterations,date(),row.account_id,tokenHash,date()),
+    e.PLAYER_DB.prepare("DELETE FROM website_account_sessions WHERE account_id=? AND EXISTS(SELECT 1 FROM website_accounts WHERE id=? AND salt=?)").bind(row.account_id,row.account_id,salt),
+    e.PLAYER_DB.prepare("DELETE FROM website_password_resets WHERE account_id=? AND EXISTS(SELECT 1 FROM website_accounts WHERE id=? AND salt=?)").bind(row.account_id,row.account_id,salt)
+   ]);
+   if(!writes[0].meta.changes)return fail("This reset link is invalid or expired. Request a new link.");
+   return json({passwordReset:true});
+  }catch{console.error(JSON.stringify({event:"civis.reset_redeem_failed"}));return fail("Password reset is temporarily unavailable. Please contact Discord support.",503);}
+ }
  if(path==="/api/public/account/minecraft"&&method==="GET"){
   const account=await currentAccount(r,e);
   if(!account)return fail("Log in to your website account to view Minecraft data.",401);
