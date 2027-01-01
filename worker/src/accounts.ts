@@ -183,15 +183,15 @@ export async function accountRoute(r:Request,e:AccountEnv,path:string,method:str
   return json({emailAdded:true});
  }
  if(path==="/api/public/account/password"&&method==="POST"){
+  const t=await throttle(r,e);if(t.blocked)return fail("Too many attempts. Try later.",429);
   const body=await data(r),oldPassword=body?.currentPassword,newPassword=body?.newPassword;
-  if(typeof oldPassword!=="string")return fail("Enter your current password.");
+  if(typeof oldPassword!=="string"||oldPassword.length>256)return fail("Enter your current password.");
   if(!passwordValid(newPassword))return fail(websitePasswordPolicy);
   const row=await e.PLAYER_DB.prepare("SELECT password_hash,salt,iterations FROM website_accounts WHERE id=?").bind(account.id).first<{password_hash:string,salt:string,iterations:number}>();
-  if(!row||!compare(await passwordHash(oldPassword,row.salt,row.iterations),row.password_hash))return fail("Current password is incorrect.",403);
+  if(!row||!compare(await passwordHash(oldPassword,row.salt,row.iterations),row.password_hash)){await failLogin(e,t);return fail("Current password is incorrect.",403)}
   const salt=hex(crypto.getRandomValues(new Uint8Array(16))),pwd=await passwordHash(newPassword as string,salt);
-  await e.PLAYER_DB.prepare("UPDATE website_accounts SET password_hash=?,salt=?,iterations=?,updated_at=? WHERE id=?").bind(pwd,salt,iterations,date(),account.id).run();
-  await e.PLAYER_DB.prepare("DELETE FROM website_account_sessions WHERE account_id=?").bind(account.id).run();
-  return json({passwordChanged:true},200,{"set-cookie":await signIn(e,account.id)});
+  const session=random();await e.PLAYER_DB.batch([e.PLAYER_DB.prepare("UPDATE website_accounts SET password_hash=?,salt=?,iterations=?,updated_at=? WHERE id=?").bind(pwd,salt,iterations,date(),account.id),e.PLAYER_DB.prepare("DELETE FROM website_account_sessions WHERE account_id=?").bind(account.id),e.PLAYER_DB.prepare("INSERT INTO website_account_sessions(token_hash,account_id,expires_at) VALUES(?,?,?)").bind(await sha(session),account.id,expiry(lifetime)),e.PLAYER_DB.prepare("DELETE FROM website_login_limits WHERE ip_hash=?").bind(t.key)]);
+  return json({passwordChanged:true},200,{"set-cookie":cookie(session,lifetime)});
  }
  return fail("Not found",404);
 }
