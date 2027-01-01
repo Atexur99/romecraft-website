@@ -3,7 +3,7 @@ interface Props { placement: string; heading?: string; }
 const {placement, heading = "Meet the people behind the world"} = Astro.props;
 ---
 <aside class="community-invite" aria-label="Join the RomeCraft II community">
-  <div><span class="eyebrow">ROMECRAFT II · COMMUNITY</span><h2>{heading}</h2><p>Share your character ideas, meet fellow players and follow official opening and event announcements on Discord.</p></div>
+  <div><span class="eyebrow">ROMECRAFT II · COMMUNITY</span><h2>{heading}</h2><p>Discuss history, share creative interests, meet the community and follow RomeCraft II as the world takes shape.</p></div>
   <div class="community-invite-actions"><a class="button primary" href="https://discord.gg/RnhzejDqzY" target="_blank" rel="noopener noreferrer" data-discord-placement={placement}>Join Discord ↗</a><a class="text-link" href="/join">Getting started ↗</a></div>
 </aside>
 <style>
