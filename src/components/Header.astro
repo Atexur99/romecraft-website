@@ -1,7 +1,7 @@
 ---
 const groups = [
-  {label:"Getting Started",links:[{href:"/factions",label:"Factions"},{href:"/professions",label:"Professions"},{href:"/rules",label:"Rules"},{href:"/join",label:"How to Join"},{href:"/whitelist",label:"Whitelist"},{href:"/faq",label:"FAQ"}]},
-  {label:"Explore",links:[{href:"/bibliotheca",label:"Bibliotheca"},{href:"/history",label:"History"},{href:"/media",label:"Media"},{href:"/emporium",label:"Emporium"}]},
+  {label:"Getting Started",links:[{href:"/join",label:"How to Join"},{href:"/whitelist",label:"Whitelist / My Status"},{href:"/rules",label:"Rules"},{href:"/faq",label:"FAQ"},{href:"/community",label:"Community"}]},
+  {label:"Explore",links:[{href:"/factions",label:"Factions"},{href:"/professions",label:"Professions"},{href:"/bibliotheca",label:"Bibliotheca"},{href:"/history",label:"History"},{href:"/media",label:"Media"},{href:"/emporium",label:"Emporium"}]},
 ];
 const currentPath = Astro.url.pathname.replace(/\/$/,"");
 const isActive = (href: string) => currentPath === href || (["/factions","/bibliotheca"].includes(href) && currentPath.startsWith(href+"/"));
