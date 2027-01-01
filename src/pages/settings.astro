@@ -41,6 +41,7 @@ import Footer from "../components/Footer.astro";
 <p class="account-note">Information comes from RomeCraftPlayerData on the Minecraft server. Sync occurs when you join and periodically while you are online; changes may take a few minutes to appear.</p>
 </section>
 <hr/>
+<section id="notification-settings"><span class="eyebrow">CORRESPONDENCE</span><h3>Notification preferences</h3><p>We only send essential account notices and updates you choose to receive. Registering alone does not generate a welcome email.</p><div class="notification-row"><div><strong>Account status &amp; security</strong><p>Whitelist decisions, account status changes and requested password recovery.</p></div><span class="notification-required">Essential</span></div><form id="notification-form"><p class="account-note">Optional subscriptions are being prepared. You can save your choices now; they are not yet sending emails.</p><fieldset id="notification-fields" disabled><legend>Optional email subscriptions</legend><label class="notification-row" for="notify-returnInvites"><span><strong>Return invitations</strong><small>Occasional invitations after more than 30 days away from Minecraft.</small></span><input type="checkbox" id="notify-returnInvites" /></label><label class="notification-row" for="notify-weeklyReports"><span><strong>Tabularium weekly reports</strong><small>Public community statistics and settlement activity; never private staff reports.</small></span><input type="checkbox" id="notify-weeklyReports" /></label><label class="notification-row" for="notify-majorAnnouncements"><span><strong>Major announcements</strong><small>Important launches, events and server updates.</small></span><input type="checkbox" id="notify-majorAnnouncements" /></label><label class="notification-row" for="notify-factionUpdates"><span><strong>Faction updates</strong><small>Significant developments relating to your faction.</small></span><input type="checkbox" id="notify-factionUpdates" /></label><label class="notification-row" for="notify-emporiumPatronage"><span><strong>Emporium &amp; Patronage</strong><small>Optional shop and patronage news.</small></span><input type="checkbox" id="notify-emporiumPatronage" /></label></fieldset><button id="notification-save" type="submit" class="account-action secondary-action" disabled>Save preferences</button><p id="notification-feedback" role="status" aria-live="polite" class="account-feedback">Loading preferences…</p></form></section><hr/>
 <h3>Security settings</h3>
 <form id="email-form" class="account-form" hidden><p>Add your email to keep your existing account and use email sign-in.</p><label for="new-email">Email address</label><input id="new-email" type="email" autocomplete="email" maxlength="254" required/><label for="email-password">Current password</label><input id="email-password" type="password" autocomplete="current-password" maxlength="256" required/><button type="submit" class="account-action secondary-action">Add email address</button></form><p id="email-feedback" class="account-feedback" role="status" aria-live="polite"></p>
 
@@ -56,7 +57,7 @@ import Footer from "../components/Footer.astro";
 </article>
 <aside class="account-side">
 <div class="account-card"><span class="eyebrow">MY ROMECRAFT II</span><h3>Quick links</h3><p>Continue your whitelist application or return to the website.</p><a class="button secondary" href="/whitelist">Whitelist application ↗</a><p><a href="/" class="account-text-button">Back to RomeCraft II ↗</a></p></div>
-<div class="account-card"><span class="eyebrow">PROFILE HELP</span><h3>Account assistance</h3><p>Your email is private and used for sign-in and password recovery. If you cannot access it, open a private Discord support ticket using our Contact page. Never share your password or reset link.</p><a class="button secondary" href="/support">Contact support ↗</a></div>
+<div class="account-card"><span class="eyebrow">PROFILE HELP</span><h3>Account assistance</h3><p>Your email is private and used for sign-in, essential account notices and subscriptions you choose. If you cannot access it, open a private Discord support ticket using our Contact page. Never share your password or reset link.</p><a class="button secondary" href="/support">Contact support ↗</a></div>
 </aside></section></main><Footer/>
 <style>
 .account-layout{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(280px,.82fr);gap:22px;align-items:start}
@@ -76,7 +77,7 @@ import Footer from "../components/Footer.astro";
 .citizen-seal{display:grid;place-items:center;flex:0 0 64px;height:64px;border-radius:50%;border:2px solid #d7af6a;background:#38251b;font-size:28px}.citizen-banner h4{font:700 clamp(1.45rem,4vw,2rem) Georgia,serif;margin:3px 0 7px;color:#ffebc4;overflow-wrap:anywhere}.citizen-rank{display:inline-block;background:#6e392b;border:1px solid #b78a50;border-radius:4px;padding:2px 9px;color:#f8d99e;font-size:12px;overflow-wrap:anywhere}
 .citizen-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.citizen-tile{min-width:0;padding:16px 13px;background:linear-gradient(145deg,#493125,#2c211b);border:1px solid #8e6942;border-radius:8px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.citizen-icon{color:#e9bd78;font-size:20px}.citizen-label{color:#d6bd96;font-size:11px;text-transform:uppercase;letter-spacing:.07em}.citizen-tile strong{font:700 clamp(1.12rem,2.5vw,1.5rem) Georgia,serif;color:#fff0d3;overflow-wrap:anywhere}.citizen-tile small{color:#ceb99c;font-size:12px;overflow-wrap:anywhere}.treasury strong{color:#f2ce83;font-variant-numeric:tabular-nums}.citizen-skills{border:1px solid #8e6942;border-radius:8px;padding:14px;background:#251c17}.citizen-skills h4{font:700 18px Georgia,serif;color:#f0d5a5;margin:0 0 10px}.skill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.skill-tile{padding:10px;border:1px solid #705036;border-radius:6px;background:#38291f;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;min-width:0}.skill-tile b{color:#f2ddba;font-size:13px;overflow-wrap:anywhere}.skill-level{font:700 21px Georgia,serif;color:#efc77e;grid-column:2;grid-row:1/3}.skill-xp{color:#cdbca3;font-size:11px}.citizen-sync{font-size:12px!important;color:#cdb99b!important;overflow-wrap:anywhere}
 @media(max-width:420px){.citizen-grid,.skill-grid{grid-template-columns:1fr}.citizen-banner{padding:14px}.citizen-seal{flex-basis:48px;height:48px;font-size:22px}}
-</style>
+#notification-fields{border:0;margin:12px 0;padding:0;min-width:0}#notification-fields legend{font-weight:700;color:#ead7b5;margin-bottom:8px}.notification-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;border-bottom:1px solid #a987574a}.notification-row strong{color:#f4e3bf;font-size:15px}.notification-row small,.notification-row p{display:block;color:#d1bfaa;font-size:13px;line-height:1.5;margin:5px 0 0}.notification-row input{width:21px;height:21px;flex:0 0 21px;accent-color:#c99b50;cursor:pointer}.notification-required{color:#e9c686;font-size:12px;white-space:nowrap}#notification-fields[disabled]{opacity:.65}#notification-save{margin-top:10px}</style>
 <script is:inline>
 (function(){
  const base="https://api.romecraft2.com",el=id=>document.getElementById(id);
@@ -183,9 +184,38 @@ import Footer from "../components/Footer.astro";
   }catch{if(version===applicationVersion)status.textContent="Application status unavailable. Please retry; do not create a duplicate application.";}
  }
  el("my-application-refresh").onclick=async()=>{try{await refreshApplication((await api("/api/public/account/me")).account);}catch{el("my-application-status").textContent="Could not reach the account service. Please retry.";}};
- window.addEventListener("romecraft:account-changed",event=>{if(!event.detail?.account){++applicationVersion;state("settings-guest");el("my-application-feedback").textContent="";el("my-application-feedback-box").hidden=true;}});
+ window.addEventListener("romecraft:account-changed",event=>{if(!event.detail?.account){++applicationVersion;++notificationVersion;setNotificationValues(null);el("notification-fields").disabled=true;el("notification-save").disabled=true;state("settings-guest");el("my-application-feedback").textContent="";el("my-application-feedback-box").hidden=true;}});
+ const notificationKeys=["returnInvites","weeklyReports","majorAnnouncements","factionUpdates","emporiumPatronage"];
+ let notificationVersion=0;
+ function setNotificationValues(p){for(const key of notificationKeys)el("notify-"+key).checked=p?.[key]===true;}
+ async function refreshNotifications(account){
+  const v=++notificationVersion;
+  el("notification-fields").disabled=true;el("notification-save").disabled=true;
+  setNotificationValues(null);
+  if(!account)return;
+  if(!account.email){el("notification-feedback").textContent="Add an email address in Security settings to manage subscriptions.";return;}
+  el("notification-feedback").textContent="Loading preferences…";
+  try{
+   const d=await api("/api/public/account/notifications");
+   if(v!==notificationVersion)return;
+   setNotificationValues(d.preferences);
+   el("notification-fields").disabled=!d.hasEmail;el("notification-save").disabled=!d.hasEmail;
+   el("notification-feedback").textContent="";
+  }catch(err){if(v===notificationVersion)el("notification-feedback").textContent=err.message;}
+ }
+ el("notification-form").onsubmit=async e=>{
+  e.preventDefault();const v=++notificationVersion;
+  const p=Object.fromEntries(notificationKeys.map(k=>[k,el("notify-"+k).checked]));
+  el("notification-fields").disabled=true;el("notification-save").disabled=true;
+  try{
+   const d=await api("/api/public/account/notifications",p);
+   if(v!==notificationVersion)return;
+   setNotificationValues(d.preferences);el("notification-feedback").textContent="Notification preferences saved.";
+  }catch(err){if(v===notificationVersion)el("notification-feedback").textContent=err.message;}
+  finally{if(v===notificationVersion){el("notification-fields").disabled=false;el("notification-save").disabled=false;}}
+ };
  async function refresh(){
-  try{const account=(await api("/api/public/account/me")).account||null;render(account);await Promise.all([refreshDiscordStatus(account),refreshMinecraft(account),refreshApplication(account)]);}
+  try{const account=(await api("/api/public/account/me")).account||null;render(account);await Promise.all([refreshDiscordStatus(account),refreshMinecraft(account),refreshApplication(account),refreshNotifications(account)]);}
   catch(err){state("settings-unavailable");el("settings-error").textContent=err.message==="Failed to fetch"?"Could not reach the account service. Your settings have not been changed.":err.message;}
  }
  el("settings-retry").onclick=refresh;
@@ -194,7 +224,7 @@ import Footer from "../components/Footer.astro";
   el("email-feedback").textContent="";
   try{
    await api("/api/public/account/email",{email:el("new-email").value,currentPassword:el("email-password").value});
-   form.reset();render((await api("/api/public/account/me")).account);
+   form.reset();const account=(await api("/api/public/account/me")).account;render(account);await refreshNotifications(account);
    el("email-feedback").textContent="Email added. Use it for future sign-ins.";
   }catch(err){el("email-feedback").textContent=err.message;}
   finally{btn.disabled=false;}
