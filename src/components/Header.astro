@@ -106,6 +106,55 @@ const isActive = (href: string) => currentPath === href || (["/factions","/bibli
  .site-header .mobile-menu{display:none}
 }
 @media(prefers-reduced-motion:reduce){.nav-group-chevron{transition:none}}
+
+/* Larger, Roman-inspired navigation controls; keep the existing disclosure markup. */
+.site-header .nav-links{gap:10px}
+.site-header .nav-links > a,.site-header .nav-group-trigger{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  padding:9px 12px;font-size:16px;line-height:1.35;font-weight:600;
+  white-space:nowrap;border-radius:4px;
+}
+.site-header .nav-group-trigger,.site-header .nav-links > a:not(.nav-support):not(.nav-apply){
+  border:1px solid #967043;background:#35231b;color:#f3dfbd;
+}
+.site-header .nav-group-trigger:hover,.site-header .nav-group-trigger.active,
+.site-header .nav-group[open] > .nav-group-trigger,
+.site-header .nav-links > a:not(.nav-support):not(.nav-apply):hover,
+.site-header .nav-links > a:not(.nav-support):not(.nav-apply).active{
+  background:#553522;border-color:#d3a45c;color:#fff0ce;
+}
+.site-header .nav-links > .nav-support{padding:9px 11px}
+.site-header .nav-links > .nav-apply,.site-header .mobile-menu-list > .nav-apply{
+  background:#7b2630;color:#fff1dc;border:1px solid #d3a45c;
+  font-weight:700;border-radius:4px;box-shadow:inset 0 1px 0 #f4d48b33;
+}
+.site-header .nav-links > .nav-apply:hover,.site-header .mobile-menu-list > .nav-apply:hover,
+.site-header .mobile-menu-list > .nav-apply[aria-current="page"]{background:#9e343d;color:#fff1dc}
+.site-header .nav-group-panel a{font-size:16px;line-height:1.4;min-height:44px}
+.site-header .nav-links > a:focus-visible,.site-header .mobile-menu summary:focus-visible,
+.site-header .mobile-menu-list a:focus-visible{outline:2px solid #f4d48b;outline-offset:2px}
+.site-header .mobile-menu > summary{font-size:14px;line-height:1.3}
+.site-header .mobile-menu-list a,.site-header .mobile-menu-list .mobile-nav-group > summary{
+  font-size:16px;line-height:1.4;min-height:44px;
+}
+.site-header .mobile-menu-list .mobile-nav-group > summary,
+.site-header .mobile-menu-list > a:not(.nav-support):not(.nav-apply){
+  border:1px solid #967043;background:#35231b;border-radius:4px;margin:3px 0;
+}
+.site-header .mobile-menu-list > a:not(.nav-support):not(.nav-apply):hover,
+.site-header .mobile-menu-list > a:not(.nav-support):not(.nav-apply)[aria-current="page"],
+.site-header .mobile-menu-list .mobile-nav-group[open] > summary{
+  background:#553522;color:#fff0ce;
+}
+/* Preserve room for logo, music and account controls at intermediate widths. */
+@media(min-width:1281px) and (max-width:1450px){
+  .site-header .nav-links{gap:7px}
+  .site-header .nav-links > a,.site-header .nav-group-trigger{padding-inline:9px}
+}
+@media(max-width:1280px){
+  .site-header .nav-links{display:none}
+  .site-header .mobile-menu{display:block}
+}
 </style>
 <script is:inline>
 (function(){
