@@ -35,6 +35,7 @@ input{width:100%;min-width:0}button{cursor:pointer}button:hover:not(:disabled){b
 
 .dossier{display:grid;gap:12px;min-width:0}.dossier-banner{display:flex;align-items:center;gap:15px;padding:20px;border:1px solid #b78a50;border-radius:9px;background:radial-gradient(ellipse at 0% 0%,#79452b,transparent 75%),#38211a}.dossier-banner h3{font:700 clamp(1.5rem,3vw,2.1rem) Georgia,serif;margin:3px 0 8px;color:#ffe7bb;overflow-wrap:anywhere}.dossier-banner small{font-size:10px;letter-spacing:.12em;color:#d9b786}.dossier-seal{display:grid;place-items:center;flex:0 0 62px;height:62px;border:2px solid #d7af6a;border-radius:50%;background:#38251b;font-size:28px}.dossier-grid,.dossier-skills,.dossier-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dossier-tile{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:15px;border:1px solid #8e6942;border-radius:8px;background:linear-gradient(145deg,#493125,#2c211b)}.dossier-tile small{font-size:11px;letter-spacing:.07em;color:#d6bd96}.dossier-tile strong{font:700 clamp(1.2rem,2.5vw,1.6rem) Georgia,serif;color:#ffe2a5;overflow-wrap:anywhere}.dossier-icon{font-size:20px;color:#e9bd78}.dossier-section{padding:15px;border:1px solid #8e6942;border-radius:8px;background:#251c17;min-width:0}.dossier-section h3{font:700 18px Georgia,serif;color:#f0d5a5;margin:0 0 12px}.dossier-skill{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:10px;border:1px solid #705036;border-radius:6px;background:#38291f;min-width:0}.dossier-skill strong{font-size:13px;overflow-wrap:anywhere}.dossier-skill b{grid-column:2;grid-row:1/3;font:700 22px Georgia,serif;color:#efc77e}.dossier-skill small,.dossier-facts small{color:var(--muted);font-size:12px}.dossier-facts div{min-width:0}.dossier-facts strong{display:block;overflow-wrap:anywhere}.dossier-section p{margin:12px 0 0;overflow-wrap:anywhere}.dossier-advanced{margin-top:20px;border-top:1px solid var(--stroke);padding-top:12px}.dossier-advanced summary{cursor:pointer;color:var(--gold);font-weight:700}.dossier-advanced .line{flex-wrap:wrap}.dossier-advanced summary:focus-visible{outline:2px solid var(--gold)}
 @media(max-width:480px){.dossier-grid,.dossier-skills,.dossier-facts{grid-template-columns:1fr}.dossier-banner{padding:12px}.dossier-seal{flex-basis:44px;height:44px;font-size:21px}}
+.website-account-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px}.website-account-entry{border:1px solid var(--stroke);padding:16px;border-radius:8px;min-width:0}.website-account-entry h3{margin:0 0 8px;overflow-wrap:anywhere}.website-account-entry dl{margin:8px 0 0;display:grid;grid-template-columns:minmax(85px,1fr) minmax(0,1.5fr);gap:8px;font-size:13px}.website-account-entry dt{opacity:.75}.website-account-entry dd{margin:0;overflow-wrap:anywhere}.website-account-entry .tag{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -45,7 +46,9 @@ input{width:100%;min-width:0}button{cursor:pointer}button:hover:not(:disabled){b
 <form id="login-form"><label for="staff-username">Staff username (leave blank for owner login)</label><input id="staff-username" type="text" maxlength="32" autocomplete="username" placeholder="Staff username or blank for Owner"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><p><button type="submit" class="primary">Sign in</button></p><p id="login-error" class="error" role="alert"></p></form>
 </section>
 <section id="app" class="hidden">
-<div class="staff-tabs" role="tablist" aria-label="Staff sections"><button type="button" id="tab-requests" role="tab" aria-selected="true" class="selected">Applications & requests <span id="pending-badge"></span></button><button type="button" id="tab-players" role="tab" aria-selected="false">Player directory</button><button type="button" id="tab-staff" role="tab" aria-selected="false" class="hidden">Manage Staff</button></div>
+<div class="staff-tabs" role="tablist" aria-label="Staff sections"><button type="button" id="tab-requests" role="tab" aria-selected="true" class="selected">Applications & requests <span id="pending-badge"></span></button><button type="button" id="tab-players" role="tab" aria-selected="false">Player directory</button><button type="button" id="tab-website-accounts" role="tab" aria-selected="false" class="hidden">Website Accounts</button><button type="button" id="tab-staff" role="tab" aria-selected="false" class="hidden">Manage Staff</button></div>
+<section id="website-accounts-view" class="hidden"><div class="topbar"><div><h1>Website Accounts</h1><p class="muted">Registered RomeCraft II website users, including those who have never joined Minecraft. Owner and Administrator access only.</p></div><button id="website-account-refresh" type="button">↻ Refresh accounts</button></div>
+<div class="card"><div class="between"><h2>Account directory</h2><span id="website-account-count" class="tag empty">—</span></div><div class="filters"><div class="filter"><label for="website-account-search">Search account, email or Discord identity</label><input id="website-account-search" maxlength="254" autocomplete="off" placeholder="Find a website account"></div><div class="filter"><label for="website-account-discord">Discord verification</label><select id="website-account-discord"><option value="">All accounts</option><option value="linked">Verified</option><option value="unlinked">Not connected</option></select></div></div><p class="muted fine" id="website-account-status" role="status" aria-live="polite"></p><div id="website-account-list" class="website-account-grid"></div><div class="pagination"><button type="button" id="website-account-prev">← Previous</button><span id="website-account-page">Page 1</span><button type="button" id="website-account-next">Next →</button></div><p class="muted fine">Private staff directory. Minecraft links are matched using verified Discord identities, not matching usernames. Account credentials and session data are never displayed.</p></div></section>
 <section id="staff-view" class="hidden"><div class="topbar"><div><h1>Staff accounts</h1><p class="muted">Owner-only tools. Create staff access with individual passwords and assign each account a role.</p></div><button id="reload-staff" type="button">↻ Refresh accounts</button></div>
 <div class="workspace"><aside class="card"><h2>Create staff account</h2>
 <form id="create-staff-form" class="staff-form">
@@ -112,6 +115,7 @@ async function show(identity){
  currentRole=identity.role||"owner";
  E("tab-staff").classList.toggle("hidden",!currentPermissions.manageStaff);
  E("tab-players").classList.toggle("hidden",!currentPermissions.viewPlayers);
+ E("tab-website-accounts").classList.toggle("hidden",!currentPermissions.viewWebsiteAccounts);
  E("custos-import").classList.toggle("hidden",currentRole!=="owner"||!currentPermissions.configureWebsiteOwner);
  if(!currentPermissions.reviewAll){E("request-type").value="support";E("request-type").disabled=true;}
  E("login").classList.add("hidden");
@@ -344,7 +348,8 @@ let requestPage=1,requestLastPage=1,selectedRequest=0,requestCounter=0;
 function toggleSection(which){
  if(which==="staff"&&!currentPermissions.manageStaff)return;
  if(which==="players"&&!currentPermissions.viewPlayers)return;
- for(const [key,view] of [["requests","requests-view"],["players","players-view"],["staff","staff-view"]]){
+ if(which==="website-accounts"&&!currentPermissions.viewWebsiteAccounts)return;
+ for(const [key,view] of [["requests","requests-view"],["players","players-view"],["website-accounts","website-accounts-view"],["staff","staff-view"]]){
   const active=which===key;
   E(view).classList.toggle("hidden",!active);
   const tab=E("tab-"+key);
@@ -354,10 +359,41 @@ function toggleSection(which){
  if(which==="staff")staffList();
  else if(which==="requests")requestList();
  else if(which==="players")list();
+ else if(which==="website-accounts")websiteAccountList();
 }
 E("tab-requests").onclick=()=>toggleSection("requests");
 E("tab-players").onclick=()=>toggleSection("players");
 E("tab-staff").onclick=()=>toggleSection("staff");
+E("tab-website-accounts").onclick=()=>toggleSection("website-accounts");
+let webAccountPage=1,webAccountLastPage=1,webAccountVersion=0,webAccountTimer;
+async function websiteAccountList(){
+ if(!currentPermissions?.viewWebsiteAccounts)return;
+ const version=++webAccountVersion,status=E("website-account-status"),list=E("website-account-list");
+ list.replaceChildren();status.textContent="Loading accounts…";E("website-account-prev").disabled=true;E("website-account-next").disabled=true;
+ const params=new URLSearchParams({search:E("website-account-search").value.trim(),discord:E("website-account-discord").value,page:String(webAccountPage)});
+ try{
+  const data=await api("/api/admin/website-accounts?"+params);
+  if(version!==webAccountVersion)return;
+  const total=Number(data.total)||0;webAccountLastPage=Math.max(1,Math.ceil(total/data.limit));
+  if(webAccountPage>webAccountLastPage){webAccountPage=webAccountLastPage;return websiteAccountList();}
+  E("website-account-count").textContent=total+" accounts";
+  E("website-account-page").textContent="Page "+webAccountPage+" of "+webAccountLastPage;
+  E("website-account-prev").disabled=webAccountPage<=1;E("website-account-next").disabled=webAccountPage>=webAccountLastPage;
+  status.textContent=total?"Showing "+((webAccountPage-1)*data.limit+1)+"–"+Math.min(webAccountPage*data.limit,total)+" of "+total+" accounts":"No website accounts match these filters.";
+  for(const account of data.accounts||[]){
+   const card=make("article",undefined,"website-account-entry"),details=make("dl");
+   card.append(make("h3",account.username),pill(account.discord_user_id?"Discord verified":"Discord not connected"));
+   const fields=[["Account ID",String(account.id)],["Email",account.email||"Not added"],["Discord",account.discord_username||"Not connected"],["Discord ID",account.discord_user_id||"—"],["Registered",dateText(account.created_at)],["Verified Discord",dateText(account.discord_verified_at)],["Whitelist",account.application_status||"No application"],["Minecraft",Number(account.minecraft_matches)>1?"Ambiguous link — review required":account.minecraft_username||"Not synced"]];
+   for(const [label,value] of fields)details.append(make("dt",label),make("dd",value));
+   card.append(details);list.append(card);
+  }
+ }catch(err){if(version===webAccountVersion){status.textContent=err.message;E("website-account-count").textContent="—";}}
+}
+E("website-account-refresh").onclick=()=>websiteAccountList();
+E("website-account-search").oninput=()=>{clearTimeout(webAccountTimer);webAccountPage=1;++webAccountVersion;webAccountTimer=setTimeout(websiteAccountList,250);};
+E("website-account-discord").onchange=()=>{webAccountPage=1;websiteAccountList();};
+E("website-account-prev").onclick=()=>{if(webAccountPage>1){webAccountPage--;websiteAccountList();}};
+E("website-account-next").onclick=()=>{if(webAccountPage<webAccountLastPage){webAccountPage++;websiteAccountList();}};
 async function requestList(){
  const version=++requestCounter;
  E("request-message").textContent="Loading requests...";
