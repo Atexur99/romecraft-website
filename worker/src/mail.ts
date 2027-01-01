@@ -6,9 +6,9 @@ export interface MailEnv {
 }
 export const mailFrom=(e:MailEnv)=>e.EMAIL_FROM?.trim()||e.PASSWORD_RESET_FROM?.trim();
 export const mailReady=(e:MailEnv)=>!!e.RESEND_API_KEY?.trim()&&!!mailFrom(e);
-export async function sendMail(e:MailEnv,message:{to:string;subject:string;text:string;html:string}):Promise<Response>{
+export async function sendMail(e:MailEnv,message:{to:string;subject:string;text:string;html:string},idempotencyKey?:string):Promise<Response>{
  if(!mailReady(e))throw new Error("Transactional mail is not configured");
- return fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+e.RESEND_API_KEY?.trim(),"Content-Type":"application/json"},body:JSON.stringify({from:mailFrom(e),to:[message.to],subject:message.subject,text:message.text,html:message.html}),signal:AbortSignal.timeout(10000)});
+ return fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+e.RESEND_API_KEY?.trim(),"Content-Type":"application/json",...(idempotencyKey?{"Idempotency-Key":idempotencyKey}:{})},body:JSON.stringify({from:mailFrom(e),to:[message.to],subject:message.subject,text:message.text,html:message.html}),signal:AbortSignal.timeout(10000)});
 }
 export function passwordResetMail(email:string,token:string){
  if(!/^[a-f0-9]{64}$/.test(token))throw new Error("Invalid reset token");
