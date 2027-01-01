@@ -4,6 +4,8 @@ CREATE TABLE IF NOT EXISTS website_notification_preferences (
  return_invites INTEGER NOT NULL DEFAULT 0 CHECK(return_invites IN (0,1)),
  weekly_reports INTEGER NOT NULL DEFAULT 0 CHECK(weekly_reports IN (0,1)),
  major_announcements INTEGER NOT NULL DEFAULT 0 CHECK(major_announcements IN (0,1)),
+ faction_updates INTEGER NOT NULL DEFAULT 0 CHECK(faction_updates IN (0,1)),
+ emporium_patronage INTEGER NOT NULL DEFAULT 0 CHECK(emporium_patronage IN (0,1)),
  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE TABLE IF NOT EXISTS website_notification_outbox (
