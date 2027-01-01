@@ -24,6 +24,7 @@ async function admin(r:Request,e:Env){const t=getCookie(r);if(!t)return false;re
 type Role="owner"|"admin"|"moderator"|"helper";
 type Staff={role:Role;username:string;id:number|null};
 const canPlayers=(role:Role)=>role!=="helper";
+const canViewWebsiteAccounts=(role:Role)=>role==="owner"||role==="admin";
 const canEditPlayers=(role:Role)=>role==="owner"||role==="admin";
 const canReview=(role:Role,type:string)=>role!=="helper"||type==="support";
 async function staffIdentity(r:Request,e:Env):Promise<Staff|null>{
@@ -347,7 +348,7 @@ function authRoute(r:Request,e:Env,path:string,method:string){
  }
  const actor=await staffIdentity(r,e);
  if(!actor)return error("Unauthorized",401);
- if(path==="/api/admin/me"&&method==="GET")return success({authenticated:true,role:actor.role,username:actor.username,permissions:{manageStaff:actor.role==="owner",configureWebsiteOwner:actor.role==="owner"&&actor.id===null,viewPlayers:canPlayers(actor.role),viewCustos:["owner","admin","moderator"].includes(actor.role),editPlayers:canEditPlayers(actor.role),reviewAll:actor.role!=="helper"}});
+ if(path==="/api/admin/me"&&method==="GET")return success({authenticated:true,role:actor.role,username:actor.username,permissions:{manageStaff:actor.role==="owner",configureWebsiteOwner:actor.role==="owner"&&actor.id===null,viewPlayers:canPlayers(actor.role),viewWebsiteAccounts:canViewWebsiteAccounts(actor.role),viewCustos:["owner","admin","moderator"].includes(actor.role),editPlayers:canEditPlayers(actor.role),reviewAll:actor.role!=="helper"}});
  if(path==="/api/admin/custos/import"){
   if(actor.role!=="owner"||actor.id!==null)return error("Owner access required",403);
   if(method!=="POST")return error("Method not allowed",405);
@@ -363,6 +364,29 @@ function authRoute(r:Request,e:Env,path:string,method:string){
  }
  if(path==="/api/admin/staff"||path.startsWith("/api/admin/staff/"))return await staffAccountsRoute(r,e,path,method,actor);
  if(path.startsWith("/api/admin/requests")||path==="/api/admin/request-counts")return await staffRequestsRoute(r,e,path,method,actor);
+ if(path==="/api/admin/website-accounts"){
+  if(!canViewWebsiteAccounts(actor.role))return error("Website account access not permitted",403);
+  if(method!=="GET")return error("Website account directory is read-only",405);
+  const params=new URL(r.url).searchParams;
+  const q=(params.get("search")||"").trim().slice(0,254);
+  const filter=params.get("discord")||"";
+  const page=Math.min(9999,Math.max(1,Number.parseInt(params.get("page")||"1",10)||1)),limit=50;
+  const where=["(instr(lower(a.username),lower(?))>0 OR instr(lower(coalesce(a.email,'')),lower(?))>0 OR instr(lower(coalesce(a.discord_username,'')),lower(?))>0 OR instr(coalesce(a.discord_user_id,''),?)>0 OR cast(a.id as text)=?)"];
+  if(filter==="linked")where.push("a.discord_user_id IS NOT NULL");
+  else if(filter==="unlinked")where.push("a.discord_user_id IS NULL");
+  const from=" FROM website_accounts a WHERE "+where.join(" AND ");
+  try{
+   const count=await e.PLAYER_DB.prepare("SELECT COUNT(*) AS total"+from).bind(q,q,q,q,q).first<{total:number}>();
+   // Explicit allowlist: never select password hashes, salts, sessions or recovery tokens.
+   const rows=await e.PLAYER_DB.prepare("SELECT a.id,a.username,a.email,a.discord_username,a.discord_user_id,a.discord_verified_at,a.created_at,a.updated_at,"+
+    "(SELECT s.status FROM staff_requests s WHERE s.request_type='whitelist' AND (s.website_account_id=a.id OR (s.website_account_id IS NULL AND a.discord_user_id IS NOT NULL AND s.discord_user_id=a.discord_user_id)) ORDER BY CASE WHEN s.status <> 'denied' THEN 0 ELSE 1 END,s.id DESC LIMIT 1) AS application_status,"+
+    "(SELECT COUNT(*) FROM player_fields f JOIN players p ON p.uuid=f.uuid WHERE f.field_key='integration.discord' AND CASE WHEN json_valid(f.value_json) THEN json_extract(f.value_json,'$.id') END=a.discord_user_id) AS minecraft_matches,"+
+    "(SELECT p.username FROM player_fields f JOIN players p ON p.uuid=f.uuid WHERE f.field_key='integration.discord' AND CASE WHEN json_valid(f.value_json) THEN json_extract(f.value_json,'$.id') END=a.discord_user_id LIMIT 1) AS minecraft_username"+
+    from+" ORDER BY a.created_at DESC,a.id DESC LIMIT ? OFFSET ?").bind(q,q,q,q,q,limit,(page-1)*limit).all();
+   const accounts=(rows.results||[]).map(row=>({...row,minecraft_username:Number(row.minecraft_matches)===1?row.minecraft_username:null}));
+   return success({accounts,total:count?.total||0,page,limit});
+  }catch{return error("Website account directory unavailable. Confirm the account and whitelist migrations are installed.",503);}
+ }
  if(!canPlayers(actor.role))return error("Player access not permitted",403);
  if(method!=="GET"&&!canEditPlayers(actor.role))return error("Player editing requires administrator role",403);
  const custosMatch=path.match(/^\/api\/admin\/players\/([a-f0-9-]+)\/custos$/i);
