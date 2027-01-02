@@ -1,0 +1,82 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+const store="https://romeisthelight.com/";
+---
+<!doctype html>
+<html lang="en">
+<head><BaseHead title="Patron Benefits | RomeCraft II" description="Explore the exclusive benefits available to RomeCraft II patrons."/></head>
+<body><Header/><main class="benefits-page">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/settings">My account</a> / <span aria-current="page">Patron Benefits</span></nav>
+<section class="benefits-hero">
+ <span class="eyebrow">PATRONAGE · MEMBER PRIVILEGES</span>
+ <h1>Patron Benefits</h1>
+ <p>Discover exclusive offers and rewards made possible by our community and its partners.</p>
+ <a class="button secondary" href="/settings">← Account Settings</a>
+</section>
+<section class="membership-panel" aria-labelledby="membership-title">
+ <div><span class="eyebrow">YOUR MEMBERSHIP</span><h2 id="membership-title">Patreon membership</h2><p id="membership-status" role="status" aria-live="polite">Checking your account…</p></div>
+ <div class="membership-actions"><a id="membership-action" class="button secondary" href="/settings">Manage Patreon connection ↗</a><a id="membership-join" class="button primary" href="/patronage" hidden>Become a Patron</a></div>
+</section>
+<section class="offers" aria-labelledby="offers-heading">
+ <span class="eyebrow">PARTNER OFFERS</span><h2 id="offers-heading">Beyond our world</h2>
+ <article class="partner-card">
+  <div class="partner-brand" aria-hidden="true"><span class="partner-mark">❦</span><span class="partner-wordmark">ROME IS<br/>THE LIGHT</span><span class="partner-caption">PARTNER OFFER</span></div>
+  <div class="partner-content"><span class="eyebrow">ROME IS THE LIGHT</span><h3>20% off merchandise</h3><p>Explore Roman-inspired apparel and merchandise from our community partner. This benefit is being prepared for eligible paid RomeCraft II patrons.</p>
+   <p class="offer-terms">Offer availability and usage are subject to the partner's confirmed terms. Codes are assigned individually when redemption is available.</p>
+   <div class="offer-actions"><a class="button secondary" href={store} target="_blank" rel="noopener noreferrer">Explore the store ↗</a><button id="claim-benefit" type="button" class="button primary" disabled>Coming soon</button></div>
+   <p id="claim-status" role="status" aria-live="polite" class="claim-status"></p>
+   <div id="code-panel" class="code-panel" hidden><span class="eyebrow">YOUR PERSONAL DISCOUNT CODE</span><strong id="benefit-code"></strong><button id="copy-benefit" type="button" class="button secondary">Copy code</button><small>Keep this code private. Use it at the partner's checkout according to the offer terms.</small></div>
+  </div>
+ </article>
+</section>
+<section class="benefits-note"><h2>Built for our community</h2><p>We intend to expand this collection as new benefits and partnerships become available. Your Patreon connection is optional, and your membership details are kept private. Partner offers are separate from permanent benefactor recognition.</p><a href="/patronage">Learn about Patronage ↗</a></section>
+</main><Footer/></body></html>
+<style>
+.benefits-page{max-width:1120px;margin:auto;padding:24px 24px 56px;color:#f4e7d1}.benefits-page h1,.benefits-page h2,.benefits-page h3{font-family:Georgia,serif;letter-spacing:-.02em;text-transform:none;color:#f5dfb6;font-weight:400}.benefits-page h1{font-size:clamp(2.4rem,6vw,4rem);margin:12px 0}.benefits-page h2{font-size:clamp(1.4rem,3vw,2rem);margin:6px 0 12px}.benefits-page h3{font-size:clamp(1.8rem,4vw,2.7rem);margin:8px 0 14px}.benefits-page p{color:#d5c4ac;line-height:1.65;margin:0 0 16px}.benefits-page a{color:inherit}.crumbs{font-size:13px;color:#cbb18b;margin:0 0 18px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;color:#d9b779}.benefits-hero{border:1px solid #9b7548;padding:clamp(24px,5vw,55px);background:radial-gradient(ellipse at top left,#69412b,#2c1d17 65%);box-shadow:inset 0 0 0 4px #291b15}.benefits-hero p{max-width:650px}.membership-panel{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:24px 0 34px;border:1px solid #876b48;padding:22px;background:#2d221b}.membership-panel p{margin:0}.membership-actions,.offer-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.offers{margin:30px 0}.partner-card{display:grid;grid-template-columns:minmax(180px,.65fr) minmax(0,1.35fr);border:1px solid #a98757;background:linear-gradient(145deg,#38271e,#211814);overflow:hidden}.partner-brand{min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;background:radial-gradient(ellipse at center,#5e3929,#261b17 80%);border-right:1px solid #8e6d46;color:#e5c38b}.partner-mark{font:48px Georgia,serif}.partner-wordmark{font:700 clamp(1.6rem,4vw,2.6rem)/1.08 Georgia,serif;letter-spacing:.08em}.partner-caption{font-size:10px;letter-spacing:.16em;margin-top:15px;color:#c7ab80}.partner-content{padding:clamp(22px,4vw,38px);min-width:0}.offer-terms,.claim-status{font-size:13px}.claim-status{margin-top:13px!important}.claim-status:empty{display:none}.code-panel{display:grid;gap:12px;justify-items:start;border:1px solid #a98757;background:#231a15;padding:18px;margin-top:16px}.code-panel strong{font:700 1.35rem Georgia,serif;letter-spacing:.06em;color:#ffe1a2;overflow-wrap:anywhere;max-width:100%}.code-panel small{color:#d1bda2}.benefits-note{border-top:1px solid #876b48;padding:25px 0;margin-top:30px}.benefits-note p{max-width:730px}.benefits-note a{color:#e7c18a}.benefits-page [hidden]{display:none!important}.benefits-page button:disabled{opacity:.58;cursor:not-allowed}.benefits-page .button{white-space:normal}.benefits-page :is(button,a):focus-visible{outline:3px solid #e9c686;outline-offset:3px}@media(max-width:690px){.benefits-page{padding:16px 14px 36px}.membership-panel{align-items:flex-start;flex-direction:column}.partner-card{grid-template-columns:1fr}.partner-brand{min-height:180px;border-right:0;border-bottom:1px solid #8e6d46}}
+</style>
+<script is:inline>
+(function(){
+ const base="https://api.romecraft2.com",el=id=>document.getElementById(id);
+ const claim=el("claim-benefit"),panel=el("code-panel"),code=el("benefit-code"),feedback=el("claim-status"),membership=el("membership-status"),action=el("membership-action");
+ let version=0;
+ function clearCode(){panel.hidden=true;code.textContent="";feedback.textContent="";}
+ async function api(path,post=false){
+  const response=await fetch(base+path,{method:post?"POST":"GET",credentials:"include",cache:"no-store",headers:post?{"content-type":"application/json"}:{},body:post?"{}":undefined});
+  const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok){const err=new Error(data.error||"Account service unavailable");err.status=response.status;throw err;}return data;
+ }
+ function setClaim(label,disabled=true){claim.textContent=label;claim.disabled=disabled;}
+ async function refresh(){
+  const v=++version;clearCode();setClaim("Checking availability…");membership.textContent="Checking your account…";action.href="/settings";action.textContent="Manage Patreon connection ↗";el("membership-join").hidden=true;
+  try{
+   const d=await api("/api/public/patreon/me");if(v!==version)return;
+   if(!d.configured){membership.textContent="Patreon verification is not available yet.";setClaim("Coming soon");return;}
+   membership.textContent=d.paidVerified?"Paid membership verified"+(d.verifiedAt?" · last checked "+new Date(d.verifiedAt).toLocaleString():""):d.connected?"Connected · paid membership not verified":"Patreon account not connected";
+   el("membership-join").hidden=!!d.paidVerified;
+   const benefit=await api("/api/public/patreon/benefits");if(v!==version)return;
+   switch(benefit.status){
+    case "eligible":setClaim("Claim discount",false);break;
+    case "claimed":setClaim("View my code",false);break;
+    case "reverify":setClaim("Reverify to claim");feedback.textContent="Please reverify your paid membership in Account Settings before claiming.";break;
+    case "verify_membership":setClaim("Patreon verification required");break;
+    case "coming_soon":setClaim("Coming soon");break;
+    default:setClaim("Unavailable");break;
+   }
+  }catch(err){
+   if(v!==version)return;
+   if(err.status===401){membership.textContent="Sign in to check your eligibility.";action.href="/account";action.textContent="Log in or register ↗";setClaim("Sign in to claim");}
+   else{membership.textContent="Membership or benefit service unavailable.";setClaim("Currently unavailable");feedback.textContent="Please refresh the page to try again.";}
+  }
+ }
+ claim.onclick=async()=>{
+  if(claim.disabled)return;const v=++version;setClaim("Checking eligibility…");clearCode();
+  try{const d=await api("/api/public/patreon/benefits/claim",true);if(v!==version)return;if(typeof d.code!=="string"||!d.code)throw Error("Code unavailable");code.textContent=d.code;panel.hidden=false;setClaim("View my code",false);}
+  catch(err){if(v!==version)return;setClaim("Retry claim",false);feedback.textContent=err.message;}
+ };
+ el("copy-benefit").onclick=async()=>{try{await navigator.clipboard.writeText(code.textContent);feedback.textContent="Discount code copied.";}catch{feedback.textContent="Copy the displayed code manually.";}};
+ window.addEventListener("romecraft:account-changed",refresh);
+ window.addEventListener("pageshow",e=>{if(e.persisted)refresh();});
+ refresh();
+})();
+</script>
