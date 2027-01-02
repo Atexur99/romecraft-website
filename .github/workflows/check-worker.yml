@@ -25,6 +25,8 @@ jobs:
           cache-dependency-path: worker/package-lock.json
       - name: Install API dependencies
         run: cd worker && npm ci
+      - name: Test Treasury schema invariants
+        run: python3 worker/tests/test_treasury.py
       - name: Typecheck player-data Worker
         run: cd worker && npm run typecheck
       - name: Validate API Worker deployment

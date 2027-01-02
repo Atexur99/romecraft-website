@@ -1,3 +1,4 @@
+import {treasuryRoute,publicSponsorships} from "./treasury";
 import {patreonPublicRoute,syncPatreonMemberships} from "./patreon";
 import {drainNotifications} from "./notifications";
 import {playerCustos,importCustos} from "./custos";
@@ -23,17 +24,17 @@ function token(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=
 async function admin(r:Request,e:Env){const t=getCookie(r);if(!t)return false;return !!await e.PLAYER_DB.prepare("SELECT token_hash FROM admin_sessions WHERE token_hash=? AND expires_at>?").bind(await hash(t),now()).first()}
 
 type Role="owner"|"admin"|"moderator"|"helper";
-type Staff={role:Role;username:string;id:number|null};
+type Staff={role:Role;username:string;id:number|null;treasury:boolean;operations:boolean;department:string;position:string};
 const canPlayers=(role:Role)=>role!=="helper";
 const canViewWebsiteAccounts=(role:Role)=>role==="owner"||role==="admin";
 const canEditPlayers=(role:Role)=>role==="owner"||role==="admin";
 const canReview=(role:Role,type:string)=>role!=="helper"||type==="support";
 async function staffIdentity(r:Request,e:Env):Promise<Staff|null>{
- if(await admin(r,e))return {username:"Owner",role:"owner",id:null};
+ if(await admin(r,e))return {username:"Owner",role:"owner",id:null,treasury:true,operations:true,department:"Executive Administration",position:"Owner"};
  const t=getCookie(r);if(!t)return null;
  try{
-  const row=await e.PLAYER_DB.prepare("SELECT a.id,a.username,a.role FROM staff_sessions s JOIN staff_accounts a ON a.id=s.staff_id WHERE s.token_hash=? AND s.expires_at>? AND a.active=1").bind(await hash(t),now()).first<{id:number,username:string,role:Role}>();
-  return row?{id:row.id,username:row.username,role:row.role}:null;
+  const row=await e.PLAYER_DB.prepare("SELECT a.id,a.username,a.role,a.treasury_access,a.operations_access,a.department,a.position FROM staff_sessions s JOIN staff_accounts a ON a.id=s.staff_id WHERE s.token_hash=? AND s.expires_at>? AND a.active=1").bind(await hash(t),now()).first<{id:number,username:string,role:Role,treasury_access:number,operations_access:number,department:string,position:string}>();
+  return row?{id:row.id,username:row.username,role:row.role,treasury:row.treasury_access===1,operations:row.operations_access===1,department:row.department,position:row.position}:null;
  }catch{return null}
 }
 // Cloudflare hosted Workers WebCrypto PBKDF2 is capped at 100,000 iterations.
@@ -44,10 +45,18 @@ async function derivePassword(password:string,salt:string,iterations:number=pwIt
  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
  return hex(new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:unhex(salt),iterations,hash:"SHA-256"},key,256)));
 }
+function staffProfile(d:any,prior?:{department:string;position:string;treasury_access:number;operations_access:number}){
+ const department=d?.department===undefined?(prior?.department||""):d.department;
+ const position=d?.position===undefined?(prior?.position||""):d.position;
+ const treasury=d?.treasury===undefined?(prior?.treasury_access===1):d.treasury;
+ const operations=d?.operations===undefined?(prior?prior.operations_access===1:true):d.operations;
+ if(typeof department!=="string"||department.length>80||typeof position!=="string"||position.length>80||typeof treasury!=="boolean"||typeof operations!=="boolean"||(!treasury&&!operations))return null;
+ return {department:department.trim(),position:position.trim(),treasury:treasury?1:0,operations:operations?1:0};
+}
 async function staffAccountsRoute(r:Request,e:Env,path:string,method:string,actor:Staff):Promise<Response>{
  if(actor.role!=="owner")return error("Only the owner can manage staff accounts",403);
  if(path==="/api/admin/staff"&&method==="GET"){
-  const rows=await e.PLAYER_DB.prepare("SELECT id,username,role,active,created_at,updated_at FROM staff_accounts ORDER BY username COLLATE NOCASE").all();
+  const rows=await e.PLAYER_DB.prepare("SELECT id,username,role,active,department,position,treasury_access,operations_access,created_at,updated_at FROM staff_accounts ORDER BY username COLLATE NOCASE").all();
   return success({staff:rows.results||[]});
  }
  if(path==="/api/admin/staff"&&method==="POST"){
@@ -55,33 +64,40 @@ async function staffAccountsRoute(r:Request,e:Env,path:string,method:string,acto
   if(!/^[A-Za-z0-9_.-]{3,32}$/.test(username))return error("Invalid staff username");
   if(!password||password.length<14)return error("Staff password must have at least 14 characters");
   if(!["admin","moderator","helper"].includes(role))return error("Invalid role");
+   const profile=staffProfile(d);if(!profile)return error("Invalid department or access settings");
   const salt=hex(crypto.getRandomValues(new Uint8Array(16))),digest=await derivePassword(password,salt);
   try{
-   const result=await e.PLAYER_DB.prepare("INSERT INTO staff_accounts(username,password_hash,salt,iterations,role) VALUES(?,?,?,?,?)").bind(username,digest,salt,pwIterations,role).run();
-   await e.PLAYER_DB.prepare("INSERT INTO staff_account_audit(actor,action,target_id,details) VALUES(?,?,?,?)").bind(actor.username,"staff.create",result.meta.last_row_id,JSON.stringify({username,role})).run();
+   await e.PLAYER_DB.batch([
+     e.PLAYER_DB.prepare("INSERT INTO staff_accounts(username,password_hash,salt,iterations,role,department,position,treasury_access,operations_access) VALUES(?,?,?,?,?,?,?,?,?)").bind(username,digest,salt,pwIterations,profile.operations?role:"helper",profile.department,profile.position,profile.treasury,profile.operations),
+     e.PLAYER_DB.prepare("INSERT INTO staff_account_audit(actor,action,target_id,details) SELECT ?,?,id,? FROM staff_accounts WHERE username=? COLLATE NOCASE").bind(actor.username,"staff.create",JSON.stringify({username,role:profile.operations?role:"helper",...profile}),username)
+    ]);
    return success({created:true});
   }catch{return error("Username already in use or accounts not initialized",409)}
  }
  const match=path.match(/^\/api\/admin\/staff\/(\d+)$/);
  if(!match||method!=="PATCH")return error("Not found",404);
  const id=Number(match[1]);
- const prior=await e.PLAYER_DB.prepare("SELECT id,username,role,active FROM staff_accounts WHERE id=?").bind(id).first<{id:number,username:string,role:string,active:number}>();
+ const prior=await e.PLAYER_DB.prepare("SELECT id,username,role,active,department,position,treasury_access,operations_access FROM staff_accounts WHERE id=?").bind(id).first<{id:number,username:string,role:string,active:number,department:string,position:string,treasury_access:number,operations_access:number}>();
  if(!prior)return error("Staff member not found",404);
  const d=await parse(r);
  if(!d)return error("Invalid request");
  const role=d.role===undefined?prior.role:d.role;
  const active=d.active===undefined?prior.active:(d.active===true?1:d.active===false?0:-1);
  if(!["admin","moderator","helper"].includes(role)||active<0)return error("Invalid role or status");
+ const profile=staffProfile(d,prior);if(!profile)return error("Invalid department or access settings");
+ const effectiveRole=profile.operations?role:"helper";
+ const writes:D1PreparedStatement[]=[];
  if(d.password!==undefined){
   const password=asString(d.password,256);
   if(!password||password.length<14)return error("Password must have at least 14 characters");
   const salt=hex(crypto.getRandomValues(new Uint8Array(16))),digest=await derivePassword(password,salt);
-  await e.PLAYER_DB.prepare("UPDATE staff_accounts SET role=?,active=?,password_hash=?,salt=?,iterations=?,updated_at=? WHERE id=?").bind(role,active,digest,salt,pwIterations,now(),id).run();
+  writes.push(e.PLAYER_DB.prepare("UPDATE staff_accounts SET role=?,active=?,password_hash=?,salt=?,iterations=?,department=?,position=?,treasury_access=?,operations_access=?,updated_at=? WHERE id=?").bind(effectiveRole,active,digest,salt,pwIterations,profile.department,profile.position,profile.treasury,profile.operations,now(),id));
  }else{
-  await e.PLAYER_DB.prepare("UPDATE staff_accounts SET role=?,active=?,updated_at=? WHERE id=?").bind(role,active,now(),id).run();
+  writes.push(e.PLAYER_DB.prepare("UPDATE staff_accounts SET role=?,active=?,department=?,position=?,treasury_access=?,operations_access=?,updated_at=? WHERE id=?").bind(effectiveRole,active,profile.department,profile.position,profile.treasury,profile.operations,now(),id));
  }
- if(active!==prior.active||role!==prior.role||d.password!==undefined)await e.PLAYER_DB.prepare("DELETE FROM staff_sessions WHERE staff_id=?").bind(id).run();
- await e.PLAYER_DB.prepare("INSERT INTO staff_account_audit(actor,action,target_id,details) VALUES(?,?,?,?)").bind(actor.username,"staff.update",id,JSON.stringify({role,active,passwordReset:d.password!==undefined})).run();
+ writes.push(e.PLAYER_DB.prepare("DELETE FROM staff_sessions WHERE staff_id=?").bind(id));
+ writes.push(e.PLAYER_DB.prepare("INSERT INTO staff_account_audit(actor,action,target_id,details) VALUES(?,?,?,?)").bind(actor.username,"staff.update",id,JSON.stringify({role:effectiveRole,active,...profile,passwordReset:d.password!==undefined,previous:{role:prior.role,active:prior.active,department:prior.department,position:prior.position,treasury:prior.treasury_access,operations:prior.operations_access}})));
+ await e.PLAYER_DB.batch(writes);
  return success({updated:true});
 }
 
@@ -349,7 +365,12 @@ function authRoute(r:Request,e:Env,path:string,method:string){
  }
  const actor=await staffIdentity(r,e);
  if(!actor)return error("Unauthorized",401);
- if(path==="/api/admin/me"&&method==="GET")return success({authenticated:true,role:actor.role,username:actor.username,permissions:{manageStaff:actor.role==="owner",configureWebsiteOwner:actor.role==="owner"&&actor.id===null,viewPlayers:canPlayers(actor.role),viewWebsiteAccounts:canViewWebsiteAccounts(actor.role),viewCustos:["owner","admin","moderator"].includes(actor.role),editPlayers:canEditPlayers(actor.role),reviewAll:actor.role!=="helper"}});
+ if(path==="/api/admin/me"&&method==="GET")return success({authenticated:true,role:actor.operations?actor.role:"finance",username:actor.username,department:actor.department,position:actor.position,permissions:{manageStaff:actor.role==="owner",configureWebsiteOwner:actor.role==="owner"&&actor.id===null,viewRequests:actor.operations,viewPlayers:actor.operations&&canPlayers(actor.role),viewWebsiteAccounts:actor.operations&&canViewWebsiteAccounts(actor.role),viewCustos:actor.operations&&["owner","admin","moderator"].includes(actor.role),editPlayers:actor.operations&&canEditPlayers(actor.role),reviewAll:actor.operations&&actor.role!=="helper",treasury:actor.treasury}});
+ if(path==="/api/admin/treasury"||path.startsWith("/api/admin/treasury/")){
+  if(!actor.treasury)return error("Treasury access required",403);
+  return await treasuryRoute(r,e.PLAYER_DB,path,method,actor);
+ }
+ if(!actor.operations)return error("Operations access required",403);
  if(path==="/api/admin/custos/import"){
   if(actor.role!=="owner"||actor.id!==null)return error("Owner access required",403);
   if(method!=="POST")return error("Method not allowed",405);
@@ -551,6 +572,7 @@ export default {async scheduled(_event:ScheduledController,env:Env,ctx:Execution
     return success({receivedAt:row.received_at,minecraft:row.minecraft,paper:row.paper,plugins:JSON.parse(row.plugins_json)});
    }
    if(path==="/api/health"&&method==="GET")return success({service:"minecraft-data-api"});
+   if(path==="/api/public/sponsorships"&&method==="GET")return withPublicCors(await publicSponsorships(env.PLAYER_DB),request);
    if(path.startsWith("/api/public/account/"))return withPublicCors(await accountRoute(request,env,path,method,ctx),request);
    if(path.startsWith("/api/public/patreon/"))return withPublicCors(await patreonPublicRoute(request,env,path,method),request);
    if(path.startsWith("/api/public/discord/"))return withPublicCors(await discordPublicRoute(request,env,path,method),request);
