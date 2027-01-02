@@ -46,7 +46,7 @@ input{width:100%;min-width:0}button{cursor:pointer}button:hover:not(:disabled){b
 <form id="login-form"><label for="staff-username">Staff username (leave blank for owner login)</label><input id="staff-username" type="text" maxlength="32" autocomplete="username" placeholder="Staff username or blank for Owner"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><p><button type="submit" class="primary">Sign in</button></p><p id="login-error" class="error" role="alert"></p></form>
 </section>
 <section id="app" class="hidden">
-<div class="staff-tabs" role="tablist" aria-label="Staff sections"><button type="button" id="tab-requests" role="tab" aria-selected="true" class="selected">Applications & requests <span id="pending-badge"></span></button><button type="button" id="tab-players" role="tab" aria-selected="false">Player directory</button><button type="button" id="tab-website-accounts" role="tab" aria-selected="false" class="hidden">Website Accounts</button><button type="button" id="tab-staff" role="tab" aria-selected="false" class="hidden">Manage Staff</button></div>
+<div class="staff-tabs" role="tablist" aria-label="Staff sections"><button type="button" id="tab-requests" role="tab" aria-selected="true" class="selected">Applications & requests <span id="pending-badge"></span></button><button type="button" id="tab-players" role="tab" aria-selected="false">Player directory</button><button type="button" id="tab-website-accounts" role="tab" aria-selected="false" class="hidden">Website Accounts</button><button type="button" id="tab-treasury" role="tab" aria-selected="false" class="hidden">Treasury</button><button type="button" id="tab-staff" role="tab" aria-selected="false" class="hidden">Manage Staff</button></div>
 <section id="website-accounts-view" class="hidden"><div class="topbar"><div><h1>Website Accounts</h1><p class="muted">Registered RomeCraft II website users, including those who have never joined Minecraft. Owner and Administrator access only.</p></div><button id="website-account-refresh" type="button">↻ Refresh accounts</button></div>
 <div class="card"><div class="between"><h2>Account directory</h2><span id="website-account-count" class="tag empty">—</span></div><div class="filters"><div class="filter"><label for="website-account-search">Search account, email or Discord identity</label><input id="website-account-search" maxlength="254" autocomplete="off" placeholder="Find a website account"></div><div class="filter"><label for="website-account-discord">Discord verification</label><select id="website-account-discord"><option value="">All accounts</option><option value="linked">Verified</option><option value="unlinked">Not connected</option></select></div></div><p class="muted fine" id="website-account-status" role="status" aria-live="polite"></p><div id="website-account-list" class="website-account-grid"></div><div class="pagination"><button type="button" id="website-account-prev">← Previous</button><span id="website-account-page">Page 1</span><button type="button" id="website-account-next">Next →</button></div><p class="muted fine">Private staff directory. Minecraft links are matched using verified Discord identities, not matching usernames. Account credentials and session data are never displayed.</p></div></section>
 <section id="staff-view" class="hidden"><div class="topbar"><div><h1>Staff accounts</h1><p class="muted">Owner-only tools. Create staff access with individual passwords and assign each account a role.</p></div><button id="reload-staff" type="button">↻ Refresh accounts</button></div>
@@ -55,10 +55,22 @@ input{width:100%;min-width:0}button{cursor:pointer}button:hover:not(:disabled){b
 <label for="new-staff-name">Staff username</label><input id="new-staff-name" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" autocomplete="off" placeholder="ModeratorName">
 <label for="new-staff-password">Temporary password (14+ characters)</label><input id="new-staff-password" type="password" required minlength="14" autocomplete="new-password">
 <label for="new-staff-role">Permission level</label><select id="new-staff-role"><option value="helper">Helper</option><option value="moderator">Moderator</option><option value="admin">Administrator</option></select>
-<p class="fine muted">Share the temporary password privately. The current owner account is controlled by the Cloudflare ADMIN_PASSWORD secret.</p>
+<label for="new-staff-department">Department</label><input id="new-staff-department" maxlength="80" placeholder="Treasury">
+<label for="new-staff-position">Position</label><input id="new-staff-position" maxlength="80" placeholder="Director of Finance">
+<label><input id="new-staff-operations" type="checkbox" checked> Operations access (role above)</label>
+<label><input id="new-staff-treasury" type="checkbox"> Treasury access</label>
+<p class="fine muted">For a Finance-only account, enable Treasury and uncheck Operations. Share the password privately. The current owner account is controlled by the Cloudflare ADMIN_PASSWORD secret.</p>
 <button class="primary" type="submit">Create staff login</button>
 <p id="staff-create-status" role="status" class="fine muted"></p></form></aside>
 <article class="card"><h2>Existing staff</h2><p id="staff-list-status" class="muted fine"></p><div id="staff-list"></div><p class="help fine">Disabling an account or changing its role ends existing sessions. No staff account can create another staff account or grant itself Owner access.</p></article></div></section>
+<section id="treasury-view" class="hidden"><div class="topbar"><div><h1>Treasury</h1><p class="muted">Private financial planning · USD · no payment processing</p></div><button id="treasury-refresh" type="button">↻ Refresh</button></div>
+<p id="treasury-message" role="status" class="muted"></p><div class="card"><h2>Overview</h2><p id="treasury-overview"></p><p class="fine muted">Invoices are unverified obligations, not payments. Available cash and fundraising receipts are not tracked in this release.</p></div>
+<div class="workspace"><aside class="card"><h2>Record an invoice</h2><form id="treasury-expense">
+<label>Vendor<input name="vendor" required maxlength="120"></label><label>Invoice reference<input name="reference" required maxlength="100"></label><label>Category<input name="category" required maxlength="80"></label><label>Description / private details<textarea name="description" required maxlength="1500"></textarea></label><label>Amount (USD)<input name="amount" type="number" min=".01" max="1000000" step=".01" required></label><label>Due date<input name="due_date" type="date" required></label><label>Period start<input name="period_start" type="date"></label><label>Period end<input name="period_end" type="date"></label><label><input type="checkbox" name="recurring_monthly"> Monthly recurring service</label><button class="primary">Record obligation</button></form></aside>
+<article class="card"><h2>Expense ledger</h2><div id="treasury-expenses"></div></article></div>
+<div class="workspace"><aside class="card"><h2>Create sponsorship draft</h2><form id="treasury-campaign">
+<label>Public title<input name="title" required maxlength="120"></label><label>Category<input name="category" required maxlength="80"></label><label>Public description<textarea name="description" required maxlength="2000"></textarea></label><label>Expected outcome<textarea name="outcome" required maxlength="1000"></textarea></label><label>Fundraising target (USD)<input name="amount" type="number" min=".01" max="1000000" step=".01" required></label><p class="fine muted">Target may include planning estimates. Do not put private invoice details into public text.</p><button class="primary">Create draft</button></form><h2>Allocate an expense</h2><form id="treasury-allocation"><label>Expense<select name="expense_id" id="treasury-expense-select" required></select></label><label>Draft campaign<select name="campaign_id" id="treasury-campaign-select" required></select></label><label>Amount (USD)<input name="amount" type="number" min=".01" max="1000000" step=".01" required></label><button class="primary">Allocate</button></form></aside>
+<article class="card"><h2>Sponsorship projects</h2><div id="treasury-campaigns"></div></article></div><div class="card"><h2>Recent audit activity</h2><div id="treasury-audit"></div></div></section>
 <section id="requests-view"><div class="topbar"><div><h1>Staff inbox</h1><p class="muted">Review whitelist submissions, ban appeals and support requests. Decisions are recorded here; server enforcement remains manual.</p></div><button type="button" id="refresh-requests">↻ Refresh inbox</button></div><div class="workspace"><aside class="card"><div class="between"><h2>Incoming requests</h2><span id="request-total" class="tag empty">—</span></div><div class="filter search-control"><label for="request-search">Minecraft username or subject</label><input id="request-search" placeholder="Find a request" autocomplete="off"/></div><div class="filters"><div class="filter"><label for="request-type">Request type</label><select id="request-type"><option value="">All types</option><option value="whitelist">Whitelist</option><option value="ban_appeal">Ban appeal</option><option value="support">Help / support</option><option value="report">Player report</option></select></div><div class="filter"><label for="request-status">Review status</label><select id="request-status"><option value="">All statuses</option><option value="pending" selected>Pending</option><option value="in_review">In review</option><option value="approved">Approved</option><option value="denied">Denied</option><option value="closed">Closed</option></select></div></div><p id="request-message" class="muted fine" role="status" aria-live="polite"></p><div id="request-list" class="player-list"></div><div class="pagination"><button type="button" id="request-prev">← Previous</button><span id="request-page-label">Page 1</span><button type="button" id="request-next">Next →</button></div></aside><article class="card"><h2 id="request-title">Request details</h2><div id="request-detail" class="muted">Select an application or appeal to review.</div></article></div></section>
 <section id="players-view" class="hidden"><div class="topbar"><div><h1>Player directory</h1><p class="muted">Browse your registered players. Group data is read from LuckPerms.</p></div><button id="refresh" type="button">↻ Refresh players</button></div>
 <details id="custos-import" class="card hidden"><summary>Owner tools · Import historical Custos records</summary>
@@ -113,6 +125,8 @@ function line(parent,...nodes){const div=make("div",undefined,"line");div.append
 async function show(identity){
  currentPermissions=identity.permissions||{};
  currentRole=identity.role||"owner";
+ E("tab-requests").classList.toggle("hidden",!currentPermissions.viewRequests);
+ E("tab-treasury").classList.toggle("hidden",!currentPermissions.treasury);
  E("tab-staff").classList.toggle("hidden",!currentPermissions.manageStaff);
  E("tab-players").classList.toggle("hidden",!currentPermissions.viewPlayers);
  E("tab-website-accounts").classList.toggle("hidden",!currentPermissions.viewWebsiteAccounts);
@@ -121,9 +135,9 @@ async function show(identity){
  E("login").classList.add("hidden");
  E("app").classList.remove("hidden");
  E("logout").classList.remove("hidden");
- await requestList();
+ toggleSection(currentPermissions.viewRequests?"requests":"treasury");
 }
-E("login-form").onsubmit=async event=>{
+ E("login-form").onsubmit=async event=>{
  event.preventDefault();E("login-error").textContent="";
  try{
   await api("/api/admin/login",{method:"POST",body:JSON.stringify({username:E("staff-username").value.trim(),password:E("password").value})});
@@ -346,10 +360,12 @@ function setField(id,key,raw){
 
 let requestPage=1,requestLastPage=1,selectedRequest=0,requestCounter=0;
 function toggleSection(which){
+ if(which==="requests"&&!currentPermissions.viewRequests)return;
+ if(which==="treasury"&&!currentPermissions.treasury)return;
  if(which==="staff"&&!currentPermissions.manageStaff)return;
  if(which==="players"&&!currentPermissions.viewPlayers)return;
  if(which==="website-accounts"&&!currentPermissions.viewWebsiteAccounts)return;
- for(const [key,view] of [["requests","requests-view"],["players","players-view"],["website-accounts","website-accounts-view"],["staff","staff-view"]]){
+ for(const [key,view] of [["requests","requests-view"],["players","players-view"],["website-accounts","website-accounts-view"],["staff","staff-view"],["treasury","treasury-view"]]){
   const active=which===key;
   E(view).classList.toggle("hidden",!active);
   const tab=E("tab-"+key);
@@ -360,7 +376,9 @@ function toggleSection(which){
  else if(which==="requests")requestList();
  else if(which==="players")list();
  else if(which==="website-accounts")websiteAccountList();
+ else if(which==="treasury")treasuryLoad();
 }
+E("tab-treasury").onclick=()=>toggleSection("treasury");
 E("tab-requests").onclick=()=>toggleSection("requests");
 E("tab-players").onclick=()=>toggleSection("players");
 E("tab-staff").onclick=()=>toggleSection("staff");
@@ -521,19 +539,23 @@ async function staffList(){
    const title=make("h3",member.username+" · "+(member.active?"Active":"Disabled"));
    const role=make("select");for(const level of ["helper","moderator","admin"]){const opt=new Option(level[0].toUpperCase()+level.slice(1),level);role.add(opt)}
    role.value=member.role;role.setAttribute("aria-label","Role for "+member.username);
-   const activeLabel=make("label","Active account");
+   const department=make("input");department.value=member.department||"";department.maxLength=80;department.placeholder="Department";department.setAttribute("aria-label","Department");
+    const position=make("input");position.value=member.position||"";position.maxLength=80;position.placeholder="Position";position.setAttribute("aria-label","Position");
+    const operations=make("input");operations.type="checkbox";operations.checked=!!member.operations_access;const operationsLabel=make("label","Operations access");operationsLabel.prepend(operations);
+    const treasury=make("input");treasury.type="checkbox";treasury.checked=!!member.treasury_access;const treasuryLabel=make("label","Treasury access");treasuryLabel.prepend(treasury);
+    const activeLabel=make("label","Active account");
    const active=make("input");active.type="checkbox";active.checked=!!member.active;
    activeLabel.prepend(active);
    const password=make("input");password.type="password";password.minLength=14;password.placeholder="New password (optional)";password.setAttribute("aria-label","Reset password for "+member.username);
    const save=make("button","Save changes");
    save.onclick=async()=>{
     if(!confirm("Update "+member.username+"? Their existing login sessions may be ended."))return;
-    const data={role:role.value,active:active.checked};
+    const data={role:role.value,active:active.checked,department:department.value,position:position.value,operations:operations.checked,treasury:treasury.checked};
     if(password.value)data.password=password.value;
     try{await api("/api/admin/staff/"+member.id,{method:"PATCH",body:JSON.stringify(data)});await staffList();}
     catch(err){alert(err.message)}
    };
-   card.append(title,role,activeLabel,password,save);area.append(card);
+   card.append(title,role,department,position,operationsLabel,treasuryLabel,activeLabel,password,save);area.append(card);
   }
  }catch(err){E("staff-list-status").textContent=err.message+" — Install migration 0003 first."}
 }
@@ -542,13 +564,56 @@ E("create-staff-form").onsubmit=async e=>{
  const status=E("staff-create-status");
  const username=E("new-staff-name").value.trim(),password=E("new-staff-password").value,role=E("new-staff-role").value;
  try{
-  await api("/api/admin/staff",{method:"POST",body:JSON.stringify({username,password,role})});
+  await api("/api/admin/staff",{method:"POST",body:JSON.stringify({username,password,role,department:E("new-staff-department").value,position:E("new-staff-position").value,operations:E("new-staff-operations").checked,treasury:E("new-staff-treasury").checked})});
   E("new-staff-password").value="";
   status.textContent="Staff account created. Share its password privately.";
   await staffList();
  }catch(err){status.textContent=err.message}
 };
 E("reload-staff").onclick=()=>staffList();
+const treasuryMoney=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n/100);
+async function treasuryLoad(){
+ if(!currentPermissions?.treasury)return;
+ const msg=E("treasury-message");msg.textContent="Loading Treasury…";
+ try{
+  const d=await api("/api/admin/treasury");
+  E("treasury-overview").textContent=treasuryMoney(d.totals.invoice_cents)+" recorded invoice obligations · "+d.campaigns.length+" recent campaigns";
+  const expenses=E("treasury-expenses"), campaigns=E("treasury-campaigns"), audit=E("treasury-audit"), es=E("treasury-expense-select"),cs=E("treasury-campaign-select");
+  for(const el of [expenses,campaigns,audit,es,cs])el.replaceChildren();
+  es.add(new Option("Choose expense",""));cs.add(new Option("Choose draft",""));
+  for(const x of d.expenses){
+   const item=make("div",undefined,"staff-member");
+   item.append(make("h3",x.vendor+" · "+x.reference),make("p",treasuryMoney(x.amount_cents)+" · Due "+x.due_date+" · Payment unverified"),make("p",x.category+" · "+x.description),make("p",x.recurring_monthly?"Monthly recurring · billing period "+(x.period_start||"—")+" to "+(x.period_end||"—"):"One-time invoice"),make("p","Unallocated: "+treasuryMoney(x.amount_cents-x.allocated_cents)));
+   expenses.append(item);es.add(new Option(x.vendor+" "+x.reference+" — "+treasuryMoney(x.amount_cents-x.allocated_cents)+" unallocated",x.id));
+  }
+  for(const x of d.campaigns){
+   const item=make("div",undefined,"staff-member");
+   item.append(make("h3",x.title+" · "+x.status),make("p",x.category+" · "+x.description),make("p","Outcome: "+x.outcome),make("p","Target "+treasuryMoney(x.target_cents)+" · documented invoice allocations "+treasuryMoney(x.allocated_cents)));
+   if(x.status==="draft")cs.add(new Option(x.title,x.id));
+   const transitions={draft:["published","archived"],published:["paused","completed"],paused:["published","completed","archived"],completed:["archived"],archived:[]};
+   for(const next of transitions[x.status]||[]){
+    const button=make("button",next==="published"?"Publish campaign":next[0].toUpperCase()+next.slice(1));button.type="button";
+    button.onclick=async()=>{if(!confirm("Change "+x.title+" to "+next+"? Published title, category, description, outcome and target are public. Payments remain closed."))return;try{await api("/api/admin/treasury/campaign-status",{method:"POST",body:JSON.stringify({id:x.id,status:next})});await treasuryLoad()}catch(err){msg.textContent=err.message}};
+    item.append(button);
+   }campaigns.append(item);
+  }
+  for(const x of d.audit)audit.append(make("p",x.created_at+" · "+x.actor+" · "+x.action+" · "+x.record_id));
+  if(!d.expenses.length)expenses.append(make("p","No invoices recorded."));
+  if(!d.campaigns.length)campaigns.append(make("p","No campaigns created."));
+  msg.textContent="Showing up to 200 invoices and campaigns and 50 audit events.";
+ }catch(err){msg.textContent=err.message;}
+}
+E("treasury-refresh").onclick=treasuryLoad;
+for(const [formId,route] of [["treasury-expense","expenses"],["treasury-campaign","campaigns"],["treasury-allocation","allocations"]]){
+ E(formId).onsubmit=async ev=>{
+  ev.preventDefault();const form=ev.currentTarget,fd=new FormData(form),d=Object.fromEntries(fd.entries());
+  const amount=String(d.amount||"");if(!/^\d+(\.\d{1,2})?$/.test(amount)){E("treasury-message").textContent="Enter a USD amount with at most two decimal places.";return;}
+  const [whole,fraction=""]=amount.split(".");const value=Number(whole)*100+Number(fraction.padEnd(2,"0"));delete d.amount;
+  d[route==="campaigns"?"target_cents":"amount_cents"]=value;
+  if(route==="expenses")d.recurring_monthly=fd.has("recurring_monthly");
+  try{await api("/api/admin/treasury/"+route,{method:"POST",body:JSON.stringify(d)});form.reset();await treasuryLoad()}catch(err){E("treasury-message").textContent=err.message;}
+ };
+}
 
 E("custos-import-start").onclick=async()=>{
  if(currentRole!=="owner"||!currentPermissions?.configureWebsiteOwner)return;
